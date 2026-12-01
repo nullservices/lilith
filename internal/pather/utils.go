@@ -94,6 +94,11 @@ func (pf *PathFinder) moveThroughPathWalkMouse(p Path, walkDuration time.Duratio
 	maxDistance := int(float64(25) * walkDuration.Seconds())
 
 	inTown := pf.data.PlayerUnit.Area.IsTown()
+	var dest data.Position
+	if len(p) > 0 {
+		last := p[len(p)-1]
+		dest = data.Position{X: last.X + pf.data.AreaOrigin.X, Y: last.Y + pf.data.AreaOrigin.Y}
+	}
 
 	// Let's try to calculate how close to the window border we can go
 	screenCords := data.Position{}
@@ -114,9 +119,10 @@ func (pf *PathFinder) moveThroughPathWalkMouse(p Path, walkDuration time.Duratio
 		if screenX < 0 || screenY < 0 || screenX > 1280 || screenY > 720 {
 			break
 		}
-		// In town, never aim a movement click at the town portal or an NPC:
-		// clicking them takes the portal back out or opens a dialog.
-		if inTown && pf.nearClickHazard(data.Position{X: pos.X + pf.data.AreaOrigin.X, Y: pos.Y + pf.data.AreaOrigin.Y}) {
+		// Never aim a movement click at a town portal (it takes the portal),
+		// or in town at an NPC (opens a dialog), unless that is where we are
+		// walking to.
+		if pf.nearClickHazard(data.Position{X: pos.X + pf.data.AreaOrigin.X, Y: pos.Y + pf.data.AreaOrigin.Y}, dest, inTown) {
 			continue
 		}
 		screenCords = data.Position{X: screenX, Y: screenY}
@@ -130,22 +136,25 @@ func (pf *PathFinder) moveThroughPathWalkMouse(p Path, walkDuration time.Duratio
 
 // nearClickHazard reports whether a world position is close to something a
 // movement click would interact with in town: a town portal or an NPC.
-func (pf *PathFinder) nearClickHazard(p data.Position) bool {
+func (pf *PathFinder) nearClickHazard(p, dest data.Position, inTown bool) bool {
 	const radius = 4
-	near := func(o data.Position) bool {
-		dx, dy := o.X-p.X, o.Y-p.Y
-		return dx*dx+dy*dy <= radius*radius
+	within := func(a, b data.Position, r int) bool {
+		dx, dy := a.X-b.X, a.Y-b.Y
+		return dx*dx+dy*dy <= r*r
 	}
 	for _, o := range pf.data.Objects {
-		if o.IsPortal() && near(o.Position) {
+		if o.IsPortal() && within(o.Position, p, radius) && !within(o.Position, dest, radius+1) {
 			return true
 		}
+	}
+	if !inTown {
+		return false
 	}
 	for _, m := range pf.data.Monsters {
 		if m.IsMerc() || m.IsPet() {
 			continue
 		}
-		if near(m.Position) && pf.data.PlayerUnit.Area.IsTown() {
+		if within(m.Position, p, radius) && !within(m.Position, dest, radius+1) {
 			return true
 		}
 	}

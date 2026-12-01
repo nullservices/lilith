@@ -475,10 +475,13 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 		//We're not trying to get to town, yet we are. Let bot do his stuff in town and wait to be back on the field.
 		//The wait is bounded: if nothing takes the portal back, do it ourselves.
 		if !initialMovementArea.IsTown() && ctx.Data.AreaData.Area.IsTown() && !town.IsPositionInTown(targetPosition) {
-			if inTownSince.IsZero() {
+			// A deliberate town visit has menus open (vendor, stash, NPC); give
+			// it time. Otherwise we walked into a portal by accident: go back
+			// out quickly instead of standing in town.
+			if inTownSince.IsZero() || ctx.Data.OpenMenus.IsMenuOpen() {
 				inTownSince = time.Now()
 			}
-			if time.Since(inTownSince) > 20*time.Second {
+			if time.Since(inTownSince) > 3*time.Second {
 				ctx.Logger.Info("Still in town during a field move; taking the portal back")
 				if err := UsePortalInTown(); err != nil {
 					return fmt.Errorf("stuck in town during a field move: %w", err)
