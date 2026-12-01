@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 
 	"d2rm.local/lilith/internal/action/step"
 	"d2rm.local/lilith/internal/context"
@@ -71,8 +72,27 @@ func ClearAreaAroundPosition(pos data.Position, radius int, filters ...data.Mons
 	// Defer the re-enabling of item pickup to ensure it happens regardless of how the function exits
 	defer ctx.EnableItemPickup()
 
+	// Stop when clearing makes no progress: Fallen raised again by a shaman,
+	// immune or unreachable monsters can otherwise keep the bot here until
+	// the game timer runs out.
+	bestCount, improvedAt := -1, time.Now()
+
 	return ctx.Char.KillMonsterSequence(func(d game.Data) (data.UnitID, bool) {
 		enemies := d.Monsters.Enemies(filters...)
+
+		inRange := 0
+		for _, m := range enemies {
+			if pather.DistanceFromPoint(pos, m.Position) <= radius {
+				inRange++
+			}
+		}
+		if bestCount < 0 || inRange < bestCount {
+			bestCount, improvedAt = inRange, time.Now()
+		} else if time.Since(improvedAt) > 45*time.Second {
+			ctx.Logger.Info("Clearing made no progress for 45 s; moving on",
+				"area", ctx.Data.PlayerUnit.Area.Area().Name, "monstersLeft", inRange)
+			return 0, false
+		}
 
 		SortEnemiesByPriority(&enemies)
 
