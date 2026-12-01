@@ -42,6 +42,11 @@ func main() {
 		full(stat.PoisonResist), full(stat.FasterCastRate), full(stat.FasterRunWalk), pu.States)
 	fmt.Printf("isTown=%v monsters=%d objects=%d items=%d\n", pu.Area.IsTown(), len(d.Monsters), len(d.Objects), len(d.Inventory.AllItems))
 	fmt.Printf("menus: %+v\n", d.OpenMenus)
+	for _, m := range d.Monsters {
+		if m.Type != "" && m.Type != "None" {
+			fmt.Printf("monster name=%d type=%s pos=%v life=%d\n", m.Name, m.Type, m.Position, m.Stats[stat.Life])
+		}
+	}
 
 	fmt.Printf("expChar=%d (>=3 means the expansion's tabs)\n", gr.GetExpChar())
 	for _, ru := range gr.GetRawPlayerUnits() {

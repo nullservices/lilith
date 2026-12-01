@@ -536,8 +536,8 @@ func ItemsToBeSold(lockConfig ...[][]int) (items []data.Item) {
 			continue
 		}
 
-		if itm.IsRuneword {
-			continue
+		if itm.IsRuneword || itm.Type().IsType(item.TypeRune) {
+			continue // runewords and runes are never sold
 		}
 
 		if _, result := ctx.CharacterCfg.Runtime.Rules.EvaluateAllIgnoreTiers(itm); result == nip.RuleResultFullMatch && !itm.IsPotion() {

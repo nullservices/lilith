@@ -309,6 +309,12 @@ func shouldStashIt(i data.Item, firstRun bool) (bool, bool, string, string) {
 		return false, false, "", ""
 	}
 
+	// Runes are always kept and stashed (the game puts them in the runes
+	// tab); pickit quantity limits never drop them.
+	if IsRune(i) {
+		return true, false, "Rune", ""
+	}
+
 	// NOW, evaluate pickit rules.
 	tierRule, mercTierRule := ctx.CharacterCfg.Runtime.Rules.EvaluateTiers(i, ctx.CharacterCfg.Runtime.TierRules)
 	if tierRule.Tier() > 0.0 && IsBetterThanEquipped(i, false, PlayerScore) {

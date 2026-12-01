@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
+	"sort"
 	"time"
 
 	"d2rm.local/lilith/internal/action/step"
@@ -466,7 +467,17 @@ func GetItemsToPickup(maxDistance int) []data.Item {
 		}
 	}
 
+	// Runes are picked up before anything else.
+	sort.SliceStable(filteredItems, func(a, b int) bool {
+		return IsRune(filteredItems[a]) && !IsRune(filteredItems[b])
+	})
+
 	return filteredItems
+}
+
+// IsRune reports whether the item is a rune.
+func IsRune(i data.Item) bool {
+	return i.Type().IsType(item.TypeRune)
 }
 
 func hasVisibleSkillBonuses(i data.Item) bool {
@@ -510,8 +521,9 @@ func shouldBePickedUp(i data.Item) bool {
 	ctx := context.Get()
 	ctx.SetLastAction("shouldBePickedUp")
 
-	// Always pick up runewords and Wirt's Leg.
-	if i.IsRuneword || i.Name == "WirtsLeg" {
+	// Always pick up runewords, runes and Wirt's Leg. Runes ignore pickit
+	// rules and quantity limits.
+	if i.IsRuneword || i.Name == "WirtsLeg" || IsRune(i) {
 		return true
 	}
 
