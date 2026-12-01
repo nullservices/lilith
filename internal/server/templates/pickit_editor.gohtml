@@ -93,15 +93,17 @@
             <div style="display:flex;align-items:center;gap:10px">
                 <label for="lil-pk-character" class="lil-hero-sub" style="margin:0">Character</label>
                 <select id="lil-pk-character" style="height:36px;margin:0;min-width:220px"><option value="">Select a character first.</option></select>
-                <button class="btn btn-primary" onclick="showFileConfigModal()" style="margin: 0;">📁 Select Pickit Folder</button>
+                <button class="lil-btn" onclick="showFileConfigModal()" style="margin: 0;" title="Load rule files from a different folder">Change folder…</button>
             </div>
         </div>
     </div>
     <div class="lil-pk-tabs">
-        <button type="button" class="is-active" data-pk-tab="overview">What gets picked up</button>
-        <button type="button" data-pk-tab="builder">Builder</button>
+        <button type="button" class="is-active" data-pk-tab="quick">Quick setup</button>
+        <button type="button" data-pk-tab="overview">What gets picked up</button>
+        <button type="button" data-pk-tab="builder">Advanced builder</button>
     </div>
-    <div id="lil-pk-overview" class="lil-view"></div>
+    <div id="lil-pk-quick" class="lil-view"></div>
+    <div id="lil-pk-overview" class="lil-view lil-hidden"></div>
     <div class="pickit-container lil-hidden" id="lil-pk-builder">
         <div class="item-browser">
             <h2>Items</h2>
@@ -226,6 +228,7 @@
     </div>
     <script src="/assets/js/pickit_editor.js"></script>
 {{template "lilith_scripts"}}
-<script src="/assets/js/lilith-pickit-overview.js?v=1"></script>
+<script src="/assets/js/lilith-pickit-overview.js?v=2"></script>
+<script src="/assets/js/lilith-pickit-quick.js?v=1"></script>
 </body>
 </html>

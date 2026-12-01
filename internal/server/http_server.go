@@ -999,6 +999,8 @@ func (s *HttpServer) Listen(port int) error {
 	http.HandleFunc("/api/pickit/files/rules/append", s.pickitAPI.handleAppendNIPLine)
 	http.HandleFunc("/api/pickit/browse-folder", s.pickitAPI.handleBrowseFolder)
 	http.HandleFunc("/api/pickit/simulate", s.pickitAPI.handleSimulate)
+	http.HandleFunc("/api/pickit/quick", s.pickitQuickAPI)
+	http.HandleFunc("/api/pickit/folder", s.pickitFolderAPI)
 	http.HandleFunc("/api/sequence-editor/runs", s.sequenceAPI.handleListRuns)
 	http.HandleFunc("/api/sequence-editor/file", s.sequenceAPI.handleGetSequence)
 	http.HandleFunc("/api/sequence-editor/open", s.sequenceAPI.handleBrowseSequence)

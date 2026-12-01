@@ -13,8 +13,8 @@
   // Tabs.
   document.querySelectorAll('[data-pk-tab]').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('[data-pk-tab]').forEach(x => x.classList.toggle('is-active', x === b));
-    host.classList.toggle('lil-hidden', b.dataset.pkTab !== 'overview');
-    $('lil-pk-builder').classList.toggle('lil-hidden', b.dataset.pkTab !== 'builder');
+    ['quick', 'overview', 'builder'].forEach(t => { const el = $('lil-pk-' + t); if (el) el.classList.toggle('lil-hidden', b.dataset.pkTab !== t); });
+    if (b.dataset.pkTab === 'overview') load(); // reflect rules saved in Quick setup
   }));
 
   // Character picker.
