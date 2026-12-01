@@ -10,12 +10,8 @@
   if (!host || !sel) return;
   const QLABEL = {magic: 'Magic', rare: 'Rare', set: 'Set', unique: 'Unique'};
   const PRESETS = {
-    leveling: {label: 'Leveling', hint: 'Rare and better jewelry, charms and gear; set and unique everything.',
-      keys: d => d.categories.flatMap(c => d.qualities.filter(q => q !== 'magic' || ['rings', 'amulets', 'jewels', 'smallcharms', 'grandcharms'].includes(c.id)).map(q => c.id + ':' + q))},
-    valuables: {label: 'Valuables only', hint: 'Set and unique items, rare jewelry and charms.',
-      keys: d => d.categories.flatMap(c => ['set', 'unique'].map(q => c.id + ':' + q)).concat(['rings', 'amulets', 'jewels', 'smallcharms', 'grandcharms'].map(id => id + ':rare'))},
-    uniques: {label: 'Uniques and sets', hint: 'Only set and unique items.', keys: d => d.categories.flatMap(c => ['set', 'unique'].map(q => c.id + ':' + q))},
-    none: {label: 'Clear', hint: 'Untick everything.', keys: () => []},
+    none: {label: 'Chase items only (recommended)', hint: 'Untick everything: only your curated rule files keep items (good uniques, sets, strong rares), plus runes, gems and quest items.', keys: () => []},
+    uniques: {label: 'All uniques and sets', hint: 'Keep every unique and set item, whatever it is. Many are low-value.', keys: d => d.categories.flatMap(c => ['set', 'unique'].map(q => c.id + ':' + q))},
   };
   let data = null, selected = new Set(), saved = '', character = '';
 
@@ -56,7 +52,10 @@
           <div class="lil-qk-presets">Start from: ${Object.entries(PRESETS).map(([k, p]) => `<button type="button" class="lil-btn" data-preset="${k}" title="${esc(p.hint)}">${esc(p.label)}</button>`).join('')}</div>
         </div>
         <div class="lil-qk-always">
-          <span class="lil-qk-pill">Always picked up</span> Runes, gems, runewords, Wirt's Leg and quest items are always picked up and stashed. They aren't affected by this grid.
+          <span class="lil-qk-pill">Always kept</span> End-game items are already covered by your character's rule files (good uniques and sets, rares and magics with strong stats), and runes, gems, runewords and quest items are always kept. <b>Leave this grid empty to keep only those.</b>
+        </div>
+        <div class="lil-qk-warn">
+          A ticked box keeps <b>every</b> item of that kind, whatever its stats. Most magic and rare items are vendor trash, so ticking them fills the stash.
         </div>
         <table class="lil-qk-grid">
           <thead><tr><th></th>${data.qualities.map(q => `<th><button type="button" class="lil-qk-col q-${q}" data-col="${q}" title="Tick or untick the whole column">${QLABEL[q]}</button></th>`).join('')}</tr></thead>
