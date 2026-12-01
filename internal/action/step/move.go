@@ -133,6 +133,13 @@ func MoveTo(dest data.Position, options ...MoveOption) error {
 	const roundTripThreshold = 10 * time.Second
 	const roundTripMaxRadius = 8
 
+	// Progress check: walking back and forth along a wall keeps the
+	// character moving (so neither the stuck nor the round-trip check fires)
+	// without ever getting closer. Track the best distance to the target.
+	bestDist := -1.0
+	progressSince := time.Now()
+	progressDest := data.Position{}
+
 	// Adaptive movement refresh intervals based on ping
 	// Adjust polling frequency based on network latency
 	var walkDuration time.Duration
@@ -290,6 +297,17 @@ func MoveTo(dest data.Position, options ...MoveOption) error {
 			//Player moved significantly, reset Round Trip detection
 			roundTripReferencePosition = currentPosition
 			roundTripCheckStartTime = time.Now()
+		}
+
+		if d := utils.CalculateDistance(currentPosition, currentDest); bestDist < 0 || d < bestDist-1.5 ||
+			utils.CalculateDistance(currentDest, progressDest) > 3 {
+			bestDist, progressSince, progressDest = d, time.Now(), currentDest
+		} else if time.Since(progressSince) > 8*time.Second {
+			ctx.Logger.Warn("No progress toward the destination for 8 s. Current area: [" + ctx.Data.PlayerUnit.Area.Area().Name + "]. Destination: [" + fmt.Sprintf("%d,%d", currentDest.X, currentDest.Y) + "]")
+			return ErrPlayerRoundTrip
+		} else if time.Since(progressSince) > 4*time.Second {
+			blocked = true
+			roundTripBlocked = true
 		}
 
 		if currentPosition == previousPosition && !ctx.Data.PlayerUnit.States.HasState(state.Stunned) {

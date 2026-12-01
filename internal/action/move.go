@@ -121,7 +121,39 @@ func ensureAreaSync(ctx *context.Status, expectedArea area.ID) error {
 	return fmt.Errorf("area sync timeout - expected: %v, current: %v", expectedArea, ctx.Data.PlayerUnit.Area)
 }
 
+// MoveToArea walks to the adjacent area dst. If the move fails after the
+// character was pushed across a border into another area (e.g. an unstick
+// step that walks back out through the Monastery Gate), it walks back into
+// the area it started from and tries again, instead of failing the game
+// because dst is not reachable from the wrong map.
 func MoveToArea(dst area.ID) error {
+	ctx := context.Get()
+	start := ctx.Data.PlayerUnit.Area
+	err := moveToAreaOnce(dst)
+	for recovery := 1; err != nil && recovery <= 2; recovery++ {
+		if errors.Is(err, drop.ErrInterrupt) || errors.Is(err, health.ErrDied) {
+			return err
+		}
+		ctx.RefreshGameData()
+		cur := ctx.Data.PlayerUnit.Area
+		if cur == dst {
+			return nil
+		}
+		if cur == start || start.IsTown() || cur.IsTown() {
+			return err
+		}
+		ctx.Logger.Info("Left the area while moving on; walking back and retrying",
+			slog.String("from", start.Area().Name), slog.String("now", cur.Area().Name),
+			slog.String("to", dst.Area().Name), slog.Int("attempt", recovery))
+		if backErr := moveToAreaOnce(start); backErr != nil {
+			return fmt.Errorf("%w (and could not walk back to %s: %v)", err, start.Area().Name, backErr)
+		}
+		err = moveToAreaOnce(dst)
+	}
+	return err
+}
+
+func moveToAreaOnce(dst area.ID) error {
 	ctx := context.Get()
 	ctx.SetLastAction("MoveToArea")
 	ctx.Logger.Debug(fmt.Sprintf("MoveToArea: dest=%s playerPos=(%d,%d) playerArea=%d",
@@ -443,6 +475,10 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 	var pathFound bool
 	var pathErrors int
 	var stuck bool
+	overallDest := data.Position{}
+	overallBest := -1.0
+	overallSince := time.Now()
+	overallChecked := time.Time{}
 	var inTownSince time.Time
 	blacklistedInteractions := map[data.UnitID]bool{}
 	adjustMinDist := false
@@ -471,6 +507,31 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 		}
 
 		targetPosition = to
+
+		// Give up on a destination the character cannot get any closer to
+		// (e.g. a spot behind a wall the map data shows as open): without
+		// this, unstick moves and retries could loop for the whole session.
+		if utils.CalculateDistance(targetPosition, overallDest) > 5 {
+			overallDest, overallBest, overallSince = targetPosition, -1, time.Now()
+		}
+		// Measured along the path (not straight-line), every 2 s, so winding
+		// routes that lead away from the target first still count as progress.
+		if time.Since(overallChecked) >= 2*time.Second {
+			overallChecked = time.Now()
+			d := utils.CalculateDistance(ctx.Data.PlayerUnit.Position, targetPosition)
+			if p, _, ok := ctx.PathFinder.GetPath(targetPosition); ok {
+				d = float64(len(p))
+			}
+			if overallBest < 0 || d < overallBest-2 {
+				overallBest, overallSince = d, time.Now()
+			}
+		}
+		if time.Since(overallSince) > 30*time.Second && !ctx.Data.PlayerUnit.Area.IsTown() {
+			ctx.Logger.Warn("No progress toward the destination for 30 s; giving up on it",
+				slog.String("area", ctx.Data.PlayerUnit.Area.Area().Name),
+				slog.String("destination", fmt.Sprintf("%d,%d", targetPosition.X, targetPosition.Y)))
+			return fmt.Errorf("could not get closer to %d,%d: %w", targetPosition.X, targetPosition.Y, step.ErrPlayerRoundTrip)
+		}
 
 		//We're not trying to get to town, yet we are. Let bot do his stuff in town and wait to be back on the field.
 		//The wait is bounded: if nothing takes the portal back, do it ourselves.
