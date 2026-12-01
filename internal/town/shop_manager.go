@@ -536,7 +536,7 @@ func ItemsToBeSold(lockConfig ...[][]int) (items []data.Item) {
 			continue
 		}
 
-		if itm.IsRuneword || itm.Type().IsType(item.TypeRune) || isGemType(itm.Type().Code) {
+		if itm.IsRuneword || itm.Type().IsType(item.TypeRune) || isGemType(itm.Type().Code) || itm.IsFromQuest() || questItemNames[string(itm.Name)] {
 			continue // runewords, runes and gems are never sold
 		}
 
@@ -609,4 +609,14 @@ func isGemType(code string) bool {
 		return true
 	}
 	return false
+}
+
+// Quest items with a non-quest item type; never sold.
+var questItemNames = map[string]bool{
+	"StaffOfKings": true, "AmuletOfTheViper": true, "HoradricStaff": true,
+	"KhalimsEye": true, "KhalimsHeart": true, "KhalimsBrain": true,
+	"KhalimsFlail": true, "KhalimsWill": true, "HellforgeHammer": true,
+	"MephistosSoulstone": true, "LamEsensTome": true, "TheGidbinn": true,
+	"AJadeFigurine": true, "TheGoldenBird": true, "PotionOfLife": true,
+	"ScrollOfInifuss": true, "KeyToTheCairnStones": true, "HoradricMalus": true,
 }

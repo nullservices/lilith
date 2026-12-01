@@ -293,6 +293,11 @@ func shouldStashIt(i data.Item, firstRun bool) (bool, bool, string, string) {
 		return false, false, "", "" // Explicitly do NOT stash the Horadric Staff
 	}
 
+	if IsQuestItem(i) {
+		ctx.Logger.Debug("preventing stash - quest item", "item", i.Name)
+		return false, false, "", ""
+	}
+
 	if i.Name == "TomeOfTownPortal" || i.Name == "TomeOfIdentify" || i.Name == "Key" || i.Name == "WirtsLeg" {
 		ctx.Logger.Debug("preventing stash - quest/special item exclusion", "item", i.Name)
 		return false, false, "", ""
@@ -1023,4 +1028,22 @@ func WithdrawFromStashTab(itm data.Item) error {
 			"item", string(itm.Name), "tab", string(itm.Location.LocationType), "attempt", attempt)
 	}
 	return fmt.Errorf("could not take %s out of the %s after 3 attempts", itm.Name, itm.Location.LocationType)
+}
+
+// questItemNames are quest items whose item type is not "quest" (staffs,
+// flails, hammers, amulets...), so IsFromQuest misses them. They must stay in
+// the inventory until used: never stashed, never sold.
+var questItemNames = map[item.Name]bool{
+	"StaffOfKings": true, "AmuletOfTheViper": true, "HoradricStaff": true,
+	"KhalimsEye": true, "KhalimsHeart": true, "KhalimsBrain": true,
+	"KhalimsFlail": true, "KhalimsWill": true, "HellforgeHammer": true,
+	"MephistosSoulstone": true, "LamEsensTome": true, "TheGidbinn": true,
+	"AJadeFigurine": true, "TheGoldenBird": true, "PotionOfLife": true,
+	"ScrollOfInifuss": true, "KeyToTheCairnStones": true, "HoradricMalus": true,
+}
+
+// IsQuestItem reports whether the item is a quest item to keep in the
+// inventory (the Horadric Cube is stashed on purpose and is not included).
+func IsQuestItem(i data.Item) bool {
+	return questItemNames[i.Name] || (i.IsFromQuest() && i.Name != "HoradricCube")
 }
