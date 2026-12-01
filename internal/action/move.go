@@ -487,6 +487,7 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 	//Arcane sanctuary portal navigation
 	var tpPad data.Object
 	var blacklistedPads []data.Object
+	arcanePadResets := 0
 
 	// Initial sync check
 	if err := ensureAreaSync(ctx, ctx.Data.PlayerUnit.Area); err != nil {
@@ -633,6 +634,15 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 			} else if ctx.Data.PlayerUnit.Area == area.ArcaneSanctuary {
 				//try to go to the end of the tp lane to find target position
 				tpPad, err := getArcaneNextTeleportPadPosition(blacklistedPads)
+				if err != nil && arcanePadResets < 2 && len(blacklistedPads) > 0 {
+					// Every pad used once means the way back toward the center
+					// is "used" too after a wrong arm; forget them and retry.
+					arcanePadResets++
+					ctx.Logger.Info("Arcane Sanctuary: no unused teleport pad reachable; forgetting used pads and retrying",
+						slog.Int("attempt", arcanePadResets))
+					blacklistedPads = nil
+					tpPad, err = getArcaneNextTeleportPadPosition(blacklistedPads)
+				}
 				if err != nil {
 					return err
 				}
