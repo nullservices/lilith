@@ -139,6 +139,7 @@ func MoveTo(dest data.Position, options ...MoveOption) error {
 	bestDist := -1.0
 	progressSince := time.Now()
 	progressDest := data.Position{}
+	lastIteration := time.Now()
 
 	// Adaptive movement refresh intervals based on ping
 	// Adjust polling frequency based on network latency
@@ -169,6 +170,14 @@ func MoveTo(dest data.Position, options ...MoveOption) error {
 
 	for {
 		ctx.PauseIfNotPriority()
+		// Time spent outside walking (item pickups, interactions) pause this
+		// loop (PauseIfNotPriority above); it must not count as "no progress".
+		if gap := time.Since(lastIteration); gap > time.Second {
+			progressSince = progressSince.Add(gap)
+			roundTripCheckStartTime = roundTripCheckStartTime.Add(gap)
+			stuckCheckStartTime = stuckCheckStartTime.Add(gap)
+		}
+		lastIteration = time.Now()
 
 		// Check if a Drop request is pending and interrupt
 		// the current movement early so the Drop flow can take over
