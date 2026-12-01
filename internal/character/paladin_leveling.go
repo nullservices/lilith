@@ -7,15 +7,16 @@ import (
 	"sort"
 	"time"
 
-	"github.com/hectorgimenez/d2go/pkg/data"
-	"github.com/hectorgimenez/d2go/pkg/data/item"
-	"github.com/hectorgimenez/d2go/pkg/data/npc"
-	"github.com/hectorgimenez/d2go/pkg/data/skill"
-	"github.com/hectorgimenez/d2go/pkg/data/stat"
 	"d2rm.local/lilith/internal/action"
 	"d2rm.local/lilith/internal/action/step"
 	"d2rm.local/lilith/internal/context"
 	"d2rm.local/lilith/internal/game"
+	"github.com/hectorgimenez/d2go/pkg/data"
+	"github.com/hectorgimenez/d2go/pkg/data/area"
+	"github.com/hectorgimenez/d2go/pkg/data/item"
+	"github.com/hectorgimenez/d2go/pkg/data/npc"
+	"github.com/hectorgimenez/d2go/pkg/data/skill"
+	"github.com/hectorgimenez/d2go/pkg/data/stat"
 )
 
 var _ context.LevelingCharacter = (*PaladinLeveling)(nil)
@@ -126,11 +127,20 @@ func (s PaladinLeveling) KillMonsterSequence(
 				}
 				return nil
 			}
-			step.PrimaryAttack(id, numOfAttacks, false, step.Distance(2, 7), step.EnsureAura(skill.Concentration))
+			// Hammers spiral outward from the Paladin; in narrow tunnels they
+			// hit the walls before reaching a target a few tiles away. Stand
+			// right next to the target there so they connect on the first loop.
+			dist := step.Distance(2, 7)
+			if isNarrowArea(s.Data.PlayerUnit.Area) {
+				dist = step.Distance(1, 2)
+			}
+			step.PrimaryAttack(id, numOfAttacks, false, dist, step.EnsureAura(skill.Concentration))
 
-			s.Logger.Debug("Performing random movement to reposition.")
-			s.PathFinder.RandomMovement()
-			time.Sleep(time.Millisecond * 150)
+			if !isNarrowArea(s.Data.PlayerUnit.Area) {
+				s.Logger.Debug("Performing random movement to reposition.")
+				s.PathFinder.RandomMovement()
+				time.Sleep(time.Millisecond * 150)
+			}
 		} else if lvl.Value < 6 {
 			s.Logger.Debug("Using Might and Sacrifice")
 			numOfAttacks = 1
@@ -616,4 +626,14 @@ func (s PaladinLeveling) InitialCharacterConfigSetup() {
 
 func (s PaladinLeveling) AdjustCharacterConfig() {
 
+}
+
+// isNarrowArea lists areas made of tight tunnels where Blessed Hammers mostly
+// hit walls unless the Paladin stands next to the target.
+func isNarrowArea(a area.ID) bool {
+	switch a {
+	case area.MaggotLairLevel1, area.MaggotLairLevel2, area.MaggotLairLevel3:
+		return true
+	}
+	return false
 }
