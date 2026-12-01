@@ -163,7 +163,9 @@ func SocketItems(ctx *context.Status, recipe Runeword, base data.Item, items ...
 			itm.Location.LocationType == item.LocationGemsTab ||
 			itm.Location.LocationType == item.LocationMaterialsTab ||
 			itm.Location.LocationType == item.LocationRunesTab {
-			OpenStash()
+			if err := OpenStash(); err != nil {
+				return err
+			}
 			break
 		}
 	}
@@ -249,27 +251,16 @@ func SocketItems(ctx *context.Status, recipe Runeword, base data.Item, items ...
 			itm.Location.LocationType == item.LocationRunesTab
 
 		if isDLCTab {
-			// DLC tab items require Ctrl+click to move to inventory first,
-			// because left-click does not pick up from DLC tabs directly.
-			switch itm.Location.LocationType {
-			case item.LocationGemsTab:
-				SwitchStashTab(StashTabGems)
-			case item.LocationMaterialsTab:
-				SwitchStashTab(StashTabMaterials)
-			case item.LocationRunesTab:
-				SwitchStashTab(StashTabRunes)
-			}
-
-			screenPos := ui.GetScreenCoordsForItem(itm)
+			// DLC tab items are Ctrl+clicked into the inventory first
+			// (left-click does not pick them up directly).
 			ctx.Logger.Debug("SocketItems: moving DLC tab item to inventory",
 				"item", string(itm.Name),
 				"location", string(itm.Location.LocationType),
-				"screenX", screenPos.X,
-				"screenY", screenPos.Y,
 			)
-			ctx.HID.ClickWithModifier(game.LeftButton, screenPos.X, screenPos.Y, game.CtrlKey)
-			utils.Sleep(500)
-			ctx.RefreshGameData()
+			if err := WithdrawFromStashTab(itm); err != nil {
+				ctx.Logger.Error("SocketItems: could not take item out of the stash", "item", string(itm.Name), "error", err)
+				return fmt.Errorf("failed to move DLC item %s to inventory for socketing: %w", itm.Name, err)
+			}
 
 			// DLC tab items get new UnitIDs when moved to inventory,
 			// so find the item by name in inventory.

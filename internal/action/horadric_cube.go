@@ -22,11 +22,7 @@ func CubeAddItems(items ...data.Item) error {
 
 	// Ensure stash is open
 	if !ctx.Data.OpenMenus.Stash {
-		bank, _ := ctx.Data.Objects.FindOne(object.Bank)
-		err := InteractObject(bank, func() bool {
-			return ctx.Data.OpenMenus.Stash
-		})
-		if err != nil {
+		if err := OpenStash(); err != nil {
 			return err
 		}
 		// The first stash open each game lands on personal; subsequent opens
@@ -80,14 +76,9 @@ func CubeAddItems(items ...data.Item) error {
 			slog.Int("MemPosY", nwIt.Position.Y),
 		)
 
-		screenPos := ui.GetScreenCoordsForItem(nwIt)
-		ctx.Logger.Debug("Clicking item at computed screen position",
-			slog.String("Item", string(nwIt.Name)),
-			slog.Int("ScreenX", screenPos.X),
-			slog.Int("ScreenY", screenPos.Y),
-		)
-		ctx.HID.ClickWithModifier(game.LeftButton, screenPos.X, screenPos.Y, game.CtrlKey)
-		utils.Sleep(300)
+		if err := WithdrawFromStashTab(nwIt); err != nil {
+			return fmt.Errorf("could not take %s out of the stash for the cube: %w", nwIt.Name, err)
+		}
 	}
 
 	err := ensureCubeIsOpen()

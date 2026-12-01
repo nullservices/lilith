@@ -796,17 +796,12 @@ func OpenStash() error {
 		ctx.CurrentGame.HasOpenedStash = true
 	}
 
-	bank, found := ctx.Data.Objects.FindOne(object.Bank)
-	if !found {
-		return errors.New("stash not found")
+	if _, found := ctx.Data.Objects.FindOne(object.Bank); !found {
+		if err := WaitForTownData(); err != nil {
+			return errors.New("stash not found")
+		}
 	}
-	InteractObject(bank,
-		func() bool {
-			return ctx.Data.OpenMenus.Stash
-		},
-	)
-
-	return nil
+	return openStash()
 }
 
 func CloseStash() error {
@@ -930,4 +925,102 @@ func openStash() error {
 func keepWhenUnstashable(i data.Item) bool {
 	return IsRune(i) || IsGem(i) || i.IsRuneword ||
 		i.Quality == item.QualityUnique || i.Quality == item.QualitySet
+}
+
+// isDLCTab reports whether the item sits in the gems, materials or runes tab.
+func isDLCTab(itm data.Item) bool {
+	switch itm.Location.LocationType {
+	case item.LocationGemsTab, item.LocationMaterialsTab, item.LocationRunesTab:
+		return true
+	}
+	return false
+}
+
+func switchToItemTab(itm data.Item) {
+	switch itm.Location.LocationType {
+	case item.LocationStash:
+		SwitchStashTab(1)
+	case item.LocationSharedStash:
+		SwitchStashTab(itm.Location.Page + 1)
+	case item.LocationGemsTab:
+		SwitchStashTab(StashTabGems)
+	case item.LocationMaterialsTab:
+		SwitchStashTab(StashTabMaterials)
+	case item.LocationRunesTab:
+		SwitchStashTab(StashTabRunes)
+	}
+}
+
+func inventoryCountByName(name item.Name) int {
+	n := 0
+	for _, it := range context.Get().Data.Inventory.ByLocation(item.LocationInventory) {
+		if it.Name == name {
+			n++
+		}
+	}
+	return n
+}
+
+// WithdrawFromStashTab moves one item from any stash tab (personal, shared,
+// gems, materials, runes) into the inventory with Ctrl+click and confirms it
+// arrived. A runes/gems/materials stack gives one item per click and the item
+// gets a new UnitID, so arrival is detected by the inventory count of that
+// item name going up. Retries up to three times, reopening the stash if needed.
+func WithdrawFromStashTab(itm data.Item) error {
+	ctx := context.Get()
+	if !itemFitsInventory(itm) {
+		return fmt.Errorf("no inventory space to take %s out of the stash", itm.Name)
+	}
+	before := inventoryCountByName(itm.Name)
+	dlc := isDLCTab(itm)
+
+	arrived := func() bool {
+		if dlc {
+			return inventoryCountByName(itm.Name) > before
+		}
+		for _, it := range ctx.Data.Inventory.ByLocation(item.LocationInventory) {
+			if it.UnitID == itm.UnitID {
+				return true
+			}
+		}
+		return false
+	}
+
+	for attempt := 1; attempt <= 3; attempt++ {
+		ctx.RefreshGameData()
+		if !ctx.Data.OpenMenus.Stash {
+			if err := openStash(); err != nil {
+				return err
+			}
+		}
+		switchToItemTab(itm)
+
+		// Make sure the item is still in that tab.
+		still := false
+		for _, it := range ctx.Data.Inventory.ByLocation(itm.Location.LocationType) {
+			if (dlc && it.Name == itm.Name && it.StackedQuantity > 0) || (!dlc && it.UnitID == itm.UnitID) {
+				still = true
+				break
+			}
+		}
+		if !still {
+			return fmt.Errorf("%s is no longer in the %s", itm.Name, itm.Location.LocationType)
+		}
+
+		pos := ui.GetScreenCoordsForItem(itm)
+		if pos.X == 0 && pos.Y == 0 {
+			return fmt.Errorf("no screen position known for %s in the %s", itm.Name, itm.Location.LocationType)
+		}
+		ctx.HID.ClickWithModifier(game.LeftButton, pos.X, pos.Y, game.CtrlKey)
+		for waited := 0; waited < 1500; waited += 250 {
+			utils.Sleep(250)
+			ctx.RefreshGameData()
+			if arrived() {
+				return nil
+			}
+		}
+		ctx.Logger.Debug("Item did not reach the inventory, retrying",
+			"item", string(itm.Name), "tab", string(itm.Location.LocationType), "attempt", attempt)
+	}
+	return fmt.Errorf("could not take %s out of the %s after 3 attempts", itm.Name, itm.Location.LocationType)
 }
