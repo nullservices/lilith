@@ -58,7 +58,7 @@ body.lilith a { color: #7cc7f0; }
 .lil-version small { display: block; font-weight: 400; font-size: 11px; color: var(--lil-muted); }
 
 /* Navigation bar. */
-.lil-nav { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 3px 12px;
+.lil-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 44px; padding: 3px 12px;
   border-bottom: 1px solid #1c3c52; background: linear-gradient(#08131d, #050b11); box-shadow: inset 0 1px 0 #2a5674; }
 .lil-nav > a { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border: 1px solid transparent;
   border-radius: 5px; color: var(--lil-text); font-weight: 600; font-size: 14px; text-decoration: none; }
@@ -66,7 +66,7 @@ body.lilith a { color: #7cc7f0; }
 .lil-nav > a[aria-current="page"] { border-color: var(--lil-accent); background: linear-gradient(#0e3c58, #0a2639);
   box-shadow: inset 0 0 18px var(--lil-accent-soft), 0 0 0 1px #0a2639; }
 .lil-nav .bi { font-size: 17px; }
-.lil-nav-end { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.lil-nav-end { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; margin-left: auto; }
 
 /* Buttons. */
 .lil-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box;
