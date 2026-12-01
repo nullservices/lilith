@@ -8,6 +8,7 @@ import (
 	"sort"
 
 	"github.com/hectorgimenez/d2go/pkg/data/quest"
+	"github.com/hectorgimenez/d2go/pkg/data/skill"
 	"github.com/hectorgimenez/d2go/pkg/data/stat"
 	"github.com/hectorgimenez/d2go/pkg/data/state"
 	"github.com/hectorgimenez/d2go/pkg/memory"
@@ -30,6 +31,11 @@ func main() {
 	lvl, _ := pu.FindStat(stat.Level, 0)
 	exp, _ := pu.FindStat(stat.Experience, 0)
 	fmt.Printf("player=%q class=%v level=%d exp=%d area=%d (%s) pos=%v\n", pu.Name, pu.Class, lvl.Value, exp.Value, pu.Area, pu.Area.Area().Name, pu.Position)
+	fmt.Printf("skills (%d): ", len(pu.Skills))
+	for id, pts := range pu.Skills {
+		fmt.Printf("%d:%s=%d ", id, skill.SkillNames[id], pts.Level)
+	}
+	fmt.Printf("\nleftSkill=%d rightSkill=%d\n", pu.LeftSkill, pu.RightSkill)
 	full := func(id stat.ID) int { s, _ := pu.FindStat(id, 0); return s.Value }
 	fmt.Printf("full stats: mf=%d gf=%d fireRes=%d coldRes=%d lightRes=%d poisonRes=%d fcr=%d frw=%d states=%v\n",
 		full(stat.MagicFind), full(stat.GoldFind), full(stat.FireResist), full(stat.ColdResist), full(stat.LightningResist),

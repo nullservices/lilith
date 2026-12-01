@@ -184,9 +184,10 @@ func (gd *GameReader) getSkills(skillListPtr uintptr) map[skill.ID]skill.Points 
 	for skillPtr != 0 {
 		skillTxtPtr := uintptr(gd.Process.ReadUInt(skillPtr, Uint64))
 		skillTxt := uintptr(gd.Process.ReadUInt(skillTxtPtr, Uint16))
-		lvl := gd.Process.ReadUInt(skillPtr+0x40, Uint16)
-		qty := gd.Process.ReadUInt(skillPtr+0x48, Uint16)
-		charges := gd.Process.ReadUInt(skillPtr+0x50, Uint16)
+		// 3.x layout: level/quantity/charges at +0x38/+0x40/+0x48 (were +0x40/+0x48/+0x50).
+		lvl := gd.Process.ReadUInt(skillPtr+0x38, Uint16)
+		qty := gd.Process.ReadUInt(skillPtr+0x40, Uint16)
+		charges := gd.Process.ReadUInt(skillPtr+0x48, Uint16)
 
 		shouldSetSkill := true
 		existingSkill, exists := skills[skill.ID(skillTxt)]
