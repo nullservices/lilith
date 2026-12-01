@@ -480,6 +480,16 @@ func IsRune(i data.Item) bool {
 	return i.Type().IsType(item.TypeRune)
 }
 
+// IsGem reports whether the item is a gem (any grade, including skulls).
+func IsGem(i data.Item) bool {
+	switch i.Type().Code {
+	case item.TypeAmethyst, item.TypeDiamond, item.TypeEmerald, item.TypeRuby,
+		item.TypeSapphire, item.TypeTopaz, item.TypeSkull:
+		return true
+	}
+	return false
+}
+
 func hasVisibleSkillBonuses(i data.Item) bool {
 	if i.Quality > item.QualitySuperior {
 		return false
@@ -521,9 +531,9 @@ func shouldBePickedUp(i data.Item) bool {
 	ctx := context.Get()
 	ctx.SetLastAction("shouldBePickedUp")
 
-	// Always pick up runewords, runes and Wirt's Leg. Runes ignore pickit
-	// rules and quantity limits.
-	if i.IsRuneword || i.Name == "WirtsLeg" || IsRune(i) {
+	// Always pick up runewords, runes, gems and Wirt's Leg. Runes and gems
+	// ignore pickit rules and quantity limits.
+	if i.IsRuneword || i.Name == "WirtsLeg" || IsRune(i) || IsGem(i) {
 		return true
 	}
 

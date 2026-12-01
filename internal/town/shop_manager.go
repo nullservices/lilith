@@ -536,8 +536,8 @@ func ItemsToBeSold(lockConfig ...[][]int) (items []data.Item) {
 			continue
 		}
 
-		if itm.IsRuneword || itm.Type().IsType(item.TypeRune) {
-			continue // runewords and runes are never sold
+		if itm.IsRuneword || itm.Type().IsType(item.TypeRune) || isGemType(itm.Type().Code) {
+			continue // runewords, runes and gems are never sold
 		}
 
 		if _, result := ctx.CharacterCfg.Runtime.Rules.EvaluateAllIgnoreTiers(itm); result == nip.RuleResultFullMatch && !itm.IsPotion() {
@@ -600,4 +600,13 @@ func sellReason(i data.Item) string {
 		return event.ReasonExcessConsumables
 	}
 	return event.ReasonNoKeepRule
+}
+
+func isGemType(code string) bool {
+	switch code {
+	case item.TypeAmethyst, item.TypeDiamond, item.TypeEmerald, item.TypeRuby,
+		item.TypeSapphire, item.TypeTopaz, item.TypeSkull:
+		return true
+	}
+	return false
 }
