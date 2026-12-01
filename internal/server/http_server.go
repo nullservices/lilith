@@ -2594,6 +2594,11 @@ func (s *HttpServer) updateConfigFromForm(values url.Values, cfg *config.Charact
 		}
 		cfg.CubeRecipes.SkipPerfectAmethysts = values.Has("skipPerfectAmethysts")
 		cfg.CubeRecipes.SkipPerfectRubies = values.Has("skipPerfectRubies")
+		cfg.CubeRecipes.UpgradeRunes = values.Has("upgradeRunes")
+		cfg.CubeRecipes.UpgradeGems = values.Has("upgradeGems")
+		if n, err := strconv.Atoi(values.Get("upgradeKeep")); err == nil && n > 0 {
+			cfg.CubeRecipes.UpgradeKeep = n
+		}
 		if v := values.Get("jewelsToKeep"); v != "" {
 			if n, err := strconv.Atoi(v); err == nil && n >= 0 {
 				cfg.CubeRecipes.JewelsToKeep = n
@@ -3514,6 +3519,11 @@ func (s *HttpServer) characterSettings(w http.ResponseWriter, r *http.Request) {
 		cfg.CubeRecipes.EnabledRecipes = enabledRecipes
 		cfg.CubeRecipes.SkipPerfectAmethysts = r.Form.Has("skipPerfectAmethysts")
 		cfg.CubeRecipes.SkipPerfectRubies = r.Form.Has("skipPerfectRubies")
+		cfg.CubeRecipes.UpgradeRunes = r.Form.Has("upgradeRunes")
+		cfg.CubeRecipes.UpgradeGems = r.Form.Has("upgradeGems")
+		if n, err := strconv.Atoi(r.Form.Get("upgradeKeep")); err == nil && n > 0 {
+			cfg.CubeRecipes.UpgradeKeep = n
+		}
 		// New: parse jewelsToKeep
 		if v := r.Form.Get("jewelsToKeep"); v != "" {
 			if n, err := strconv.Atoi(v); err == nil && n >= 0 {

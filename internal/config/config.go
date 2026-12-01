@@ -27,7 +27,7 @@ import (
 
 var (
 	cfgMux     sync.RWMutex
-	Lilith      *LilithCfg
+	Lilith     *LilithCfg
 	Characters map[string]*CharacterCfg
 	Version    = "dev"
 
@@ -48,12 +48,12 @@ type LilithCfg struct {
 		RenderMap                 bool `yaml:"renderMap"`
 		OpenOverlayMapOnGameStart bool `yaml:"openOverlayMapOnGameStart"`
 	} `yaml:"debug"`
-	FirstRun              bool   `yaml:"firstRun"`
-	UseCustomSettings     bool   `yaml:"useCustomSettings"`
-	GameWindowPreview     bool   `yaml:"gameWindowPreview"`
+	FirstRun          bool `yaml:"firstRun"`
+	UseCustomSettings bool `yaml:"useCustomSettings"`
+	GameWindowPreview bool `yaml:"gameWindowPreview"`
 	// LaunchGame lets Lilith start, restart and close the game client. Off
 	// (the default) = attach-only: the bot only drives a game you opened.
-	LaunchGame bool `yaml:"launchGame"`
+	LaunchGame            bool   `yaml:"launchGame"`
 	GameWindowArrangement bool   `yaml:"gameWindowArrangement"`
 	LogSaveDirectory      string `yaml:"logSaveDirectory"`
 	D2LoDPath             string `yaml:"D2LoDPath"`
@@ -578,15 +578,8 @@ type CharacterCfg struct {
 	MulingState struct {
 		CurrentMuleIndex int `yaml:"currentMuleIndex"`
 	} `yaml:"mulingState"`
-	CubeRecipes struct {
-		Enabled              bool     `yaml:"enabled"`
-		EnabledRecipes       []string `yaml:"enabledRecipes"`
-		SkipPerfectAmethysts bool     `yaml:"skipPerfectAmethysts"`
-		SkipPerfectRubies    bool     `yaml:"skipPerfectRubies"`
-		JewelsToKeep         int      `yaml:"jewelsToKeep"` // new field: number of magic jewels to keep
-		PrioritizeRunewords  bool     `yaml:"prioritizeRunewords"`
-	} `yaml:"cubing"`
-	BackToTown struct {
+	CubeRecipes CubeRecipesCfg `yaml:"cubing"`
+	BackToTown  struct {
 		NoHpPotions     bool `yaml:"noHpPotions"`
 		NoMpPotions     bool `yaml:"noMpPotions"`
 		MercDied        bool `yaml:"mercDied"`
@@ -1234,3 +1227,29 @@ func getNipFilePath(charPath, templatePath, nipFile string) (string, error) {
 
 // AttachOnly reports whether Lilith must never launch or close the game.
 func AttachOnly() bool { return Lilith == nil || !Lilith.LaunchGame }
+
+// CubeRecipesCfg holds the cube settings. UpgradeRunes / UpgradeGems run every
+// rune or gem upgrade recipe; UpgradeKeep is the stack size an upgrade never
+// takes a rune or gem below.
+type CubeRecipesCfg struct {
+	Enabled              bool     `yaml:"enabled"`
+	EnabledRecipes       []string `yaml:"enabledRecipes"`
+	SkipPerfectAmethysts bool     `yaml:"skipPerfectAmethysts"`
+	SkipPerfectRubies    bool     `yaml:"skipPerfectRubies"`
+	JewelsToKeep         int      `yaml:"jewelsToKeep"` // new field: number of magic jewels to keep
+	PrioritizeRunewords  bool     `yaml:"prioritizeRunewords"`
+	UpgradeRunes         bool     `yaml:"upgradeRunes"`
+	UpgradeGems          bool     `yaml:"upgradeGems"`
+	UpgradeKeep          int      `yaml:"upgradeKeep"`
+}
+
+// DefaultUpgradeKeep is used when UpgradeKeep is not set.
+const DefaultUpgradeKeep = 20
+
+// UpgradeKeepCount returns the stack floor for rune and gem upgrades.
+func (c CubeRecipesCfg) UpgradeKeepCount() int {
+	if c.UpgradeKeep <= 0 {
+		return DefaultUpgradeKeep
+	}
+	return c.UpgradeKeep
+}

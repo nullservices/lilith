@@ -1987,6 +1987,21 @@
                         Don't use Perfect Rubies when rolling charms
                     </label>
                 </fieldset>
+                <fieldset class="grid">
+                    <label class="cube-option-item">
+                        <input type="checkbox" name="upgradeRunes" {{ if .Config.CubeRecipes.UpgradeRunes }}checked{{ end }}/>
+                        Upgrade runes (3 of a rune into the next one)
+                    </label>
+                    <label class="cube-option-item">
+                        <input type="checkbox" name="upgradeGems" {{ if .Config.CubeRecipes.UpgradeGems }}checked{{ end }}/>
+                        Upgrade gems (3 of a grade into the next, up to perfect)
+                    </label>
+                </fieldset>
+                <label>
+                    Never take a rune or gem stack below:
+                    <input type="number" name="upgradeKeep" min="1" max="999" value="{{ .Config.CubeRecipes.UpgradeKeepCount }}" style="max-width:8em"/>
+                    <small>Upgrades only use the surplus above this amount (default 20).</small>
+                </label>
             </div>
             <div class="recipe-grid">
                 {{ range $index, $recipe := .RecipeList }}

@@ -410,7 +410,8 @@ func CubeRecipes() error {
 	ctx.SetLastAction("CubeRecipes")
 
 	// If cubing is disabled from settings just return nil
-	if !ctx.CharacterCfg.CubeRecipes.Enabled {
+	cfg := ctx.CharacterCfg.CubeRecipes
+	if !cfg.Enabled && !cfg.UpgradeRunes && !cfg.UpgradeGems {
 		ctx.Logger.Debug("Cube recipes are disabled, skipping")
 		return nil
 	}
@@ -430,7 +431,7 @@ func CubeRecipes() error {
 	itemsInStash := FilterDLCGhostItems(ctx.Data.Inventory.ByLocation(locations...))
 	for _, recipe := range Recipes {
 		// Check if the current recipe is Enabled
-		if !slices.Contains(ctx.CharacterCfg.CubeRecipes.EnabledRecipes, recipe.Name) {
+		if !recipeEnabled(ctx, recipe) {
 			// is this really needed ? making huge logs
 			//		ctx.Logger.Debug("Cube recipe is not enabled, skipping", "recipe", recipe.Name)
 			continue
@@ -440,7 +441,7 @@ func CubeRecipes() error {
 
 		continueProcessing := true
 		for continueProcessing {
-			if items, hasItems := hasItemsForRecipe(ctx, recipe); hasItems {
+			if items, hasItems := hasItemsForRecipe(ctx, recipe); hasItems && keepsUpgradeStock(ctx, recipe) {
 
 				// TODO: Check if we have the items in our storage and if not, purchase them, else take the item from the storage
 				if recipe.PurchaseRequired {
@@ -817,4 +818,86 @@ func getPurchasedItem(ctx *context.Status, purchaseItems []string) data.Item {
 		}
 	}
 	return data.Item{}
+}
+
+// upgradeKind reports whether a recipe upgrades runes ("rune") or gems
+// ("gem"); other recipes return "".
+func upgradeKind(recipe CubeRecipe) string {
+	if !strings.HasPrefix(recipe.Name, "Upgrade ") && !strings.HasPrefix(recipe.Name, "Perfect ") {
+		return ""
+	}
+	for _, it := range recipe.Items {
+		if strings.HasSuffix(it, "Rune") {
+			return "rune"
+		}
+	}
+	return "gem"
+}
+
+// recipeEnabled: recipes ticked in the list run when cubing is enabled; rune
+// and gem upgrades also run when their "Upgrade runes" / "Upgrade gems"
+// toggle is on.
+func recipeEnabled(ctx *context.Status, recipe CubeRecipe) bool {
+	cfg := ctx.CharacterCfg.CubeRecipes
+	if cfg.Enabled && slices.Contains(cfg.EnabledRecipes, recipe.Name) {
+		return true
+	}
+	switch upgradeKind(recipe) {
+	case "rune":
+		return cfg.UpgradeRunes
+	case "gem":
+		return cfg.UpgradeGems
+	}
+	return false
+}
+
+// keepsUpgradeStock enforces the stock floor on rune and gem upgrades: a
+// recipe only runs when every rune or gem it uses still has at least
+// UpgradeKeep (default 20) left in the stash afterwards.
+func keepsUpgradeStock(ctx *context.Status, recipe CubeRecipe) bool {
+	if upgradeKind(recipe) == "" {
+		return true
+	}
+	keep := ctx.CharacterCfg.CubeRecipes.UpgradeKeepCount()
+
+	locations := []item.LocationType{item.LocationStash, item.LocationSharedStash}
+	if ctx.Data.IsDLC() {
+		locations = append(locations, item.LocationGemsTab, item.LocationMaterialsTab, item.LocationRunesTab)
+	}
+	have := map[string]int{}
+	for _, itm := range FilterDLCGhostItems(ctx.Data.Inventory.ByLocation(locations...)) {
+		have[string(itm.Name)] += GetItemQuantity(itm)
+	}
+	need := map[string]int{}
+	for _, it := range recipe.Items {
+		need[it]++
+	}
+	for name, n := range need {
+		if have[name]-n < keep {
+			ctx.Logger.Debug("Skipping upgrade: stack would drop below the keep amount",
+				"recipe", recipe.Name, "item", name, "have", have[name], "keep", keep)
+			return false
+		}
+	}
+	return true
+}
+
+// Lower gem grades: 3 chipped -> flawed -> normal -> flawless. Inserted ahead
+// of the flawless -> perfect recipes so one town visit cascades upwards.
+func init() {
+	var lower []CubeRecipe
+	for _, g := range []string{"Amethyst", "Diamond", "Emerald", "Ruby", "Sapphire", "Topaz", "Skull"} {
+		for _, grade := range []string{"Chipped", "Flawed", ""} {
+			name := grade + g
+			label := strings.TrimSpace(grade + " " + g)
+			lower = append(lower, CubeRecipe{Name: "Upgrade " + label, Items: []string{name, name, name}})
+		}
+	}
+	for i, r := range Recipes {
+		if r.Name == "Perfect Amethyst" {
+			Recipes = append(Recipes[:i], append(lower, Recipes[i:]...)...)
+			return
+		}
+	}
+	Recipes = append(lower, Recipes...)
 }
