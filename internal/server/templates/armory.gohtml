@@ -335,12 +335,14 @@
 
         .stash-tabs {
             display: flex;
+            flex-wrap: wrap;
             gap: 4px;
             margin-bottom: 8px;
         }
 
         .stash-tab {
-            padding: 6px 16px;
+            padding: 5px 10px;
+            white-space: nowrap;
             background: rgba(40, 40, 60, 0.8);
             border: 1px solid #444;
             border-radius: 4px 4px 0 0;
@@ -1486,6 +1488,11 @@
                     <button class="stash-tab" onclick="showStashTab('shared1')">Shared 1</button>
                     <button class="stash-tab" onclick="showStashTab('shared2')">Shared 2</button>
                     <button class="stash-tab" onclick="showStashTab('shared3')">Shared 3</button>
+                    <button class="stash-tab" onclick="showStashTab('shared4')">Shared 4</button>
+                    <button class="stash-tab" onclick="showStashTab('shared5')">Shared 5</button>
+                    <button class="stash-tab" onclick="showStashTab('runes')">Runes</button>
+                    <button class="stash-tab" onclick="showStashTab('gems')">Gems</button>
+                    <button class="stash-tab" onclick="showStashTab('materials')">Materials</button>
                 </div>
                 
                 <!-- Personal Stash -->
@@ -1587,7 +1594,60 @@
                         </div>
                     </div>
                 </div>
-            </div>
+                 <!-- Shared Stash 4 -->
+                <div id="stash-shared4" class="stash-content">
+                    <div class="inventory-container">
+                        <div class="inventory-grid" style="grid-template-columns: repeat(10, 29px); grid-template-rows: repeat(10, 29px);">
+                            {{ range $row := iterate 10 }}
+                            {{ range $col := iterate 10 }}
+                            <div class="inventory-slot" data-row="{{ $row }}" data-col="{{ $col }}"></div>
+                            {{ end }}
+                            {{ end }}
+                        </div>
+                        <div class="inventory-items-layer">
+                            {{ range .Armory.SharedStash4 }}
+                            <div class="inventory-item"
+                                 style="left: calc({{ .Position.X }} * 30px + 2px); top: calc({{ .Position.Y }} * 30px + 2px); width: {{ mul .Width 29 }}px; height: {{ mul .Height 29 }}px; background-image: url('/items/{{ .ImageName }}');"
+                                 data-item='{{ . | json }}'
+                                 onmouseenter="showTooltip(event, this)"
+                                 onmouseleave="hideTooltip()"
+                                 onmousemove="moveTooltip(event)"
+                                 oncontextmenu="showItemContextMenu(event, this)">
+                            </div>
+                            {{ end }}
+                        </div>
+                    </div>
+                </div>
+                 <!-- Shared Stash 5 -->
+                <div id="stash-shared5" class="stash-content">
+                    <div class="inventory-container">
+                        <div class="inventory-grid" style="grid-template-columns: repeat(10, 29px); grid-template-rows: repeat(10, 29px);">
+                            {{ range $row := iterate 10 }}
+                            {{ range $col := iterate 10 }}
+                            <div class="inventory-slot" data-row="{{ $row }}" data-col="{{ $col }}"></div>
+                            {{ end }}
+                            {{ end }}
+                        </div>
+                        <div class="inventory-items-layer">
+                            {{ range .Armory.SharedStash5 }}
+                            <div class="inventory-item"
+                                 style="left: calc({{ .Position.X }} * 30px + 2px); top: calc({{ .Position.Y }} * 30px + 2px); width: {{ mul .Width 29 }}px; height: {{ mul .Height 29 }}px; background-image: url('/items/{{ .ImageName }}');"
+                                 data-item='{{ . | json }}'
+                                 onmouseenter="showTooltip(event, this)"
+                                 onmouseleave="hideTooltip()"
+                                 onmousemove="moveTooltip(event)"
+                                 oncontextmenu="showItemContextMenu(event, this)">
+                            </div>
+                            {{ end }}
+                        </div>
+                    </div>
+                </div>
+                 <!-- Runes / Gems / Materials tabs (drawn by lilith-itemgrid.js) -->
+                <div id="stash-runes" class="stash-content"><div class="lil-res-host" data-kind="runes"></div></div>
+                <div id="stash-gems" class="stash-content"><div class="lil-res-host" data-kind="gems"></div></div>
+                <div id="stash-materials" class="stash-content"><div class="lil-res-host" data-kind="materials"></div></div>
+
+           </div>
 
             <!-- Cube -->
             <div class="p-4 flex-1 min-w-[200px] border-r border-[#4a4a4a]">
@@ -1750,7 +1810,7 @@
 
     <!-- Keyboard Shortcuts Help -->
     <div class="shortcuts-help" id="shortcutsHelp">
-        <kbd>/</kbd> Search &nbsp; <kbd>S</kbd> Selection &nbsp; <kbd>1-4</kbd> Stash Tabs &nbsp; <kbd>Esc</kbd> Close
+        <kbd>/</kbd> Search &nbsp; <kbd>S</kbd> Selection &nbsp; <kbd>1-9</kbd> Stash Tabs &nbsp; <kbd>Esc</kbd> Close
     </div>
 
     <!-- Drop Selected Items FAB -->
@@ -2249,9 +2309,9 @@
                     event.preventDefault();
                     toggleSelectionMode();
                 }
-                // 1-4 for stash tabs
-                if (event.key >= '1' && event.key <= '4') {
-                    const tabs = ['personal', 'shared1', 'shared2', 'shared3'];
+                // 1-9 for stash tabs
+                if (event.key >= '1' && event.key <= '9') {
+                    const tabs = ['personal', 'shared1', 'shared2', 'shared3', 'shared4', 'shared5', 'runes', 'gems', 'materials'];
                     const tabIndex = parseInt(event.key) - 1;
                     const tabBtn = document.querySelector(`.stash-tab[onclick*="${tabs[tabIndex]}"]`);
                     if (tabBtn) tabBtn.click();
@@ -2337,6 +2397,8 @@
                     { items: armory.sharedStash1 || [], location: 'Shared Stash 1' },
                     { items: armory.sharedStash2 || [], location: 'Shared Stash 2' },
                     { items: armory.sharedStash3 || [], location: 'Shared Stash 3' },
+                    { items: armory.sharedStash4 || [], location: 'Shared Stash 4' },
+                    { items: armory.sharedStash5 || [], location: 'Shared Stash 5' },
                     { items: armory.cube || [], location: 'Cube' },
                     { items: armory.belt || [], location: 'Belt' },
                 ];
@@ -2447,7 +2509,9 @@
                     ...(armory.stash || []),
                     ...(armory.sharedStash1 || []),
                     ...(armory.sharedStash2 || []),
-                    ...(armory.sharedStash3 || [])
+                    ...(armory.sharedStash3 || []),
+                    ...(armory.sharedStash4 || []),
+                    ...(armory.sharedStash5 || [])
                 ];
                 
                 const notableItems = allItems.filter(i => 
@@ -2969,5 +3033,20 @@
         })();
     </script>
 {{template "lilith_scripts"}}
+<script src="/assets/js/lilith-itemgrid.js?v=1"></script>
+<script>
+(function () {
+    const ch = new URLSearchParams(location.search).get('character');
+    if (!ch || !window.LilithItems) return;
+    fetch('/api/armory?character=' + encodeURIComponent(ch)).then(r => r.ok ? r.json() : null).then(a => {
+        if (!a) return;
+        const pages = window.LilithItems.stashPages(a);
+        document.querySelectorAll('.lil-res-host').forEach(host => {
+            const p = pages.find(x => x.kind === host.dataset.kind);
+            if (p) host.innerHTML = window.LilithItems.pageBody(p);
+        });
+    });
+})();
+</script>
 </body>
 </html>

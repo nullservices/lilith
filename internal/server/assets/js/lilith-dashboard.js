@@ -14,6 +14,7 @@
   let selected = store.get('lilith.selected', '');
   const checked = new Set(store.get('lilith.checked', []));
   let itemTab = 'equipment';
+  const itemState = {};
   let runsView = 'history';
   let historyData = null;
 
@@ -274,14 +275,11 @@
           <span class="lil-stat">Snapshot <b>${esc(new Date(a.dumpTime).toLocaleString())}</b></span></div>`;
         return;
       }
-      const lists = {
-        equipment: (a.equipped || []).map(it => itemCard(it, it.location && it.location.bodyLocation || it.bodyLocation)),
-        stash: [...(a.stash || []), ...[1, 2, 3, 4, 5, 6].flatMap(i => a['sharedStash' + i] || [])].map(it => itemCard(it, it.location || 'Stash')),
-        resources: [...(a.runesTab || []), ...(a.gemsTab || []), ...(a.materialsTab || []), ...(a.inventory || []), ...(a.cube || [])]
-          .filter(it => /rune|gem|key|essence|token|jewel|skull|topaz|ruby|amethyst|emerald|sapphire|diamond/i.test(it.name)).map(it => itemCard(it, 'Resource')),
-      };
-      const cards = lists[itemTab] || [];
-      body.innerHTML = cards.length ? `<div class="lil-item-grid">${cards.join('')}</div>` : '<div class="lil-empty">Nothing here yet.</div>';
+      if (window.LilithItems) {
+        itemState[itemTab] = itemState[itemTab] || {};
+        window.LilithItems.render(body, a, itemTab, itemState[itemTab]);
+        return;
+      }
     }).catch(() => { body.innerHTML = '<div class="lil-empty">No equipment snapshot yet.</div>'; });
   }
   function renderDrops(body) {

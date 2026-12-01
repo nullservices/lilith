@@ -43,6 +43,7 @@ type ArmoryItem struct {
 	MaxDamage      int              `json:"maxDamage"`
 	Durability     int              `json:"durability"`
 	MaxDurability  int              `json:"maxDurability"`
+	Quantity       int              `json:"quantity"`
 }
 
 // ArmoryItemStat represents a single stat on an item
@@ -130,6 +131,7 @@ func convertArmoryItem(itm data.Item, assetsPath string) ArmoryItem {
 		ItemType:       desc.Type,
 		MinDamage:      desc.MinDamage,
 		MaxDamage:      desc.MaxDamage,
+		Quantity:       armoryItemQuantity(itm),
 	}
 
 	// Convert stats
@@ -402,4 +404,16 @@ func LoadArmoryData(characterName string) (*ArmoryCharacter, error) {
 	}
 
 	return &armory, nil
+}
+
+// armoryItemQuantity returns the stack size (runes/gems/materials tabs, keys,
+// tomes); 1 for unstacked items.
+func armoryItemQuantity(itm data.Item) int {
+	if itm.StackedQuantity > 0 {
+		return itm.StackedQuantity
+	}
+	if q, found := itm.FindStat(stat.Quantity, 0); found && q.Value > 0 {
+		return q.Value
+	}
+	return 1
 }
