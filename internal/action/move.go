@@ -479,7 +479,6 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 	// spot behind a wall the map data shows as open): counted in walk
 	// segments, so fighting and looting along the way never count against it.
 	overallDest := data.Position{}
-	overallBest := -1.0
 	stalledSegments := 0
 	var inTownSince time.Time
 	blacklistedInteractions := map[data.UnitID]bool{}
@@ -511,7 +510,7 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 		targetPosition = to
 
 		if utils.CalculateDistance(targetPosition, overallDest) > 5 {
-			overallDest, overallBest, stalledSegments = targetPosition, -1, 0
+			overallDest, stalledSegments = targetPosition, 0
 		}
 
 		//We're not trying to get to town, yet we are. Let bot do his stuff in town and wait to be back on the field.
@@ -761,22 +760,14 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 
 		//Do the actual movement...
 		moveErr := step.MoveTo(nextPosition, moveOptions...)
-		fighting := false
-		for _, m := range ctx.Data.Monsters.Enemies() {
-			if ctx.PathFinder.DistanceFromMe(m.Position) <= 15 {
-				fighting = true
-				break
-			}
-		}
-		if !fighting && (moveErr == nil || errors.Is(moveErr, step.ErrPlayerStuck) || errors.Is(moveErr, step.ErrPlayerRoundTrip)) {
-			d := utils.CalculateDistance(ctx.Data.PlayerUnit.Position, targetPosition)
-			if p, _, ok := ctx.PathFinder.GetPath(targetPosition); ok {
-				d = float64(len(p))
-			}
-			if overallBest < 0 || d < overallBest-2 {
-				overallBest, stalledSegments = d, 0
-			} else if stalledSegments++; stalledSegments >= 25 && !ctx.Data.PlayerUnit.Area.IsTown() {
-				ctx.Logger.Warn("No progress toward the destination after 25 walk attempts; giving up on it",
+		// Count only walk steps that themselves failed (stuck / going back and
+		// forth), in a row; any step that completes resets the count. Winding
+		// routes and fights along the way never add up to a give-up.
+		if moveErr == nil {
+			stalledSegments = 0
+		} else if errors.Is(moveErr, step.ErrPlayerStuck) || errors.Is(moveErr, step.ErrPlayerRoundTrip) {
+			if stalledSegments++; stalledSegments >= 6 && !ctx.Data.PlayerUnit.Area.IsTown() {
+				ctx.Logger.Warn("Walking failed 6 times in a row without reaching the next waypoint; giving up on the destination",
 					slog.String("area", ctx.Data.PlayerUnit.Area.Area().Name),
 					slog.String("destination", fmt.Sprintf("%d,%d", targetPosition.X, targetPosition.Y)))
 				return fmt.Errorf("could not get closer to %d,%d: %w", targetPosition.X, targetPosition.Y, step.ErrPlayerRoundTrip)
