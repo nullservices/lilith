@@ -101,7 +101,7 @@ func ClearAreaAroundPosition(pos data.Position, radius int, filters ...data.Mons
 			if distanceToTarget > radius {
 				continue
 			}
-			if step.RecentlyGivenUp(m.UnitID) {
+			if step.IgnoredMonster(m) {
 				continue // unreachable a moment ago: don't loop on it
 			}
 

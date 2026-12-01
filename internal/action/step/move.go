@@ -267,7 +267,7 @@ func MoveTo(dest data.Position, options ...MoveOption) error {
 			monsterFound := false
 
 			for _, m := range ctx.Data.Monsters.Enemies(opts.monsterFilters...) {
-				if ctx.Char.ShouldIgnoreMonster(m) || RecentlyGivenUp(m.UnitID) {
+				if ctx.Char.ShouldIgnoreMonster(m) || IgnoredMonster(m) {
 					continue
 				}
 				//Check distance first as it is cheaper

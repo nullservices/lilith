@@ -11,6 +11,7 @@ import (
 	"d2rm.local/lilith/internal/game"
 	"d2rm.local/lilith/internal/packet"
 	"github.com/hectorgimenez/d2go/pkg/data"
+	"github.com/hectorgimenez/d2go/pkg/data/area"
 	"github.com/hectorgimenez/d2go/pkg/data/npc"
 	"github.com/hectorgimenez/d2go/pkg/data/skill"
 	"github.com/hectorgimenez/d2go/pkg/data/stat"
@@ -200,6 +201,7 @@ func attack(settings attackSettings) error {
 				delete(monsterStates, settings.target) // Clean up state for this monster
 				statesMutex.Unlock()
 				markGivenUp(settings.target)
+				markGivenUpType(monster)
 				return nil // Return nil, allowing the higher-level action to find a new monster or finish.
 			}
 			return err // Propagate other errors from ensureEnemyIsInRange
@@ -285,6 +287,7 @@ func burstAttack(settings attackSettings) error {
 					delete(monsterStates, target.UnitID) // Clean up state for this monster
 					statesMutex.Unlock()
 					markGivenUp(target.UnitID)
+					markGivenUpType(target)
 					return nil // Exit burst attack, caller will find next target.
 				}
 				return err // Propagate general errors from ensureEnemyIsInRange
@@ -585,4 +588,66 @@ func RecentlyGivenUp(id data.UnitID) bool {
 		return false
 	}
 	return ok
+}
+
+// Type-level give-up: Rock Worms burrow, shamans keep raising Fallen, some
+// monsters are immune; giving up on them one at a time keeps the bot busy
+// with the next one. After 3 give-ups on the same monster type in the same
+// area within 2 minutes, that type is ignored there for 2 minutes.
+const (
+	typeGiveUpWindow = 2 * time.Minute
+	typeGiveUpCount  = 3
+	typeIgnoreFor    = 2 * time.Minute
+)
+
+type typeKey struct {
+	name npc.ID
+	area area.ID
+}
+
+var (
+	typeGiveUps    = map[typeKey][]time.Time{}
+	typeIgnoredTil = map[typeKey]time.Time{}
+)
+
+func markGivenUpType(m data.Monster) {
+	k := typeKey{m.Name, context.Get().Data.PlayerUnit.Area}
+	givenUpMu.Lock()
+	defer givenUpMu.Unlock()
+	now := time.Now()
+	recent := typeGiveUps[k][:0]
+	for _, t := range typeGiveUps[k] {
+		if now.Sub(t) <= typeGiveUpWindow {
+			recent = append(recent, t)
+		}
+	}
+	recent = append(recent, now)
+	typeGiveUps[k] = recent
+	if len(recent) >= typeGiveUpCount {
+		typeIgnoredTil[k] = now.Add(typeIgnoreFor)
+		delete(typeGiveUps, k)
+		context.Get().Logger.Info("Ignoring this monster type here for a while: the bot could not damage or reach several of them",
+			"monster", int(m.Name), "area", k.area.Area().Name)
+	}
+}
+
+// IgnoredMonster reports whether target selection should skip this monster:
+// it was given up on in the last minute, or its type is being ignored in the
+// current area.
+func IgnoredMonster(m data.Monster) bool {
+	if RecentlyGivenUp(m.UnitID) {
+		return true
+	}
+	k := typeKey{m.Name, context.Get().Data.PlayerUnit.Area}
+	givenUpMu.Lock()
+	defer givenUpMu.Unlock()
+	until, ok := typeIgnoredTil[k]
+	if !ok {
+		return false
+	}
+	if time.Now().After(until) {
+		delete(typeIgnoredTil, k)
+		return false
+	}
+	return true
 }
