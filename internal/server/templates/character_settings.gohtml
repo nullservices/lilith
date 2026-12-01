@@ -933,10 +933,7 @@
                     <label>
                         <input type="checkbox" id="characterUseTeleport" name="characterUseTeleport" {{ if .Config.Character.UseTeleport }}checked{{ end }}/>Use teleport when available
                     </label>
-                    <label>
-                        <input type="checkbox" name="characterStashToShared" {{ if .Config.Character.StashToShared }}checked{{ end }}/>
-                        Always stash to shared tab
-                    </label>
+                    <p class="lil-hero-sub" style="margin:0">Items are stashed in the shared tabs first; the personal stash is used once every shared tab is full.</p>
 
                 </fieldset>
                 <fieldset class="grid general-settings-grid">

@@ -160,10 +160,10 @@ func stashInventory(firstRun bool) {
 	ctx := context.Get()
 	ctx.SetLastAction("stashInventory")
 
-	// Determine starting tab based on configuration
-	startTab := 1 // Personal stash by default (tab 1)
-	if ctx.CharacterCfg.Character.StashToShared {
-		startTab = 2 // Start with first shared stash tab if configured (tabs 2-4 are shared)
+	// Shared tabs are filled first (see stashItemAcrossTabs).
+	startTab := 2
+	if sharedStashPageCount() == 0 {
+		startTab = 1
 	}
 
 	currentTab := startTab
@@ -224,21 +224,20 @@ func stashItemAcrossTabs(i data.Item, matchedRule string, ruleFile string, first
 	ctx := context.Get()
 	displayName := formatItemName(i)
 
-	startTab := 1
-	if ctx.CharacterCfg.Character.StashToShared {
-		startTab = 2
-	}
-
-	targetStartTab := startTab
-	if (i.Name == "grandcharm" || i.Name == "smallcharm" || i.Name == "largecharm") && i.Quality == item.QualityUnique {
-		targetStartTab = 2
-	}
-
-	itemStashed := false
 	// Tab 1=Personal, Tabs 2..N=Shared stash pages.
 	// Non-DLC: 3 shared pages (tabs 2-4). DLC: 5 shared pages (tabs 2-6).
 	// Use SharedStashPages from memory to determine actual count.
 	sharedPages := sharedStashPageCount()
+
+	// The shared tabs are always filled first; the personal stash is used
+	// only once every shared tab is full (and for items the game does not
+	// allow in the shared stash) — see the fallback below.
+	targetStartTab := 2
+	if sharedPages == 0 {
+		targetStartTab = 1
+	}
+
+	itemStashed := false
 	maxTab := 1 + sharedPages // personal (1) + all shared pages
 
 	for tabAttempt := targetStartTab; tabAttempt <= maxTab; tabAttempt++ {
