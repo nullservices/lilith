@@ -14,6 +14,7 @@
   let selected = store.get('lilith.selected', '');
   const checked = new Set(store.get('lilith.checked', []));
   let itemTab = 'equipment';
+  const xpTrack = {};
   const itemState = {};
   let runsView = 'history';
   let historyData = null;
@@ -174,6 +175,27 @@
     $('lil-mana-text').textContent = ui.MaxMana ? `${ui.Mana} / ${ui.MaxMana}` : '—';
     $('lil-life-orb').style.setProperty('--fill', lp + '%'); $('lil-life-bar').style.setProperty('--fill', lp + '%');
     $('lil-mana-orb').style.setProperty('--fill', mp + '%'); $('lil-mana-bar').style.setProperty('--fill', mp + '%');
+    {
+      const exp = Number(ui.Experience || 0), last = Number(ui.LastExp || 0), next = Number(ui.NextExp || 0);
+      const span = next - last, xp = span > 0 ? Math.max(0, Math.min(100, (exp - last) / span * 100)) : (ui.Level >= 99 ? 100 : 0);
+      $('lil-xp-level').textContent = ui.Level ? (ui.Level >= 99 ? '· level 99' : `· level ${ui.Level} → ${ui.Level + 1}`) : '';
+      $('lil-xp-text').textContent = ui.Level ? (ui.Level >= 99 ? 'Max level' : xp.toFixed(1) + '%') : '—';
+      $('lil-xp-bar').style.setProperty('--fill', xp + '%');
+      const sub = $('lil-xp-sub');
+      if (!ui.Level || ui.Level >= 99 || span <= 0) sub.textContent = '';
+      else {
+        // Rough time-to-level from the XP gained since this page started watching.
+        const now = Date.now(), key = n + ':' + ui.Level;
+        if (!xpTrack[key] || exp < xpTrack[key].exp) xpTrack[key] = {exp, t: now};
+        const gained = exp - xpTrack[key].exp, mins = (now - xpTrack[key].t) / 60000;
+        let eta = '';
+        if (gained > 0 && mins >= 1) {
+          const left = (next - exp) / (gained / mins);
+          eta = ` · about ${left >= 60 ? Math.floor(left / 60) + 'h ' + Math.round(left % 60) + 'm' : Math.max(1, Math.round(left)) + 'm'} to level ${ui.Level + 1}`;
+        }
+        sub.textContent = `${(exp - last).toLocaleString()} / ${span.toLocaleString()} XP · ${(next - exp).toLocaleString()} to go${eta}`;
+      }
+    }
     $('lil-mf').textContent = (ui.MagicFind || 0) + '%';
     $('lil-gf').textContent = (ui.GoldFind || 0) + '%';
     $('lil-gold').textContent = (ui.Gold || 0).toLocaleString();

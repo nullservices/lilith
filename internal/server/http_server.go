@@ -817,6 +817,12 @@ func (s *HttpServer) getStatusData() IndexData {
 				areaStr = fmt.Sprint(data.PlayerUnit.Area)
 			}
 
+			// The game's own LastExp / NextExp stats read as 0 on 3.x; use
+			// the experience table instead.
+			if nextExp == 0 && lvl > 0 {
+				lastExp, nextExp = bot.LevelExpRange(lvl)
+			}
+
 			stats.UI = bot.CharacterOverview{
 				Class:           data.CharacterCfg.Character.Class,
 				Level:           lvl,
