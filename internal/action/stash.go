@@ -56,12 +56,11 @@ func Stash(forceStash bool) error {
 		MoveToCoords(data.Position{X: 5130, Y: 5086})
 	}
 
-	bank, _ := ctx.Data.Objects.FindOne(object.Bank)
-	InteractObject(bank,
-		func() bool {
-			return ctx.Data.OpenMenus.Stash
-		},
-	)
+	if err := openStash(); err != nil {
+		ctx.Logger.Warn("Skipping stash: the stash could not be opened", "error", err)
+		step.CloseAllMenus()
+		return err
+	}
 	// Clear messages like TZ change or public game spam. Prevent bot from clicking on messages
 	ClearMessages()
 	stashGold()
@@ -201,6 +200,19 @@ func stashInventory(firstRun bool) {
 		stashed := stashItemAcrossTabs(i, matchedRule, ruleFile, firstRun)
 		if !stashed {
 			ctx.Logger.Warn(fmt.Sprintf("ERROR: Item %s [%s] could not be stashed into any tab. All stash tabs might be full.", i.Desc().Name, i.Quality.ToString()))
+			// The stash was confirmed open, so there is genuinely no room. Drop
+			// the item once (and never pick it up again this game) instead of
+			// retrying it on every town visit. Valuables are kept.
+			if ctx.Data.OpenMenus.Stash && !keepWhenUnstashable(i) {
+				ctx.Logger.Info(fmt.Sprintf("Dropping %s: no stash tab has room for it.", i.Desc().Name))
+				blacklistItem(i)
+				DropItem(i)
+				utils.PingSleep(utils.Medium, 500)
+				step.CloseAllMenus()
+				if err := openStash(); err != nil {
+					return
+				}
+			}
 		}
 	}
 	step.CloseAllMenus()
@@ -880,4 +892,42 @@ func sharedStashGold() int {
 		total += g
 	}
 	return total
+}
+
+// openStash walks to the stash and opens it, and only returns nil once the
+// stash window is confirmed open. Without this check a stale area read (the
+// game data still showing the previous level right after a town portal) sent
+// every Ctrl+click into nothing and items looked "unstashable".
+func openStash() error {
+	ctx := context.Get()
+	if err := WaitForTownData(); err != nil {
+		return err
+	}
+	for attempt := 1; attempt <= 3; attempt++ {
+		ctx.RefreshGameData()
+		if ctx.Data.OpenMenus.Stash {
+			return nil
+		}
+		bank, found := ctx.Data.Objects.FindOne(object.Bank)
+		if !found {
+			utils.Sleep(500)
+			continue
+		}
+		_ = InteractObject(bank, func() bool { return ctx.Data.OpenMenus.Stash })
+		ctx.RefreshGameData()
+		if ctx.Data.OpenMenus.Stash {
+			return nil
+		}
+		ctx.Logger.Debug("Stash did not open, retrying", "attempt", attempt)
+		step.CloseAllMenus()
+		utils.Sleep(500)
+	}
+	return fmt.Errorf("stash window did not open after 3 attempts")
+}
+
+// keepWhenUnstashable lists items that are never dropped even when no stash
+// tab has room for them.
+func keepWhenUnstashable(i data.Item) bool {
+	return IsRune(i) || IsGem(i) || i.IsRuneword ||
+		i.Quality == item.QualityUnique || i.Quality == item.QualitySet
 }

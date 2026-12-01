@@ -10,6 +10,7 @@ import (
 	"d2rm.local/lilith/internal/context"
 	"d2rm.local/lilith/internal/utils"
 	"github.com/hectorgimenez/d2go/pkg/data/item"
+	"github.com/hectorgimenez/d2go/pkg/data/object"
 	"github.com/hectorgimenez/d2go/pkg/data/skill"
 )
 
@@ -206,9 +207,9 @@ func InRunReturnTownRoutine() error {
 		return fmt.Errorf("failed to return to town: %w", err)
 	}
 
-	// Validate we're actually in town before proceeding
-	if !ctx.Data.PlayerUnit.Area.IsTown() {
-		return fmt.Errorf("failed to verify town location after portal")
+	// Validate we're actually (and stably) in town before proceeding
+	if err := WaitForTownData(); err != nil {
+		return fmt.Errorf("failed to verify town location after portal: %w", err)
 	}
 
 	step.SetSkill(skill.Vigor)
@@ -317,4 +318,28 @@ func InRunReturnTownRoutine() error {
 	}
 
 	return UsePortalInTown()
+}
+
+// WaitForTownData waits until the game data consistently shows the character
+// in town with the town's objects loaded. Right after a town portal the area
+// read can flip back to the previous level for a moment; acting on that sends
+// the pathfinder to the wrong map.
+func WaitForTownData() error {
+	ctx := context.Get()
+	stable := 0
+	deadline := time.Now().Add(6 * time.Second)
+	for time.Now().Before(deadline) {
+		ctx.RefreshGameData()
+		_, hasBank := ctx.Data.Objects.FindOne(object.Bank)
+		if ctx.Data.PlayerUnit.Area.IsTown() && hasBank {
+			stable++
+			if stable >= 3 {
+				return nil
+			}
+		} else {
+			stable = 0
+		}
+		utils.Sleep(250)
+	}
+	return fmt.Errorf("not in town (area %s)", ctx.Data.PlayerUnit.Area.Area().Name)
 }
