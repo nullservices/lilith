@@ -52,11 +52,25 @@ func itemNeedsInventorySpace(i data.Item) bool {
 	if i.Name == "Gold" {
 		return false
 	}
-	// Potions can go to belt, and we don't want "no grid slot" to trigger town trips/blacklists for them.
+	// Potions go to the belt when it has room for that type; otherwise the
+	// game puts them in the inventory, which then needs a free cell.
 	if i.IsPotion() {
-		return false
+		return !beltHasRoomFor(i)
 	}
 	return true
+}
+
+func beltHasRoomFor(i data.Item) bool {
+	ctx := context.Get()
+	switch {
+	case i.IsHealingPotion():
+		return ctx.BeltManager.GetMissingCount(data.HealingPotion) > 0
+	case i.IsManaPotion():
+		return ctx.BeltManager.GetMissingCount(data.ManaPotion) > 0
+	case i.IsRejuvPotion():
+		return ctx.BeltManager.GetMissingCount(data.RejuvenationPotion) > 0
+	}
+	return false
 }
 
 // HasTPsAvailable checks if the player has at least one Town Portal in their tome.
@@ -111,6 +125,16 @@ outer:
 		ctx.RefreshInventory()
 
 		itemsToPickup := GetItemsToPickup(maxDistance)
+		// A potion with no belt room and no inventory cell is simply skipped:
+		// clicking it does nothing, and it is never worth a town trip.
+		kept := itemsToPickup[:0]
+		for _, i := range itemsToPickup {
+			if i.IsPotion() && itemNeedsInventorySpace(i) && !itemFitsInventory(i) {
+				continue
+			}
+			kept = append(kept, i)
+		}
+		itemsToPickup = kept
 		if len(itemsToPickup) == 0 {
 			return nil
 		}
