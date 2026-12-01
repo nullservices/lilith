@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../assets/css/pico.min.css">
+    <link rel="stylesheet" href="../assets/css/custom.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
+    {{template "lilith_head"}}
+    <title>Lilith</title>
+</head>
+<body class="lilith" data-page="dashboard">
+{{template "lilith_masthead"}}
+
+<div class="lil-infobar" id="lil-infobar"><span class="lil-dot"></span><span id="lil-infobar-text">Connecting to the bot…</span><time id="lil-infobar-time"></time></div>
+<div class="lil-infobar lil-hidden" id="lil-lod-warning" data-state="warn"><span class="lil-dot"></span><span>The Diablo II: LoD 1.13c map files were not found — the bot will read maps from game memory and may get stuck. Open the installation wizard to set them up.</span></div>
+
+<div class="lil-grid" id="lil-overview">
+    <section class="lil-panel lil-roster-panel">
+        <div class="lil-panel-head">
+            <h2><i class="bi bi-people"></i>Characters <span class="count" id="lil-roster-count">(0)</span></h2>
+            <div class="lil-panel-tools"><a class="lil-btn lil-btn--icon" href="/supervisorSettings" title="New character"><i class="bi bi-plus-lg"></i></a></div>
+        </div>
+        <div class="lil-roster" id="lil-roster"><div class="lil-empty">No characters yet.</div></div>
+        <div class="lil-roster-foot">
+            <a class="lil-btn" id="lil-char-settings" href="/supervisorSettings"><i class="bi bi-gear"></i>Settings</a>
+            <button type="button" class="lil-btn" id="lil-restore-window"><i class="bi bi-window-stack"></i>Restore window</button>
+        </div>
+    </section>
+
+    <section class="lil-panel lil-hero" id="lil-hero">
+        <div class="lil-hero-head">
+            <div class="lil-portrait" id="lil-portrait">?</div>
+            <div class="lil-hero-title">
+                <div class="lil-hero-name"><span id="lil-hero-name">—</span>
+                    <a class="lil-btn lil-btn--icon" id="lil-hero-edit" href="/supervisorSettings" title="Character settings" style="height:26px;min-height:26px;width:26px"><i class="bi bi-pencil"></i></a>
+                    <span class="lil-chip" id="lil-hero-install">—</span></div>
+                <div class="lil-hero-sub" id="lil-hero-sub">Select a character</div>
+            </div>
+            <div class="lil-hero-side">
+                <div class="lil-hero-row">
+                    <label class="lil-hero-row" id="lil-hd-box" title="HD graphics"><b>HD</b><span class="lil-switch"><input type="checkbox" id="lil-hd-input"><span></span></span></label>
+                    <span class="lil-chip" id="lil-ping" title="Ping">— ms</span>
+                    <select id="lil-region" class="lil-region" title="Launch region" aria-label="Launch region">
+                        <option value="">Region —</option>
+                        <option value="eu.actual.battle.net">Europe</option>
+                        <option value="us.actual.battle.net">Americas</option>
+                        <option value="kr.actual.battle.net">Asia</option>
+                    </select>
+                    <details class="lil-more" id="lil-more"><summary title="Character actions" aria-label="Character actions"><i class="bi bi-three-dots"></i></summary>
+                        <div class="lil-more-menu" role="menu">
+                            <a role="menuitem" id="lil-more-settings" href="/supervisorSettings"><i class="bi bi-gear"></i>Character settings</a>
+                            <button type="button" role="menuitem" data-act="focus"><i class="bi bi-window"></i>Show game window</button>
+                            <button type="button" role="menuitem" data-act="join"><i class="bi bi-box-arrow-in-right"></i>Join game…</button>
+                            <button type="button" role="menuitem" data-act="rename"><i class="bi bi-pencil"></i>Rename…</button>
+                            <button type="button" role="menuitem" data-act="copy"><i class="bi bi-files"></i>Duplicate</button>
+                            <button type="button" role="menuitem" data-act="reset-muling"><i class="bi bi-arrow-counterclockwise"></i>Reset muling</button>
+                            <button type="button" role="menuitem" data-act="hide"><i class="bi bi-eye-slash"></i>Hide from dashboard</button>
+                            <button type="button" role="menuitem" data-act="delete" class="is-danger"><i class="bi bi-trash"></i>Delete…</button>
+                        </div>
+                    </details>
+                </div>
+                <div class="lil-hero-row"><span id="lil-session-text" class="lil-hero-sub">Session not started</span><span class="lil-stage" id="lil-stage">IDLE</span></div>
+            </div>
+        </div>
+        <div class="lil-preflight lil-hidden" id="lil-preflight" role="status"></div>
+        <div class="lil-warning lil-hidden" id="lil-hero-warning"><i class="bi bi-exclamation-triangle"></i><span id="lil-hero-warning-text"></span>
+            <button type="button" class="lil-btn" id="lil-apply-recommended">Recommended settings</button></div>
+        <div class="lil-vitals">
+            <div class="lil-vital"><div class="lil-orb life" id="lil-life-orb"><i></i></div>
+                <div class="lil-vital-body"><div class="lil-vital-label"><span>Health</span><span id="lil-life-text">—</span></div><div class="lil-bar life" id="lil-life-bar"><i></i></div></div></div>
+            <div class="lil-vital"><div class="lil-orb mana" id="lil-mana-orb"><i></i></div>
+                <div class="lil-vital-body"><div class="lil-vital-label"><span>Mana</span><span id="lil-mana-text">—</span></div><div class="lil-bar mana" id="lil-mana-bar"><i></i></div></div></div>
+        </div>
+        <div class="lil-statline">
+            <span class="lil-stat mf">MF <b id="lil-mf">0%</b></span>
+            <span class="lil-stat gf">GF <b id="lil-gf">0%</b></span>
+            <span class="lil-stat"><i class="bi bi-coin" style="color:var(--lil-gf)"></i><b id="lil-gold">0</b></span>
+            <span class="spacer"></span>
+            <span class="lil-stat res-fire" title="Fire resist"><i class="bi bi-fire"></i><b id="lil-fr">0</b></span>
+            <span class="lil-stat res-cold" title="Cold resist"><i class="bi bi-snow"></i><b id="lil-cr">0</b></span>
+            <span class="lil-stat res-light" title="Lightning resist"><i class="bi bi-lightning-fill"></i><b id="lil-lr">0</b></span>
+            <span class="lil-stat res-poison" title="Poison resist"><i class="bi bi-droplet-fill"></i><b id="lil-pr">0</b></span>
+        </div>
+        <div class="lil-run-box">
+            <div class="lil-run-box-head">Current Run
+                <div class="tools"><label class="lil-hero-row">Terror Zones <span class="lil-switch"><input type="checkbox" id="lil-tz-input"><span></span></span></label>
+                    <a class="lil-btn lil-btn--icon" id="lil-run-settings" href="/supervisorSettings#run-settings" title="Run settings" style="height:26px;min-height:26px;width:26px"><i class="bi bi-gear"></i></a></div>
+            </div>
+            <div class="lil-run-box-body">
+                <div><span id="lil-current-run" class="lil-hero-sub">Out of game</span></div>
+                <div><small class="lil-hero-sub">Next route</small>
+                    <div class="lil-hero-row"><select id="lil-next-runs" style="flex:1"></select><button type="button" class="lil-btn" id="lil-next-apply">Apply</button></div></div>
+            </div>
+        </div>
+        <div class="lil-session">
+            <h4>Session Statistics</h4>
+            <div class="lil-session-grid">
+                <span class="lil-tally"><i class="bi bi-trophy" style="color:var(--lil-gf)"></i>Games<b id="lil-s-games">0</b></span>
+                <span class="lil-tally"><i class="bi bi-gem" style="color:#7cc7ff"></i>Loot<b id="lil-s-loot">0</b></span>
+                <span class="lil-tally"><i class="bi bi-feather" style="color:var(--lil-warn)"></i>Chicken<b id="lil-s-chicken">0</b></span>
+                <span class="lil-tally"><i class="bi bi-heartbreak" style="color:var(--lil-danger)"></i>Deaths<b id="lil-s-deaths">0</b></span>
+                <span class="lil-tally"><i class="bi bi-exclamation-triangle" style="color:var(--lil-warn)"></i>Errors<b id="lil-s-errors">0</b></span>
+            </div>
+        </div>
+        <section class="lil-preview lil-hidden" id="lil-preview" aria-label="Game window">
+            <div class="lil-preview-head"><h4>Game window</h4><span class="lil-chip" id="lil-preview-state">Offline</span>
+                <span class="lil-hero-sub" id="lil-preview-fps"></span>
+                <button type="button" class="lil-btn lil-btn--icon" id="lil-preview-close" title="Turn preview off" aria-label="Turn preview off">✕</button></div>
+            <div class="lil-preview-body">
+                <img id="lil-preview-img" class="lil-hidden" alt="Game window preview">
+                <div class="lil-preview-msg lil-hidden" id="lil-preview-min"><b>Window minimized</b><button type="button" class="lil-btn" id="lil-preview-restore">Restore window</button></div>
+                <div class="lil-preview-msg lil-hidden" id="lil-preview-off"><b>Preview off</b><span>Light mode (1 FPS, ~10 KB/s). Press Enable to see the game screen.</span><button type="button" class="lil-btn lil-btn--primary" id="lil-preview-enable">Enable preview</button></div>
+                <div class="lil-preview-msg lil-hidden" id="lil-preview-none"><b>No window found</b><span>The game is not running or the bot is not active.</span></div>
+            </div>
+            <div class="lil-preview-foot"><span class="lil-hero-sub">1 FPS</span><button type="button" class="lil-btn" id="lil-preview-expand">Expand ↗</button></div>
+        </section>
+    </section>
+
+    <section class="lil-panel lil-items">
+        <div class="lil-panel-head">
+            <h2><i class="bi bi-box-seam"></i>Items</h2>
+            <div class="lil-panel-tools lil-tabs" id="lil-item-tabs">
+                <button type="button" class="lil-btn is-active" data-tab="equipment">Equipment</button>
+                <button type="button" class="lil-btn" data-tab="stash">Stash</button>
+                <button type="button" class="lil-btn" data-tab="resources">Resources</button>
+                <button type="button" class="lil-btn" data-tab="drop">Drop</button>
+                <button type="button" class="lil-btn" data-tab="stats">Stats</button>
+            </div>
+        </div>
+        <div class="lil-items-body" id="lil-items-body"><div class="lil-empty">No equipment snapshot yet. Items will appear after a character snapshot is saved.</div></div>
+    </section>
+</div>
+
+<div class="lil-bottom">
+    <section class="lil-panel" id="runs">
+        <div class="lil-panel-head">
+            <h2><i class="bi bi-clock-history"></i>Runs &amp; Statistics</h2>
+            <div class="lil-panel-tools">
+                <select id="lil-runs-filter" style="height:34px;margin:0;width:180px"><option value="">All routes</option></select>
+                <button type="button" class="lil-btn is-active" data-runs-view="history">History</button>
+                <button type="button" class="lil-btn" data-runs-view="chart">Chart</button>
+                <a class="lil-btn" href="/all-drops">Full history →</a>
+            </div>
+        </div>
+        <div class="lil-summary">
+            <div><i class="bi bi-stopwatch"></i><span><small>Best</small><b id="lil-sum-best">—</b></span></div>
+            <div><i class="bi bi-stopwatch"></i><span><small>Worst</small><b id="lil-sum-worst">—</b></span></div>
+            <div><i class="bi bi-bar-chart"></i><span><small>Average</small><b id="lil-sum-avg">—</b></span></div>
+            <div><i class="bi bi-play-circle"></i><span><small>Total</small><b id="lil-sum-total">0</b></span></div>
+        </div>
+        <div id="lil-runs-view"><div class="lil-empty">No completed runs yet for selected conditions.</div></div>
+    </section>
+
+    <section class="lil-panel lil-ai" id="lil-ai">
+        <div class="lil-panel-head">
+            <h2><i class="bi bi-stars"></i>AI Assistant</h2>
+            <div class="lil-panel-tools">
+                <select id="lil-ai-character" style="height:34px;margin:0;width:150px"></select>
+                <button type="button" class="lil-btn lil-btn--icon" id="lil-ai-new" title="New conversation"><i class="bi bi-plus-lg"></i></button>
+                <span class="lil-chip lil-hidden" id="lil-ai-quota" title="Model quota"></span>
+                <button type="button" class="lil-btn lil-btn--icon" id="lil-ai-history" title="Conversation history"><i class="bi bi-clock-history"></i></button>
+                <button type="button" class="lil-btn lil-btn--icon" id="lil-ai-help" title="Assistant capabilities"><i class="bi bi-question-circle"></i></button>
+                <a class="lil-btn lil-btn--icon" href="/config#ai" title="AI connection settings"><i class="bi bi-gear"></i></a>
+            </div>
+        </div>
+        <div class="lil-ai-log" id="lil-ai-log">
+            <div class="lil-ai-welcome" id="lil-ai-welcome">
+                <i class="bi bi-stars" style="font-size:22px;color:var(--lil-gf)"></i>
+                <h3>Lilith AI Assistant</h3>
+                <p>Your companion for Diablo II botting, builds, itemization, and character management.</p>
+                <div class="lil-ai-suggest">
+                    <a class="lil-btn" href="/config#ai" id="lil-ai-connect">Connect with an API key in Settings</a>
+                    <button type="button" class="lil-btn" data-ask="What dropped in the last 24h?">What dropped in the last 24h?</button>
+                    <button type="button" class="lil-btn" data-ask="Evaluate latest drops">Evaluate latest drops</button>
+                    <button type="button" class="lil-btn" data-ask="Check my character gear">Check my character gear</button>
+                    <button type="button" class="lil-btn" data-ask="How can I improve run efficiency?">How can I improve run efficiency?</button>
+                </div>
+            </div>
+        </div>
+        <aside class="lil-ai-drawer lil-hidden" id="lil-ai-drawer" aria-live="polite">
+            <div class="lil-ai-drawer-head"><h3 id="lil-ai-drawer-title"></h3><button type="button" class="lil-btn lil-btn--icon" id="lil-ai-drawer-close" aria-label="Close"><i class="bi bi-x-lg"></i></button></div>
+            <div class="lil-ai-drawer-body" id="lil-ai-drawer-body"></div>
+        </aside>
+        <span class="lil-ai-status" id="lil-ai-status">not connected</span>
+        <div class="lil-ai-attach lil-hidden" id="lil-ai-attach">
+            <img id="lil-ai-attach-img" alt="">
+            <div><b>Screenshot attached</b><small>Ready to send</small></div>
+            <button type="button" class="lil-btn lil-btn--icon" id="lil-ai-attach-remove" title="Remove screenshot" aria-label="Remove screenshot"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <form class="lil-ai-input" id="lil-ai-form">
+            <button type="button" class="lil-btn" id="lil-ai-shot"><i class="bi bi-camera"></i>Screenshot</button>
+            <input type="text" id="lil-ai-text" placeholder="Ask about character, drop, or game. &quot;remember: …&quot; saves a note" autocomplete="off">
+            <button type="submit" class="lil-btn lil-btn--icon" title="Send"><i class="bi bi-send"></i></button>
+            <button type="button" class="lil-btn lil-btn--icon lil-hidden" id="lil-ai-stop" title="Stop generating"><i class="bi bi-stop-fill"></i></button>
+        </form>
+    </section>
+</div>
+
+<section class="lil-view lil-hidden" id="lil-runs-page">
+    <div class="lil-view-title"><h1>Runs</h1><p>Run outcomes and character statistics</p></div>
+    <div class="lil-panel">
+        <div class="lil-tabs" role="tablist" aria-label="History period">
+            <button type="button" class="lil-btn is-active" data-period="session">Current Session</button>
+            <button type="button" class="lil-btn" data-period="all">All History</button>
+        </div>
+        <div class="lil-toolbar">
+            <label><span>Character</span><select id="lil-h-character"><option value="">All characters</option></select></label>
+            <label><span>Route</span><select id="lil-h-route"><option value="">All routes</option></select></label>
+            <label><span>Result</span><select id="lil-h-result"><option value="">All results</option>
+                <option value="ok">ok</option><option value="chicken">chicken</option><option value="death">death</option>
+                <option value="error">error</option><option value="stuck">stuck</option><option value="stopped">stopped</option></select></label>
+            <label><span>From date</span><input type="date" id="lil-h-from"></label>
+            <label><span>To date</span><input type="date" id="lil-h-to"></label>
+        </div>
+        <div class="lil-panel-head" style="margin:10px 0 6px;border-top:1px solid var(--lil-line)"><span class="lil-hero-sub" id="lil-h-summary">History is loading…</span></div>
+        <div id="lil-h-content"></div>
+        <nav class="lil-pagination" aria-label="History pages">
+            <span id="lil-h-range"></span>
+            <button type="button" class="lil-btn" id="lil-h-prev">← Back</button>
+            <button type="button" class="lil-btn" id="lil-h-next">Next →</button>
+        </nav>
+    </div>
+</section>
+
+<section class="lil-view lil-hidden" id="lil-logs-page">
+    <div class="lil-view-title"><h1>Logs</h1><p>Diagnostics and loot history</p></div>
+    <div class="lil-bottom" style="padding:0">
+        <a class="lil-panel lil-linkcard" href="/debug"><h2>Diagnostics</h2><p>Character data, search and inspect →</p></a>
+        <a class="lil-panel lil-linkcard" href="/all-drops"><h2>Loot</h2><p>Saved drops across all characters →</p></a>
+    </div>
+    <div id="lil-logs-cards"></div>
+</section>
+
+<dialog class="lil-dialog lil-wizard" id="lil-wizard">
+    <div class="lil-dialog-head"><h2>Installation Wizard</h2><button type="button" class="lil-btn lil-btn--icon" data-close title="Close"><i class="bi bi-x-lg"></i></button></div>
+    <div class="lil-dialog-body">
+        <div data-wz-page="intro">
+            <div class="lil-box">
+                <h3>Step 1: the Diablo II map files</h3>
+                <p>The bot needs the Diablo II: LoD 1.13c map files to navigate reliably. Without them the map is read from game memory and the bot can get stuck.</p>
+                <p>Point Lilith at your Diablo II: Lord of Destruction 1.13c install (the folder with d2data.mpq). <b>Find my install</b> looks in the usual places, or choose the folder in Settings. Current folder: <code id="lil-lod-folder">tools\d2lod</code></p>
+                <div class="lil-hero-row"><button type="button" class="lil-btn lil-btn--primary" id="lil-lod-detect">Find my install</button><button type="button" class="lil-btn" id="lil-lod-check">Check</button><span id="lil-lod-status"></span></div>
+            </div>
+            <p style="margin:16px 0 0">There are two ways to set up the bot. Pick one; you can open this guide again at any time.</p>
+            <div class="lil-choice-grid">
+                <div class="lil-box"><h3>With the AI assistant <span class="lil-chip">Faster</span></h3><p>Connect an assistant and describe your character in plain words. It proposes the settings, you confirm them.</p>
+                    <button type="button" class="lil-btn lil-btn--primary" data-wz-path="ai">Start</button></div>
+                <div class="lil-box"><h3>Manually</h3><p>Add the game window yourself and set up the character in its settings. It takes longer, and every option stays in your hands.</p>
+                    <button type="button" class="lil-btn" data-wz-path="manual">Start</button></div>
+            </div>
+        </div>
+
+        <div data-wz-path-steps="ai" class="lil-hidden">
+            <section data-wz-step>
+                <h3>Connect the assistant</h3>
+                <p>Click the gear in the assistant chat on the dashboard, choose a provider and select Check connection.</p>
+                <div class="lil-wz-fig"><b><i class="bi bi-stars"></i> AI assistant</b><span>Provider: Gemini</span><span class="lil-chip pk-covered">Check connection ✓</span></div>
+                <h4>How to connect each provider:</h4>
+                <ul class="lil-wz-providers">
+                    <li><b>Gemini</b> <span class="lil-chip">Free</span> — get a free Google AI Studio key and enter it in API key: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></li>
+                    <li><b>OpenRouter</b> <span class="lil-chip">Free</span> — get an OpenRouter key; free models are available: <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a></li>
+                    <li><b>Qoder</b> <span class="lil-chip">Free</span> — no key needed. Install in PowerShell: <code>irm https://qoder.com/install.ps1 | iex</code>, then open a new PowerShell window and sign in: <code>qoder login</code></li>
+                    <li><b>OpenCode</b> <span class="lil-chip">Free</span> — no key needed. Install in PowerShell: <code>npm i -g opencode-ai</code>, then sign in in the same window: <code>opencode auth login</code></li>
+                    <li><b>Codex</b> — no key needed. Install the adapter in PowerShell: <code>npm install -g @agentclientprotocol/codex-acp</code>, then sign in: <code>codex-acp login</code></li>
+                    <li><b>Ollama</b> <span class="lil-chip">Free</span> — no key needed. Run Ollama and load a model on this PC. Default server: <code>http://localhost:11434/v1</code></li>
+                    <li><b>OpenAI / LiteLLM</b> — OpenAI needs a paid API key; LiteLLM needs your own proxy and a key if it asks for one.</li>
+                </ul>
+                <p>Then select Check connection.</p>
+                <button type="button" class="lil-btn lil-btn--primary" data-wz-open="ai">Open assistant settings</button>
+            </section>
+            <section data-wz-step>
+                <h3>Start the game</h3>
+                <p>Start Diablo II: Resurrected and enter a game with your character. The assistant sees the character's class, skills and gear.</p>
+                <div class="lil-wz-fig"><b><i class="bi bi-controller"></i> In game</b><span>Your character</span></div>
+            </section>
+            <section data-wz-step>
+                <h3>Ask for the settings</h3>
+                <p>Describe what you need, for example: “Set up the bot for my character, farm Mephisto and Baal”. The assistant shows the proposed changes; confirm them in the chat.</p>
+                <div class="lil-wz-fig"><span class="lil-wz-bubble">Set up the bot: farm Baal</span><b>Proposed changes</b><span class="lil-chip pk-covered">Confirm</span></div>
+            </section>
+            <section data-wz-step>
+                <h3>Press Start</h3>
+                <p>Press Start on the character card, or write “start” to the assistant.</p>
+                <div class="lil-wz-fig"><b>Your character</b><span class="lil-chip pk-covered">Ready to start</span></div>
+            </section>
+        </div>
+
+        <div data-wz-path-steps="manual" class="lil-hidden">
+            <section data-wz-step>
+                <h3>Start the game</h3>
+                <p>Start Diablo II: Resurrected and enter a game with your character.</p>
+                <div class="lil-wz-fig"><b><i class="bi bi-controller"></i> In game</b><span>Your character</span></div>
+            </section>
+            <section data-wz-step>
+                <h3>Open Game Windows</h3>
+                <p>In the top bar of Lilith, open Game Windows. It lists every running game window Lilith found.</p>
+                <div class="lil-wz-fig"><b><i class="bi bi-boxes"></i> Game Windows (1)</b><span>Game window</span></div>
+                <button type="button" class="lil-btn lil-btn--primary" data-wz-open="windows">Open Game Windows</button>
+            </section>
+            <section data-wz-step>
+                <h3>Add the character</h3>
+                <p>Select Add next to your character: Lilith creates its profile. Check the settings, then select Start bot. If the profile already exists, select Start bot right away.</p>
+                <div class="lil-wz-fig"><b>Game window</b><span class="lil-chip pk-covered">Add</span></div>
+            </section>
+            <section data-wz-step>
+                <h3>Set up the character</h3>
+                <p>Open Character settings on the character card to choose the build, runs and item pickup, then press Start.</p>
+                <div class="lil-wz-fig"><b><i class="bi bi-gear"></i> Character settings</b><span class="lil-chip pk-covered">Ready to start</span></div>
+            </section>
+        </div>
+    </div>
+    <div class="lil-dialog-foot">
+        <span id="lil-wz-note">You can reopen it from Tools → Installation Wizard.</span>
+        <span class="lil-wz-nav">
+            <button type="button" class="lil-btn lil-hidden" id="lil-wz-back">Back</button>
+            <button type="button" class="lil-btn" data-close id="lil-wz-skip">Skip</button>
+            <button type="button" class="lil-btn lil-btn--primary lil-hidden" id="lil-wz-next">Next</button>
+        </span>
+    </div>
+</dialog>
+
+<main class="container">
+    <div id="loading" class="loading"></div>
+    <div id="dashboard" style="display: none;">
+        <div class="dashboard-header">
+            <span id="version" class="version-badge"></span>
+            <button id="reloadConfigBtn" class="btn btn-outline" onclick="reloadConfig()" title="Reload Configs"><i class="bi bi-arrow-clockwise"></i></button>
+            <button id="toggleHiddenBtn" class="btn btn-outline" onclick="toggleHiddenSupervisors()" style="display:none;"><i class="bi bi-eye-slash"></i><span id="hiddenSupervisorCount">0</span></button>
+        </div>
+        <div id="hidden-supervisors-section" class="hidden-supervisors-section" style="display:none;">
+            <div class="hidden-supervisors-header">Hidden Supervisors</div>
+            <div id="hidden-supervisors-list" class="hidden-supervisors-list"></div>
+        </div>
+        <div id="characters-container"></div>
+    </div>
+</main>
+<script src="../assets/js/Sortable.min.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+{{template "lilith_scripts"}}
+<script src="/assets/js/lilith-ai.js?v=1"></script>
+<script src="/assets/js/lilith-dashboard.js?v=1"></script>
+</body>
+</html>

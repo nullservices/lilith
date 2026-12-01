@@ -1,0 +1,29 @@
+// =============================================================================
+// Lilith Leveling Charms Pickit (mana, life, resists, attributes, fhr, frw)
+// Kept during leveling so the caster/character doesn't vendor critical stats.
+// =============================================================================
+
+// Small Charms
+[name] == smallcharm && [quality] == magic # [maxmana] >= 5
+[name] == smallcharm && [quality] == magic # [maxhp] >= 5
+[name] == smallcharm && [quality] == magic # [fireresist] >= 3 || [lightresist] >= 3 || [coldresist] >= 3 || [poisonresist] >= 3
+[name] == smallcharm && [quality] == magic # [coldresist]+[fireresist]+[lightresist]+[poisonresist] >= 8
+[name] == smallcharm && [quality] == magic # [fhr] >= 5 || [frw] >= 3
+[name] == smallcharm && [quality] == magic # [strength] >= 1 || [dexterity] >= 1
+[name] == smallcharm && [quality] == magic # [itemmagicbonus] >= 3
+
+// Large Charms
+[name] == largecharm && [quality] == magic # [maxmana] >= 8
+[name] == largecharm && [quality] == magic # [maxhp] >= 8
+[name] == largecharm && [quality] == magic # [fireresist] >= 5 || [lightresist] >= 5 || [coldresist] >= 5 || [poisonresist] >= 5
+[name] == largecharm && [quality] == magic # [coldresist]+[fireresist]+[lightresist]+[poisonresist] >= 12
+[name] == largecharm && [quality] == magic # [fhr] >= 8 || [frw] >= 5
+[name] == largecharm && [quality] == magic # [strength] >= 2 || [dexterity] >= 2
+
+// Grand Charms
+[name] == grandcharm && [quality] == magic # [maxmana] >= 12
+[name] == grandcharm && [quality] == magic # [maxhp] >= 12
+[name] == grandcharm && [quality] == magic # [fireresist] >= 8 || [lightresist] >= 8 || [coldresist] >= 8 || [poisonresist] >= 8
+[name] == grandcharm && [quality] == magic # [coldresist]+[fireresist]+[lightresist]+[poisonresist] >= 16
+[name] == grandcharm && [quality] == magic # [fhr] >= 12 || [frw] >= 7
+[name] == grandcharm && [quality] == magic # [strength] >= 3 || [dexterity] >= 3

@@ -1,0 +1,93 @@
+package step
+
+import (
+	"errors"
+	"time"
+
+	"d2rm.local/lilith/internal/context"
+	"d2rm.local/lilith/internal/game"
+	"d2rm.local/lilith/internal/ui"
+	"d2rm.local/lilith/internal/utils"
+	"github.com/hectorgimenez/d2go/pkg/data/item"
+	"github.com/hectorgimenez/d2go/pkg/data/object"
+	"github.com/hectorgimenez/d2go/pkg/data/skill"
+	"github.com/hectorgimenez/d2go/pkg/data/stat"
+)
+
+var ErrPlayerDied = errors.New("player is dead")
+
+func OpenPortal() error {
+	ctx := context.Get()
+	ctx.SetLastStep("OpenPortal")
+	tpItem, tpItemFound := ctx.Data.Inventory.Find(item.TomeOfTownPortal, item.LocationInventory)
+
+	// Portal cooldown: Prevent rapid portal creation during lag
+	// Check last portal time to avoid spam during network delays
+	if !ctx.LastPortalTick.IsZero() {
+		timeSinceLastPortal := time.Since(ctx.LastPortalTick)
+		minPortalCooldown := time.Duration(utils.PingMultiplier(utils.Critical, 1000)) * time.Millisecond
+		if timeSinceLastPortal < minPortalCooldown {
+			remainingCooldown := minPortalCooldown - timeSinceLastPortal
+			ctx.Logger.Debug("Portal cooldown active, waiting",
+				"cooldownRemaining", remainingCooldown)
+			time.Sleep(remainingCooldown)
+		}
+	}
+
+	// Bounded: every attempt waits up to 1.5 s for the portal to appear.
+	// After a failed hotkey cast it switches to right-clicking the tome in
+	// the inventory, and it gives up after 6 attempts so the caller can end
+	// the game instead of standing still until the character dies.
+	const maxAttempts = 6
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
+		if ctx.Data.PlayerUnit.IsDead() && !ctx.Data.PlayerUnit.Area.IsTown() {
+			return ErrPlayerDied
+		}
+		ctx.PauseIfNotPriority()
+		if _, found := ctx.Data.Objects.FindOne(object.TownPortal); found {
+			ctx.LastPortalTick = time.Now()
+			return nil
+		}
+
+		if tpItemFound {
+			if qty, ok := tpItem.FindStat(stat.Quantity, 0); !ok || qty.Value == 0 {
+				ctx.Logger.Warn("Town Portal Tome is empty, checking for loose scrolls")
+				tpItemFound = false
+			}
+		}
+		if !tpItemFound {
+			tpItem, tpItemFound = ctx.Data.Inventory.Find(item.ScrollOfTownPortal, item.LocationInventory)
+		}
+		if !tpItemFound {
+			return errors.New("no tp item, can't open portal")
+		}
+
+		kb, hasKB := ctx.Data.KeyBindings.KeyBindingForSkill(skill.TomeOfTownPortal)
+		useKB := hasKB && tpItem.Name == item.TomeOfTownPortal && attempt == 1
+		if useKB {
+			ctx.Logger.Debug("Opening town portal with the tome hotkey", "attempt", attempt)
+			ctx.HID.PressKeyBinding(kb)
+			utils.PingSleep(utils.Medium, 250) // Medium operation: Wait for tome activation
+			ctx.HID.Click(game.RightButton, 300, 300)
+		} else {
+			ctx.Logger.Debug("Opening town portal from the inventory", "attempt", attempt, "item", tpItem.Name, "hotkeyBound", hasKB)
+			ctx.HID.PressKeyBinding(ctx.Data.KeyBindings.Inventory)
+			utils.PingSleep(utils.Medium, 250)
+			screenPos := ui.GetScreenCoordsForItem(tpItem)
+			ctx.HID.Click(game.RightButton, screenPos.X, screenPos.Y)
+			CloseAllMenus()
+		}
+
+		deadline := time.Now().Add(1500 * time.Millisecond)
+		for time.Now().Before(deadline) {
+			if _, found := ctx.Data.Objects.FindOne(object.TownPortal); found {
+				ctx.LastPortalTick = time.Now()
+				return nil
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+	}
+	ctx.Logger.Warn("Town portal did not open", "attempts", maxAttempts,
+		"tomeHotkeyBound", func() bool { _, ok := ctx.Data.KeyBindings.KeyBindingForSkill(skill.TomeOfTownPortal); return ok }())
+	return errors.New("town portal did not open after 6 attempts")
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../assets/css/pico.min.css">
+    {{template "lilith_head"}}
+    <title>Runewords — Lilith</title>
+</head>
+<body class="lilith lil-page" data-page="runewords">
+{{template "lilith_masthead"}}
+<main class="lil-view">
+    <div class="lil-view-title"><h1><i class="bi bi-gem"></i> Runewords</h1></div>
+    <p class="lil-hero-sub">Choose what the bot crafts for a character and see which runewords your runes already make.</p>
+    <label class="lil-rw-pick"><span>Character</span>
+        <select id="rw-character"><option value="">Pick a character…</option>
+            {{ range .Supervisors }}<option value="{{ . }}">{{ . }}</option>{{ end }}
+        </select></label>
+    <div class="lil-tabs" style="margin:12px 0">
+        <button type="button" class="lil-btn is-active" data-rw-tab="crafting"><i class="bi bi-gear"></i>Crafting</button>
+        <button type="button" class="lil-btn" data-rw-tab="planner"><i class="bi bi-calculator"></i>Planner</button>
+    </div>
+    <section class="lil-panel" id="rw-crafting">
+        <h2 class="lil-rw-h"><i class="bi bi-person-badge"></i> Crafting is set up per character</h2>
+        <p class="lil-hero-sub">Pick whose runewords the bot should make. The planner works without a character: it counts runes of everyone.</p>
+        <div class="lil-tabs">{{ range .Supervisors }}<a class="lil-btn" href="/runewords?characterName={{ . }}">{{ . }}</a>{{ end }}</div>
+    </section>
+    <section class="lil-panel lil-hidden" id="rw-planner">
+        <div class="lil-panel-head"><h2>Runes held by all characters</h2></div>
+        <div class="lil-statline" id="rw-runes"><span class="lil-hero-sub">Loading…</span></div>
+        <div class="lil-panel-head" style="margin-top:14px"><h2>Runewords</h2></div>
+        <div id="rw-recipes"></div>
+    </section>
+</main>
+{{template "lilith_scripts"}}
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  $('rw-character').addEventListener('change', e => { if (e.target.value) location.href = '/runewords?characterName=' + encodeURIComponent(e.target.value); });
+  document.querySelectorAll('[data-rw-tab]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-rw-tab]').forEach(x => x.classList.toggle('is-active', x === b));
+    $('rw-crafting').classList.toggle('lil-hidden', b.dataset.rwTab !== 'crafting');
+    $('rw-planner').classList.toggle('lil-hidden', b.dataset.rwTab !== 'planner');
+    if (b.dataset.rwTab === 'planner') load();
+  }));
+  const short = r => r.replace(/Rune$/, '');
+  function load() {
+    fetch('/api/runewords/planner').then(r => r.json()).then(d => {
+      const runes = Object.entries(d.runes || {}).sort((a, b) => b[1] - a[1]);
+      $('rw-runes').innerHTML = runes.length ? runes.map(([n, c]) => `<span class="lil-stat"><b>${esc(short(n))}</b> × ${c}</span>`).join('')
+        : '<span class="lil-hero-sub">No runes found in the saved character snapshots.</span>';
+      $('rw-recipes').innerHTML = `<table class="lil-runs-table"><thead><tr><th>Runeword</th><th>Runes</th><th>Bases</th><th>Status</th></tr></thead><tbody>${
+        (d.recipes || []).map(r => `<tr><td>${esc(r.name)}</td><td>${r.runes.map(short).map(esc).join(' + ')}</td><td>${esc((r.bases || []).join(', '))}</td>
+          <td>${r.makeable ? '<span class="lil-result ok">ready</span>' : `<span class="lil-result stopped">missing ${esc(r.missing.map(short).join(', '))}</span>`}</td></tr>`).join('')}</tbody></table>`;
+    }).catch(e => { $('rw-recipes').textContent = 'Planner unavailable: ' + e.message; });
+  }
+})();
+</script>
+</body>
+</html>

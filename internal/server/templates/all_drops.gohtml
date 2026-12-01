@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../assets/css/pico.min.css">
+    {{template "lilith_head"}}
+    <title>Drop history — Lilith</title>
+</head>
+<body class="lilith lil-page" data-page="logs">
+{{template "lilith_masthead"}}
+
+<main class="lil-view">
+    <div class="lil-view-title lil-dh-title">
+        <a href="/">← Dashboard</a>
+        <h1>Drop history</h1>
+        <div class="lil-dh-actions">
+            <button type="button" class="lil-btn" id="dh-export">Export</button>
+            <button type="button" class="lil-btn" id="dh-folder">Folder</button>
+            <button type="button" class="lil-btn lil-btn--danger" id="dh-clear">Clear</button>
+        </div>
+    </div>
+
+    <div class="lil-panel lil-dh-filters">
+        <label><span>Outcome</span><select id="dh-outcome">
+            <option value="">All</option><option value="picked_up">Picked up</option><option value="identified">Identified</option>
+            <option value="kept">Kept</option><option value="stashed">Stashed</option><option value="sold">Sold</option>
+            <option value="missed">Not picked up</option><option value="dropped">Dropped</option></select></label>
+        <label><span>Character</span><select id="dh-character"><option value="">All</option></select></label>
+        <label class="grow"><span>Search by item name</span><input type="search" id="dh-search"></label>
+        <label><span>Quality</span><select id="dh-quality"><option value="">All</option>
+            <option>Normal</option><option>Superior</option><option>Magic</option><option>Rare</option>
+            <option>Set</option><option>Unique</option><option>Crafted</option><option>LowQuality</option></select></label>
+        <label><span>From</span><input type="datetime-local" id="dh-from"></label>
+        <label><span>To</span><input type="datetime-local" id="dh-to"></label>
+    </div>
+
+    <div class="lil-dh-counters">
+        <span class="lil-chip" id="dh-c-picked">Picked up: 0</span>
+        <span class="lil-chip" id="dh-c-kept">Kept: 0</span>
+        <span class="lil-chip" id="dh-c-sold">Sold: 0</span>
+        <span class="lil-chip" id="dh-c-missed">Not picked up: 0</span>
+        <span class="lil-chip" id="dh-c-stashed">Stashed: 0</span>
+        <span class="lil-hero-sub" id="dh-shown" style="margin-left:auto">Shown: 0</span>
+    </div>
+
+    <div class="lil-panel lil-dh-list" id="dh-list"><div class="lil-empty">History is loading…</div></div>
+    <div style="text-align:center;margin-top:10px"><button type="button" class="lil-btn lil-hidden" id="dh-more">Show 50 more</button></div>
+</main>
+
+{{template "lilith_scripts"}}
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const OUT = {picked_up: 'Picked up', identified: 'Identified', kept: 'Kept', stashed: 'Stashed', sold: 'Sold', missed: 'Not picked up', dropped: 'Dropped'};
+  const REASON = {no_keep_rule: 'No matching keep rule', not_selected: 'Not selected for pickup', excess_keys: 'Excess keys',
+    excess_consumables: 'Excess consumables', blacklisted: 'Blacklisted', no_rule: 'No matching pickup rule', no_space: 'No inventory space', too_far: 'Too far away'};
+  let all = [], shown = 50;
+
+  const label = e => OUT[e.outcome] + (e.reason ? ': ' + (REASON[e.reason] || e.reason) : '');
+  const chip = e => `<span class="lil-outcome o-${esc(e.outcome)}">${esc(label(e))}</span>`;
+  const qClass = q => 'q-' + String(q || 'normal').toLowerCase().replace(/\s+/g, '');
+  const pretty = n => String(n).replace(/([a-z])([A-Z])/g, '$1 $2');
+
+  function filtered() {
+    const o = $('dh-outcome').value, c = $('dh-character').value, q = $('dh-search').value.trim().toLowerCase(), ql = $('dh-quality').value;
+    return all.filter(r => (!o || r.events.some(e => e.outcome === o)) && (!c || r.supervisor === c) &&
+      (!ql || r.quality === ql) && (!q || pretty(r.name).toLowerCase().includes(q) || r.name.toLowerCase().includes(q)));
+  }
+  function render() {
+    const rows = filtered();
+    const count = o => rows.filter(r => r.events.some(e => e.outcome === o)).length;
+    $('dh-c-picked').textContent = 'Picked up: ' + count('picked_up');
+    $('dh-c-kept').textContent = 'Kept: ' + count('kept');
+    $('dh-c-sold').textContent = 'Sold: ' + count('sold');
+    $('dh-c-missed').textContent = 'Not picked up: ' + count('missed');
+    $('dh-c-stashed').textContent = 'Stashed: ' + count('stashed');
+    const page = rows.slice(0, shown);
+    $('dh-shown').textContent = 'Shown: ' + page.length;
+    $('dh-more').classList.toggle('lil-hidden', rows.length <= shown);
+    if (!all.length) { $('dh-list').innerHTML = '<div class="lil-empty">No records yet. They will appear after the bot\'s first run.</div>'; return; }
+    if (!rows.length) { $('dh-list').innerHTML = '<div class="lil-empty">No item decisions match these filters.</div>'; return; }
+    $('dh-list').innerHTML = page.map((r, i) => `
+      <details class="lil-dh-row">
+        <summary>
+          <img src="/items/${esc(r.imageName)}" alt="" onerror="this.style.visibility='hidden'">
+          <span class="name ${qClass(r.quality)}">${esc(pretty(r.name))}</span>
+          <span class="chain">${r.events.map(chip).join('<span class="arrow">→</span>')}</span>
+          <time>${esc(new Date(r.time).toLocaleString())}</time>
+        </summary>
+        <div class="lil-dh-detail"><div><b>${esc(r.character || r.supervisor)}</b> · ${esc(r.quality)}</div>
+          ${(r.stats || []).map(s => `<div>${esc(s)}</div>`).join('')}</div>
+      </details>`).join('');
+  }
+  function load() {
+    const q = new URLSearchParams();
+    if ($('dh-from').value) q.set('from', $('dh-from').value);
+    if ($('dh-to').value) q.set('to', $('dh-to').value);
+    fetch('/api/item-history?' + q).then(r => r.json()).then(d => {
+      all = d.records || [];
+      const sel = $('dh-character');
+      [...new Set(all.map(r => r.supervisor))].sort().forEach(n => { if (![...sel.options].some(o => o.value === n)) sel.add(new Option(n, n)); });
+      shown = 50; render();
+    }).catch(e => { $('dh-list').innerHTML = `<div class="lil-empty">Could not load drop history: ${esc(e.message)}</div>`; });
+  }
+  ['dh-outcome', 'dh-character', 'dh-quality'].forEach(id => $(id).addEventListener('change', () => { shown = 50; render(); }));
+  $('dh-search').addEventListener('input', () => { shown = 50; render(); });
+  ['dh-from', 'dh-to'].forEach(id => $(id).addEventListener('change', load));
+  $('dh-more').addEventListener('click', () => { shown += 50; render(); });
+
+  $('dh-export').addEventListener('click', async () => {
+    try {
+      const res = await fetch('/export-drops');
+      if (!res.ok) throw new Error(res.statusText);
+      const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(await res.blob()), download: 'all_drops.html'});
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) { window.Lilith.toast('Export failed: ' + e.message); }
+  });
+  $('dh-folder').addEventListener('click', () => fetch('/open-droplogs', {method: 'POST'}).catch(() => {}));
+  $('dh-clear').addEventListener('click', async () => {
+    if (!confirm(`Delete the drop journal containing ${all.length} readable records? This cannot be undone.`)) return;
+    try {
+      const res = await fetch('/reset-droplogs', {method: 'POST'});
+      if (!res.ok) throw new Error(res.statusText);
+      const j = await res.json();
+      window.Lilith.toast(`Removed ${j.removed} files from: ${j.dir}`);
+      load();
+    } catch (e) { window.Lilith.toast('Failed to reset: ' + e.message); }
+  });
+  load();
+})();
+</script>
+</body>
+</html>

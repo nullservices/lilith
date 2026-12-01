@@ -1,0 +1,62 @@
+// Optional runeword base rules. Copy this file into a character pickit directory to enable it.
+
+// =============================================================================
+// RUNeword base expansion - Season 16 / Reign of the Warlock
+// Keep only useful socket counts; maxquantity limits duplicates per base.
+// =============================================================================
+
+// New Warlock runewords: Void / Ritual (3-socket daggers).
+// Unsocketed bases are retained for cube/Larzuk socketing.
+[name] == legendspike  && [quality] <= superior # ([sockets] == 0 || [sockets] == 3) # [maxquantity] == 1
+[name] == fangedknife  && [quality] <= superior # ([sockets] == 0 || [sockets] == 3) # [maxquantity] == 1
+[name] == mithrilpoint && [quality] <= superior # ([sockets] == 0 || [sockets] == 3) # [maxquantity] == 1
+[name] == boneknife    && [quality] <= superior # ([sockets] == 0 || [sockets] == 3) # [maxquantity] == 1
+[name] == stiletto     && [quality] <= superior # ([sockets] == 0 || [sockets] == 3) # [maxquantity] == 1
+[name] == cinquedeas   && [quality] <= superior # ([sockets] == 0 || [sockets] == 3) # [maxquantity] == 1
+
+// New Warlock runeword: Coven (3-socket helm).
+// Also useful for other 3-socket helm runewords.
+[type] == helm && [quality] <= superior && [flag] != ethereal # [sockets] == 3 # [maxquantity] == 1
+
+// New Warlock runeword: Authority (3-socket body armor).
+// Additional non-eth elite bases; Archon Plate, Dusk Shroud and Mage Plate
+// are already covered by the rules above.
+[name] == wyrmhide     && [quality] <= superior && [flag] != ethereal # [sockets] == 3 # [maxquantity] == 1
+[name] == scarabhusk   && [quality] <= superior && [flag] != ethereal # [sockets] == 3 # [maxquantity] == 1
+[name] == wirefleece   && [quality] <= superior && [flag] != ethereal # [sockets] == 3 # [maxquantity] == 1
+[name] == greathauberk && [quality] <= superior && [flag] != ethereal # [sockets] == 3 # [maxquantity] == 1
+[name] == boneweave    && [quality] <= superior && [flag] != ethereal # [sockets] == 3 # [maxquantity] == 1
+[name] == balrogskin   && [quality] <= superior && [flag] != ethereal # [sockets] == 3 # [maxquantity] == 1
+
+// Ethereal elite 3-socket armor for mercenary / Authority / Treachery bases.
+[name] == duskshroud   && [quality] <= superior && [flag] == ethereal # [sockets] == 3 # [maxquantity] == 1
+[name] == wyrmhide     && [quality] <= superior && [flag] == ethereal # [sockets] == 3 # [maxquantity] == 1
+[name] == scarabhusk   && [quality] <= superior && [flag] == ethereal # [sockets] == 3 # [maxquantity] == 1
+[name] == wirefleece   && [quality] <= superior && [flag] == ethereal # [sockets] == 3 # [maxquantity] == 1
+[name] == greathauberk && [quality] <= superior && [flag] == ethereal # [sockets] == 3 # [maxquantity] == 1
+[name] == boneweave    && [quality] <= superior && [flag] == ethereal # [sockets] == 3 # [maxquantity] == 1
+[name] == balrogskin   && [quality] <= superior && [flag] == ethereal # [sockets] == 3 # [maxquantity] == 1
+[name] == archonplate  && [quality] <= superior && [flag] == ethereal # [sockets] == 3 # [maxquantity] == 1
+
+// New Warlock runeword: Vigilance (2-socket shields / grimoires).
+[type] == shield && [quality] <= superior && [flag] != ethereal # [sockets] == 2 # [maxquantity] == 1
+[type] == grimoire   && [quality] <= superior                         # [sockets] == 2 # [maxquantity] == 1
+[type] == auricshields && [quality] <= superior && [flag] != ethereal # [fireresist] >= 20 && [sockets] == 2 # [maxquantity] == 2
+
+// Unsocketed elite polearms can be useful 4-socket Insight / Infinity bases.
+// Socketed 4os polearms are already covered by the original rules.
+[name] == colossusvoulge && [quality] <= superior && [flag] != ethereal # [sockets] == 0 # [maxquantity] == 1
+[name] == crypticaxe     && [quality] <= superior && [flag] != ethereal # [sockets] == 0 # [maxquantity] == 1
+[name] == giantthresher  && [quality] <= superior && [flag] != ethereal # [sockets] == 0 # [maxquantity] == 1
+[name] == greatpoleaxe   && [quality] <= superior && [flag] != ethereal # [sockets] == 0 # [maxquantity] == 1
+[name] == thresher       && [quality] <= superior && [flag] != ethereal # [sockets] == 0 # [maxquantity] == 1
+[name] == mancatcher     && [quality] <= superior && [flag] != ethereal # [sockets] == 0 # [maxquantity] == 1
+[name] == colossusvoulge && [quality] <= superior && [flag] == ethereal # [sockets] == 0 # [maxquantity] == 1
+[name] == crypticaxe     && [quality] <= superior && [flag] == ethereal # [sockets] == 0 # [maxquantity] == 1
+[name] == giantthresher  && [quality] <= superior && [flag] == ethereal # [sockets] == 0 # [maxquantity] == 1
+[name] == greatpoleaxe   && [quality] <= superior && [flag] == ethereal # [sockets] == 0 # [maxquantity] == 1
+[name] == thresher       && [quality] <= superior && [flag] == ethereal # [sockets] == 0 # [maxquantity] == 1
+[name] == mancatcher     && [quality] <= superior && [flag] == ethereal # [sockets] == 0 # [maxquantity] == 1
+
+// Obsession: six-socket staves.
+[type] == staff && [quality] <= superior # [sockets] == 6 # [maxquantity] == 1
