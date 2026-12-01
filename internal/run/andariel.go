@@ -397,6 +397,16 @@ func (a Andariel) buyAndDrinkAntidotePotions(mercAlive bool) error {
 		mercTarget = 0
 	}
 
+	// With only a cell or two free, the bot walked to Akara, bought one or
+	// two antidotes and drank them, ten times over (90+ s). Make room first
+	// (stash, sell junk) so the antidotes come in one or two batches.
+	if need := selfTarget + mercTarget; need > 0 && a.countFreeInventorySlots() < need {
+		_ = action.Stash(false)
+		_ = action.VendorRefill(action.VendorRefillOpts{SellJunk: true})
+		a.ctx.RefreshGameData()
+		a.ctx.Logger.Debug("Made inventory room for antidotes", "free", a.countFreeInventorySlots(), "needed", need)
+	}
+
 	for selfTarget > 0 || mercTarget > 0 {
 		freeSlots := a.countFreeInventorySlots()
 		if freeSlots == 0 {
