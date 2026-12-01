@@ -251,7 +251,7 @@ func MoveTo(dest data.Position, options ...MoveOption) error {
 			monsterFound := false
 
 			for _, m := range ctx.Data.Monsters.Enemies(opts.monsterFilters...) {
-				if ctx.Char.ShouldIgnoreMonster(m) {
+				if ctx.Char.ShouldIgnoreMonster(m) || RecentlyGivenUp(m.UnitID) {
 					continue
 				}
 				//Check distance first as it is cheaper
@@ -275,6 +275,7 @@ func MoveTo(dest data.Position, options ...MoveOption) error {
 
 		currentPosition := ctx.Data.PlayerUnit.Position
 		blocked = false
+		roundTripBlocked := false
 		//Detect if player is doing round trips around a position for too long and return error if it's the case
 		if utils.CalculateDistance(currentPosition, roundTripReferencePosition) <= roundTripMaxRadius {
 			timeInRoundtrip := time.Since(roundTripCheckStartTime)
@@ -283,6 +284,7 @@ func MoveTo(dest data.Position, options ...MoveOption) error {
 				return ErrPlayerRoundTrip
 			} else if timeInRoundtrip > roundTripThreshold/2.0 {
 				blocked = true
+				roundTripBlocked = true
 			}
 		} else {
 			//Player moved significantly, reset Round Trip detection
@@ -306,7 +308,13 @@ func MoveTo(dest data.Position, options ...MoveOption) error {
 
 		if blocked {
 			//First check if there's a destructible nearby
-			if obj, found := ctx.PathFinder.GetClosestDestructible(ctx.Data.PlayerUnit.Position); found {
+			// Walking back and forth usually means a container (barrel, urn,
+			// ...) a few tiles away is in the way; look wider then.
+			breakRadius := 2.0
+			if roundTripBlocked {
+				breakRadius = 5.0
+			}
+			if obj, found := ctx.PathFinder.GetClosestDestructibleWithin(ctx.Data.PlayerUnit.Position, breakRadius); found {
 				if !obj.Selectable {
 					// Already destroyed, move on
 					continue

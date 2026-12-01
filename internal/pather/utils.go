@@ -362,16 +362,25 @@ func (pf *PathFinder) BeyondPosition(start, target data.Position, distance int) 
 	}
 }
 
-func (pf *PathFinder) GetClosestDestructible(position data.Position) (*data.Object, bool) {
-	breakableObjects := []object.Name{
-		object.Barrel, object.Urn2, object.Urn3, object.Casket,
-		object.Casket5, object.Casket6, object.LargeUrn1, object.LargeUrn4,
-		object.LargeUrn5, object.Crate, object.HollowLog, object.Sarcophagus,
-	}
+// breakableObjects are containers that block movement until broken.
+var breakableObjects = []object.Name{
+	object.Barrel, object.BarrelExploding, object.ExpansionSiegeBarrel, object.ExpansionWildernessBarrel,
+	object.Urn2, object.Urn3, object.Casket, object.Casket3, object.Casket5, object.Casket6,
+	object.LargeUrn1, object.LargeUrn4, object.LargeUrn5, object.Crate, object.HollowLog, object.Sarcophagus,
+	object.Basket1, object.Basket2, object.ExpansionJar1, object.ExpansionJar2, object.ExpansionJar3,
+	object.IceCaveJar1, object.IceCaveJar2, object.IceCaveJar3, object.IceCaveJar4, object.IceCaveJar5,
+}
 
-	const immediateVicinity = 2.0
+// GetClosestDestructible finds a breakable container right next to the player.
+func (pf *PathFinder) GetClosestDestructible(position data.Position) (*data.Object, bool) {
+	return pf.GetClosestDestructibleWithin(position, 2.0)
+}
+
+// GetClosestDestructibleWithin finds the closest breakable container within
+// radius (used with a wider radius once the player is walking back and forth).
+func (pf *PathFinder) GetClosestDestructibleWithin(position data.Position, radius float64) (*data.Object, bool) {
 	var closestObject *data.Object
-	minDistance := immediateVicinity
+	minDistance := radius
 
 	// check for breakable objects
 	for _, o := range pf.data.Objects {

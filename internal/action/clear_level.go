@@ -147,7 +147,7 @@ func clearRoom(room data.Room, filter data.MonsterFilter) error {
 		// Check if there are monsters that can summon new monsters, and kill them first
 		targetMonster := data.Monster{}
 		for _, m := range monsters {
-			if !ctx.Char.ShouldIgnoreMonster(m) {
+			if !ctx.Char.ShouldIgnoreMonster(m) && !step.RecentlyGivenUp(m.UnitID) {
 				if m.IsMonsterRaiser() {
 					targetMonster = m
 					break

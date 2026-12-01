@@ -199,6 +199,7 @@ func attack(settings attackSettings) error {
 				statesMutex.Lock()
 				delete(monsterStates, settings.target) // Clean up state for this monster
 				statesMutex.Unlock()
+				markGivenUp(settings.target)
 				return nil // Return nil, allowing the higher-level action to find a new monster or finish.
 			}
 			return err // Propagate other errors from ensureEnemyIsInRange
@@ -283,6 +284,7 @@ func burstAttack(settings attackSettings) error {
 					statesMutex.Lock()
 					delete(monsterStates, target.UnitID) // Clean up state for this monster
 					statesMutex.Unlock()
+					markGivenUp(target.UnitID)
 					return nil // Exit burst attack, caller will find next target.
 				}
 				return err // Propagate general errors from ensureEnemyIsInRange
@@ -554,4 +556,33 @@ func checkMonsterDamage(monster data.Monster) (bool, *attackState) {
 	}
 
 	return didDamage, state
+}
+
+// Monsters the bot gave up on (unreachable or not taking damage) are skipped
+// by target selection for a while; otherwise the clear loop picks the same
+// monster again and repeats the reposition/give-up cycle forever.
+const givenUpFor = 60 * time.Second
+
+var (
+	givenUpMu sync.Mutex
+	givenUp   = map[data.UnitID]time.Time{}
+)
+
+func markGivenUp(id data.UnitID) {
+	givenUpMu.Lock()
+	givenUp[id] = time.Now()
+	givenUpMu.Unlock()
+}
+
+// RecentlyGivenUp reports whether the bot gave up on this monster in the
+// last minute.
+func RecentlyGivenUp(id data.UnitID) bool {
+	givenUpMu.Lock()
+	defer givenUpMu.Unlock()
+	t, ok := givenUp[id]
+	if ok && time.Since(t) > givenUpFor {
+		delete(givenUp, id)
+		return false
+	}
+	return ok
 }
