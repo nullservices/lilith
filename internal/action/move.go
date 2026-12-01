@@ -443,6 +443,7 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 	var pathFound bool
 	var pathErrors int
 	var stuck bool
+	var inTownSince time.Time
 	blacklistedInteractions := map[data.UnitID]bool{}
 	adjustMinDist := false
 
@@ -471,11 +472,24 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 
 		targetPosition = to
 
-		//We're not trying to get to town, yet we are. Let bot do his stuff in town and wait to be back on the field
+		//We're not trying to get to town, yet we are. Let bot do his stuff in town and wait to be back on the field.
+		//The wait is bounded: if nothing takes the portal back, do it ourselves.
 		if !initialMovementArea.IsTown() && ctx.Data.AreaData.Area.IsTown() && !town.IsPositionInTown(targetPosition) {
+			if inTownSince.IsZero() {
+				inTownSince = time.Now()
+			}
+			if time.Since(inTownSince) > 20*time.Second {
+				ctx.Logger.Info("Still in town during a field move; taking the portal back")
+				if err := UsePortalInTown(); err != nil {
+					return fmt.Errorf("stuck in town during a field move: %w", err)
+				}
+				inTownSince = time.Time{}
+				continue
+			}
 			utils.Sleep(100)
 			continue
 		}
+		inTownSince = time.Time{}
 
 		isSafe := true
 		if !ctx.Data.AreaData.Area.IsTown() {
