@@ -158,7 +158,13 @@ func InteractEntranceMouse(targetArea area.ID) error {
 
 		if l.IsEntrance {
 			lx, ly := ctx.PathFinder.GameCoordsToScreenCords(l.Position.X-1, l.Position.Y-1)
-			if ctx.Data.HoverData.UnitType == 5 || ctx.Data.HoverData.UnitType == 2 && ctx.Data.HoverData.IsHovered {
+			hovered := ctx.Data.HoverData.UnitType == 5 || ctx.Data.HoverData.UnitType == 2 && ctx.Data.HoverData.IsHovered
+			// If the hover never registers, the sweep would run through every
+			// position without a single click and give up (~16 s standing at
+			// the stairs). After a few positions, click each one anyway:
+			// clicking the entrance tile takes it, anything else just steps.
+			blindClick := !hovered && interactionAttempts > 5 && currentMouseCoords != (data.Position{})
+			if hovered || blindClick {
 				ctx.HID.Click(game.LeftButton, currentMouseCoords.X, currentMouseCoords.Y)
 				waitingForInteraction = true
 				utils.PingSleep(utils.Light, 200) // Light operation: Wait for click registration
