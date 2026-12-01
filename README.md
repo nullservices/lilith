@@ -79,15 +79,35 @@ expansion, launched from Battle.net.
 | --- | --- |
 | **OS** | Windows 10 or 11 (64-bit) with the Microsoft Edge WebView2 runtime |
 | **Game** | Retail Diablo II: Resurrected 3.4 (Reign of the Warlock), windowed, English client |
-| **Map data** | A Diablo II: Lord of Destruction **1.13c** install (used to generate level maps) |
+| **Map data** | **Required:** classic Diablo II: Lord of Destruction **1.13c** game files — see below |
 | **Rights** | Run Lilith as administrator (it needs to read the game process) |
 
 Recommended game settings — windowed **1280×720**, 100% resolution scale, VSync off.
 Lilith's preflight check flags anything different and can apply these for you.
 
+### Diablo II: Lord of Destruction 1.13c (required)
+
+Lilith finds its way around by pathfinding over map data, and that data is generated from the
+**classic** Diablo II: Lord of Destruction game files by `tools\lilith-map.exe`. **Without them the bot
+cannot navigate.** You need your own copy of classic Diablo II + Lord of Destruction:
+
+- It must be patch **1.13c**. The current classic download from Blizzard is 1.14d, which merged the
+  game DLLs the map generator loads — 1.14 files do not work.
+- The folder must contain `Game.exe` (1.13c), the game DLLs (`D2Common.dll`, `Fog.dll`, ...) and the
+  MPQ archives (`d2data.mpq`, `d2exp.mpq`, ...).
+- Point Lilith at it with **Settings → General → D2LoDPath** (default
+  `C:\Program Files (x86)\Diablo II`), or let the setup wizard's *Find my install* do it.
+- The map generator expects the registry key the classic installer creates. If you copied the files
+  instead of installing them, add it once in a command prompt (use your folder):
+
+  ```bat
+  reg add "HKCU\Software\Blizzard Entertainment\Diablo II" /v InstallPath /t REG_SZ /d "C:\Program Files (x86)\Diablo II\" /f
+  ```
+
 ## Getting started
 
-1. **Install Diablo II: LoD 1.13c** (only the data files are needed) and note its folder.
+1. **Set up Diablo II: LoD 1.13c** as described [above](#diablo-ii-lord-of-destruction-113c-required)
+   and note its folder.
 2. **Get Lilith** — download the latest release, or [build it from source](#building-from-source).
 3. **Start Lilith as administrator.** The installation wizard opens on first start:
    - *Find my install* locates your LoD 1.13c folder for the map generator.
