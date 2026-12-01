@@ -475,10 +475,12 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 	var pathFound bool
 	var pathErrors int
 	var stuck bool
+	// Give up on a destination the character cannot get any closer to (a
+	// spot behind a wall the map data shows as open): counted in walk
+	// segments, so fighting and looting along the way never count against it.
 	overallDest := data.Position{}
 	overallBest := -1.0
-	overallSince := time.Now()
-	overallChecked := time.Time{}
+	stalledSegments := 0
 	var inTownSince time.Time
 	blacklistedInteractions := map[data.UnitID]bool{}
 	adjustMinDist := false
@@ -508,29 +510,8 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 
 		targetPosition = to
 
-		// Give up on a destination the character cannot get any closer to
-		// (e.g. a spot behind a wall the map data shows as open): without
-		// this, unstick moves and retries could loop for the whole session.
 		if utils.CalculateDistance(targetPosition, overallDest) > 5 {
-			overallDest, overallBest, overallSince = targetPosition, -1, time.Now()
-		}
-		// Measured along the path (not straight-line), every 2 s, so winding
-		// routes that lead away from the target first still count as progress.
-		if time.Since(overallChecked) >= 2*time.Second {
-			overallChecked = time.Now()
-			d := utils.CalculateDistance(ctx.Data.PlayerUnit.Position, targetPosition)
-			if p, _, ok := ctx.PathFinder.GetPath(targetPosition); ok {
-				d = float64(len(p))
-			}
-			if overallBest < 0 || d < overallBest-2 {
-				overallBest, overallSince = d, time.Now()
-			}
-		}
-		if time.Since(overallSince) > 30*time.Second && !ctx.Data.PlayerUnit.Area.IsTown() {
-			ctx.Logger.Warn("No progress toward the destination for 30 s; giving up on it",
-				slog.String("area", ctx.Data.PlayerUnit.Area.Area().Name),
-				slog.String("destination", fmt.Sprintf("%d,%d", targetPosition.X, targetPosition.Y)))
-			return fmt.Errorf("could not get closer to %d,%d: %w", targetPosition.X, targetPosition.Y, step.ErrPlayerRoundTrip)
+			overallDest, overallBest, stalledSegments = targetPosition, -1, 0
 		}
 
 		//We're not trying to get to town, yet we are. Let bot do his stuff in town and wait to be back on the field.
@@ -780,6 +761,20 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 
 		//Do the actual movement...
 		moveErr := step.MoveTo(nextPosition, moveOptions...)
+		if moveErr == nil || errors.Is(moveErr, step.ErrPlayerStuck) || errors.Is(moveErr, step.ErrPlayerRoundTrip) {
+			d := utils.CalculateDistance(ctx.Data.PlayerUnit.Position, targetPosition)
+			if p, _, ok := ctx.PathFinder.GetPath(targetPosition); ok {
+				d = float64(len(p))
+			}
+			if overallBest < 0 || d < overallBest-2 {
+				overallBest, stalledSegments = d, 0
+			} else if stalledSegments++; stalledSegments >= 15 && !ctx.Data.PlayerUnit.Area.IsTown() {
+				ctx.Logger.Warn("No progress toward the destination after 15 walk attempts; giving up on it",
+					slog.String("area", ctx.Data.PlayerUnit.Area.Area().Name),
+					slog.String("destination", fmt.Sprintf("%d,%d", targetPosition.X, targetPosition.Y)))
+				return fmt.Errorf("could not get closer to %d,%d: %w", targetPosition.X, targetPosition.Y, step.ErrPlayerRoundTrip)
+			}
+		}
 		if moveErr != nil {
 			//... Reset previous target position to recompute path...
 			previousTargetPosition = (data.Position{})
