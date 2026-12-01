@@ -860,6 +860,18 @@ func (s *SinglePlayerSupervisor) HandleStandardMenuFlow() error {
 	// Main menu fallback: if we're not at char select or lobby, we might be at
 	// the main menu (Play button). Try clicking Play to reach char select.
 	if !atCharacterSelectionScreen && !atLobbyScreen {
+		// Right after leaving a game the client is still on its way back to
+		// character selection; give it a few seconds before clicking Play.
+		for i := 0; i < 10; i++ {
+			time.Sleep(500 * time.Millisecond)
+			if s.bot.ctx.GameReader.IsInCharacterSelectionScreen() {
+				s.bot.ctx.Logger.Debug("[Menu Flow]: Reached character selection screen")
+				return s.callManagerWithTimeout(s.bot.ctx.Manager.NewGame)
+			}
+			if s.bot.ctx.GameReader.IsInLobby() {
+				break
+			}
+		}
 		s.bot.ctx.Logger.Debug("[Menu Flow]: Not at char select or lobby, assuming main menu, clicking Play ...")
 		// D2R main menu "Play" button is at approximately (640, 300) in virtual coords.
 		s.bot.ctx.HID.Click(game.LeftButton, 640, 300)
