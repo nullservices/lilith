@@ -203,14 +203,20 @@ func (pu PlayerUnit) TotalPlayerGold() int {
 	return gold.Value + stashGold.Value
 }
 
+// IsDead reports a dead player. Right after a game loads the stats can still
+// be empty (life 0 and max life 0); that is not a death.
 func (pu PlayerUnit) IsDead() bool {
 	life, _ := pu.FindStat(stat.Life, 0)
-	return life.Value <= 0
+	maxLife, _ := pu.FindStat(stat.MaxLife, 0)
+	return maxLife.Value > 0 && life.Value <= 0
 }
 
 func (pu PlayerUnit) HPPercent() int {
 	life, _ := pu.FindStat(stat.Life, 0)
 	maxLife, _ := pu.FindStat(stat.MaxLife, 0)
+	if maxLife.Value <= 0 {
+		return 100 // stats not loaded yet
+	}
 
 	return int((float64(life.Value) / float64(maxLife.Value)) * 100)
 }
@@ -218,6 +224,9 @@ func (pu PlayerUnit) HPPercent() int {
 func (pu PlayerUnit) MPPercent() int {
 	mana, _ := pu.FindStat(stat.Mana, 0)
 	maxMana, _ := pu.FindStat(stat.MaxMana, 0)
+	if maxMana.Value <= 0 {
+		return 100 // stats not loaded yet
+	}
 
 	return int((float64(mana.Value) / float64(maxMana.Value)) * 100)
 }

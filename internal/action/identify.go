@@ -80,9 +80,8 @@ func IdentifyAll(skipIdentify bool) error {
 
 	// Close all menus to prevent issues
 	step.CloseAllMenus()
-	for !ctx.Data.OpenMenus.Inventory {
-		ctx.HID.PressKeyBinding(ctx.Data.KeyBindings.Inventory)
-		utils.PingSleep(utils.Critical, 1000) // Critical operation: Wait for inventory to open
+	if err := step.OpenInventory(); err != nil {
+		return fmt.Errorf("identify: %w", err)
 	}
 
 	for _, i := range items {

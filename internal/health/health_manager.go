@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"time"
 
+	"d2rm.local/lilith/internal/game"
 	"github.com/hectorgimenez/d2go/pkg/data"
 	"github.com/hectorgimenez/d2go/pkg/data/difficulty"
 	"github.com/hectorgimenez/d2go/pkg/data/item"
 	"github.com/hectorgimenez/d2go/pkg/data/stat"
 	"github.com/hectorgimenez/d2go/pkg/data/state"
-	"d2rm.local/lilith/internal/game"
 )
 
 var ErrDied = errors.New("you died :(")
@@ -47,6 +47,12 @@ func (hm *Manager) HandleHealthAndMana() error {
 	hpConfig := hm.data.CharacterCfg.Health
 	// Safe area, skipping
 	if hm.data.PlayerUnit.Area.IsTown() {
+		return nil
+	}
+
+	// Right after a game loads the player's stats can still be empty
+	// (life 0, max life 0); that is not a death.
+	if maxLife, _ := hm.data.PlayerUnit.FindStat(stat.MaxLife, 0); maxLife.Value <= 0 {
 		return nil
 	}
 

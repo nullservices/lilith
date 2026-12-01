@@ -1105,9 +1105,8 @@ func equip(itm data.Item, bodyloc item.LocationType, target item.LocationType) e
 
 	// Main retry loop
 	for attempt := 0; attempt < 3; attempt++ {
-		for !ctx.Data.OpenMenus.Inventory {
-			ctx.HID.PressKeyBinding(ctx.Data.KeyBindings.Inventory)
-			utils.Sleep(EquipDelayMS)
+		if err := step.OpenInventory(); err != nil {
+			return err
 		}
 
 		if target == item.LocationMercenary {
