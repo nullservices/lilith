@@ -775,8 +775,8 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 			}
 			if overallBest < 0 || d < overallBest-2 {
 				overallBest, stalledSegments = d, 0
-			} else if stalledSegments++; stalledSegments >= 15 && !ctx.Data.PlayerUnit.Area.IsTown() {
-				ctx.Logger.Warn("No progress toward the destination after 15 walk attempts; giving up on it",
+			} else if stalledSegments++; stalledSegments >= 25 && !ctx.Data.PlayerUnit.Area.IsTown() {
+				ctx.Logger.Warn("No progress toward the destination after 25 walk attempts; giving up on it",
 					slog.String("area", ctx.Data.PlayerUnit.Area.Area().Name),
 					slog.String("destination", fmt.Sprintf("%d,%d", targetPosition.X, targetPosition.Y)))
 				return fmt.Errorf("could not get closer to %d,%d: %w", targetPosition.X, targetPosition.Y, step.ErrPlayerRoundTrip)
