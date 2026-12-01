@@ -761,7 +761,14 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 
 		//Do the actual movement...
 		moveErr := step.MoveTo(nextPosition, moveOptions...)
-		if moveErr == nil || errors.Is(moveErr, step.ErrPlayerStuck) || errors.Is(moveErr, step.ErrPlayerRoundTrip) {
+		fighting := false
+		for _, m := range ctx.Data.Monsters.Enemies() {
+			if ctx.PathFinder.DistanceFromMe(m.Position) <= 15 {
+				fighting = true
+				break
+			}
+		}
+		if !fighting && (moveErr == nil || errors.Is(moveErr, step.ErrPlayerStuck) || errors.Is(moveErr, step.ErrPlayerRoundTrip)) {
 			d := utils.CalculateDistance(ctx.Data.PlayerUnit.Position, targetPosition)
 			if p, _, ok := ctx.PathFinder.GetPath(targetPosition); ok {
 				d = float64(len(p))
