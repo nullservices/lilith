@@ -93,6 +93,8 @@ func (pf *PathFinder) moveThroughPathWalkMouse(p Path, walkDuration time.Duratio
 	// Calculate the max distance we can walk in the given duration
 	maxDistance := int(float64(25) * walkDuration.Seconds())
 
+	inTown := pf.data.PlayerUnit.Area.IsTown()
+
 	// Let's try to calculate how close to the window border we can go
 	screenCords := data.Position{}
 	for distance, pos := range p {
@@ -112,10 +114,46 @@ func (pf *PathFinder) moveThroughPathWalkMouse(p Path, walkDuration time.Duratio
 		if screenX < 0 || screenY < 0 || screenX > 1280 || screenY > 720 {
 			break
 		}
+		// In town, never aim a movement click at the town portal or an NPC:
+		// clicking them takes the portal back out or opens a dialog.
+		if inTown && pf.nearClickHazard(data.Position{X: pos.X + pf.data.AreaOrigin.X, Y: pos.Y + pf.data.AreaOrigin.Y}) {
+			continue
+		}
 		screenCords = data.Position{X: screenX, Y: screenY}
 	}
 
+	if screenCords.X == 0 && screenCords.Y == 0 {
+		return // no safe point to click this tick; the caller retries
+	}
 	pf.MoveCharacter(screenCords.X, screenCords.Y)
+}
+
+// nearClickHazard reports whether a world position is close to something a
+// movement click would interact with in town: a town portal or an NPC.
+func (pf *PathFinder) nearClickHazard(p data.Position) bool {
+	const radius = 4
+	near := func(o data.Position) bool {
+		dx, dy := o.X-p.X, o.Y-p.Y
+		return dx*dx+dy*dy <= radius*radius
+	}
+	for _, o := range pf.data.Objects {
+		if o.IsPortal() && near(o.Position) {
+			return true
+		}
+	}
+	for _, m := range pf.data.Monsters {
+		if m.IsMerc() || m.IsPet() {
+			continue
+		}
+		if near(m.Position) && pf.data.PlayerUnit.Area.IsTown() {
+			return true
+		}
+	}
+	return false
+}
+
+func hasForceMove(kb data.KeyBinding) bool {
+	return (kb.Key1[0] != 0 && kb.Key1[0] != 255) || (kb.Key2[0] != 0 && kb.Key2[0] != 255)
 }
 
 func (pf *PathFinder) moveThroughPathTeleport(p Path) {
@@ -243,6 +281,16 @@ func (pf *PathFinder) MoveCharacter(x, y int, gamePos ...data.Position) {
 			pf.hid.Click(game.RightButton, x, y)
 		}
 	} else {
+		// In town, prefer the Force Move key: the character walks toward the
+		// cursor without interacting with whatever is under it (the portal
+		// it just came through, an NPC, the stash).
+		if pf.data.PlayerUnit.Area.IsTown() && hasForceMove(pf.data.KeyBindings.ForceMove) {
+			pf.hid.MovePointer(x, y)
+			utils.Sleep(30)
+			pf.hid.PressKeyBinding(pf.data.KeyBindings.ForceMove)
+			utils.Sleep(50)
+			return
+		}
 		// Left-click is the default D2R movement button. (Right-click is the
 		// right-skill button and only produces "I can't do that here" sounds.)
 		pf.hid.Click(game.LeftButton, x, y)

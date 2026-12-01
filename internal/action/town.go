@@ -242,38 +242,9 @@ func InRunReturnTownRoutine() error {
 	ctx.PauseIfNotPriority() // Check after Gamble
 	Stash(false)
 	ctx.PauseIfNotPriority() // Check after Stash
-	if ctx.CharacterCfg.CubeRecipes.PrioritizeRunewords {
-		MakeRunewords()
-		// Do not reroll runewords while running the leveling sequences.
-		// Leveling characters rely on simpler runeword behavior and base
-		// selection, and rerolling could consume resources unexpectedly.
-		if !isLevelingChar {
-			RerollRunewords()
-		}
-		CubeRecipes()
-		ctx.PauseIfNotPriority() // Check after CubeRecipes
-	} else {
-		CubeRecipes()
-		ctx.PauseIfNotPriority() // Check after CubeRecipes
-		MakeRunewords()
-
-		// Do not reroll runewords while running the leveling sequences.
-		// Leveling characters rely on simpler runeword behavior and base
-		// selection, and rerolling could consume resources unexpectedly.
-		if !isLevelingChar {
-			RerollRunewords()
-		}
-	}
-
-	// Ensure any newly created or rerolled runewords/bases are stashed
-	// before leaving town.
-	Stash(false)
-	ctx.PauseIfNotPriority() // Check after post-reroll Stash
-
-	if ctx.CharacterCfg.Game.Leveling.AutoEquip && isLevelingChar {
-		AutoEquip()
-		ctx.PauseIfNotPriority() // Check after AutoEquip
-	}
+	// Runeword making, cube recipes and rerolls are left to the between-games
+	// routine (PreRun), which runs them before every run; mid-run trips only
+	// do what is needed to get back out quickly.
 
 	if ctx.CharacterCfg.Game.Leveling.EnsurePointsAllocation && isLevelingChar {
 		EnsureStatPoints()

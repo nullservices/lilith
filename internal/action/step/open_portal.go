@@ -2,6 +2,7 @@ package step
 
 import (
 	"errors"
+	"sync"
 	"time"
 
 	"d2rm.local/lilith/internal/context"
@@ -63,7 +64,7 @@ func OpenPortal() error {
 		}
 
 		kb, hasKB := ctx.Data.KeyBindings.KeyBindingForSkill(skill.TomeOfTownPortal)
-		useKB := hasKB && tpItem.Name == item.TomeOfTownPortal && attempt == 1
+		useKB := hasKB && tpItem.Name == item.TomeOfTownPortal && attempt == 1 && !tomeHotkeyFailed(ctx)
 		if useKB {
 			ctx.Logger.Debug("Opening town portal with the tome hotkey", "attempt", attempt)
 			ctx.HID.PressKeyBinding(kb)
@@ -86,8 +87,33 @@ func OpenPortal() error {
 			}
 			time.Sleep(100 * time.Millisecond)
 		}
+		if useKB {
+			// The hotkey did not open a portal: skip it for the rest of this
+			// game (it is retried in the next game) and use the inventory tome.
+			markTomeHotkeyFailed(ctx)
+		}
 	}
 	ctx.Logger.Warn("Town portal did not open", "attempts", maxAttempts,
 		"tomeHotkeyBound", func() bool { _, ok := ctx.Data.KeyBindings.KeyBindingForSkill(skill.TomeOfTownPortal); return ok }())
 	return errors.New("town portal did not open after 6 attempts")
+}
+
+// Per character: the game (CurrentGame pointer) in which the tome hotkey
+// failed to open a portal. Retried once in each new game.
+var (
+	tomeHotkeyFailedMu sync.Mutex
+	tomeHotkeyFailedIn = map[string]any{}
+)
+
+func tomeHotkeyFailed(ctx *context.Status) bool {
+	tomeHotkeyFailedMu.Lock()
+	defer tomeHotkeyFailedMu.Unlock()
+	g, ok := tomeHotkeyFailedIn[ctx.Name]
+	return ok && g == any(ctx.CurrentGame)
+}
+
+func markTomeHotkeyFailed(ctx *context.Status) {
+	tomeHotkeyFailedMu.Lock()
+	defer tomeHotkeyFailedMu.Unlock()
+	tomeHotkeyFailedIn[ctx.Name] = any(ctx.CurrentGame)
 }
