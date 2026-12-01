@@ -193,7 +193,15 @@ outer:
 		var consecutiveMoveErrors int // Track consecutive ErrCastingMoving errors
 		pickedUp := false
 
-		for totalAttemptCounter < totalMaxAttempts {
+		// A potion that does not go in after two tries has nowhere to go (its
+		// belt column holds a different potion and the inventory is full);
+		// it is never worth ten tries.
+		maxAttempts := totalMaxAttempts
+		if itemToPickup.IsPotion() {
+			maxAttempts = 2
+		}
+
+		for totalAttemptCounter < maxAttempts {
 			totalAttemptCounter++
 			if debugPickit {
 				ctx.Logger.Debug(fmt.Sprintf("Item Pickup: Starting attempt %d (total: %d)", attempt, totalAttemptCounter))
@@ -391,9 +399,13 @@ outer:
 		}
 
 		// If all attempts failed, blacklist *this specific ground instance* (UnitID), not the whole base item ID.
-		if totalAttemptCounter >= totalMaxAttempts && lastError != nil {
+		if totalAttemptCounter >= maxAttempts && lastError != nil {
 			if !IsBlacklisted(itemToPickup) {
 				ctx.CurrentGame.BlacklistedItems = append(ctx.CurrentGame.BlacklistedItems, itemToPickup)
+			}
+			if itemToPickup.IsPotion() {
+				ctx.Logger.Debug("Skipping potion that does not fit", slog.String("itemName", string(itemToPickup.Desc().Name)))
+				continue
 			}
 
 			// Screenshot with show items on
