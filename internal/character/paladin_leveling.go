@@ -124,7 +124,7 @@ func (s PaladinLeveling) KillMonsterSequence(
 			s.Logger.Debug("Using Blessed Hammer")
 			if previousUnitID == int(id) {
 				if monster.Stats[stat.Life] > 0 {
-					s.moveToOpenHammerSpot(monster.Position)
+					moveToOpenHammerSpot(s.Context, monster.Position)
 				}
 				return nil
 			}
@@ -137,7 +137,7 @@ func (s PaladinLeveling) KillMonsterSequence(
 			} else {
 				// Walls cut the hammer spiral short: stand where there is
 				// open floor around the Paladin, close to the target.
-				s.moveToOpenHammerSpot(monster.Position)
+				moveToOpenHammerSpot(s.Context, monster.Position)
 			}
 			step.PrimaryAttack(id, numOfAttacks, false, dist, step.EnsureAura(skill.Concentration))
 		} else if lvl.Value < 6 {
@@ -646,14 +646,14 @@ func isNarrowArea(a area.ID) bool {
 // hammerOpenness counts walkable tiles within the hammer spiral's reach
 // (radius 4) around a position; more open floor means fewer hammers lost to
 // walls.
-func (s PaladinLeveling) hammerOpenness(p data.Position) int {
+func hammerOpenness(ctx *context.Context, p data.Position) int {
 	n := 0
 	for dx := -4; dx <= 4; dx++ {
 		for dy := -4; dy <= 4; dy++ {
 			if dx*dx+dy*dy > 16 {
 				continue
 			}
-			if s.Data.AreaData.IsWalkable(data.Position{X: p.X + dx, Y: p.Y + dy}) {
+			if ctx.Data.AreaData.IsWalkable(data.Position{X: p.X + dx, Y: p.Y + dy}) {
 				n++
 			}
 		}
@@ -663,9 +663,9 @@ func (s PaladinLeveling) hammerOpenness(p data.Position) int {
 
 // moveToOpenHammerSpot moves to the spot 2-3 tiles from the target with the
 // most open floor around it, when that is clearly better than standing still.
-func (s PaladinLeveling) moveToOpenHammerSpot(target data.Position) {
-	me := s.Data.PlayerUnit.Position
-	cur := s.hammerOpenness(me)
+func moveToOpenHammerSpot(ctx *context.Context, target data.Position) {
+	me := ctx.Data.PlayerUnit.Position
+	cur := hammerOpenness(ctx, me)
 	dCur := (me.X-target.X)*(me.X-target.X) + (me.Y-target.Y)*(me.Y-target.Y)
 	if cur >= 45 && dCur <= 16 {
 		return // already open enough and close: the spiral has room
@@ -678,10 +678,10 @@ func (s PaladinLeveling) moveToOpenHammerSpot(target data.Position) {
 				continue
 			}
 			p := data.Position{X: target.X + dx, Y: target.Y + dy}
-			if !s.Data.AreaData.IsWalkable(p) {
+			if !ctx.Data.AreaData.IsWalkable(p) {
 				continue
 			}
-			if score := s.hammerOpenness(p); score > bestScore+4 {
+			if score := hammerOpenness(ctx, p); score > bestScore+4 {
 				best, bestScore = p, score
 			}
 		}
@@ -691,10 +691,10 @@ func (s PaladinLeveling) moveToOpenHammerSpot(target data.Position) {
 	}
 	// One short walk, not the full walking loop: if the spot can't be
 	// reached the attack goes ahead from where the Paladin stands.
-	path, _, found := s.PathFinder.GetPath(best)
+	path, _, found := ctx.PathFinder.GetPath(best)
 	if !found || len(path) == 0 || len(path) > 8 {
 		return
 	}
-	s.Logger.Debug("Moving to open ground for hammers", "openness", bestScore, "was", cur)
-	s.PathFinder.MoveThroughPath(path, 350*time.Millisecond)
+	ctx.Logger.Debug("Moving to open ground for hammers", "openness", bestScore, "was", cur)
+	ctx.PathFinder.MoveThroughPath(path, 350*time.Millisecond)
 }

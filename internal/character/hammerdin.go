@@ -78,21 +78,40 @@ func (s Hammerdin) KillMonsterSequence(
 			return nil
 		}
 
+		narrow := isNarrowArea(s.Data.PlayerUnit.Area)
+
 		if previousUnitID == int(id) && monster.Stats[stat.Life] > 0 {
 			consecutiveAttacks++
-			if consecutiveAttacks >= 5 { //adjust if needed -> higher value = more attacks without randommovement
-				s.PathFinder.RandomMovement()
-				time.Sleep(200 * time.Millisecond)
+			if consecutiveAttacks >= 5 { //adjust if needed -> higher value = more attacks without reposition
+				// Reposition toward open floor so the hammer spiral has room,
+				// instead of a random step that can walk into a wall. In tight
+				// tunnels (Maggot Lair) there is no open spot, so hug the target.
+				if !narrow {
+					moveToOpenHammerSpot(s.Context, monster.Position)
+				}
+				time.Sleep(150 * time.Millisecond)
 				consecutiveAttacks = 0
 				continue
 			}
+		}
+
+		// Step to open ground before engaging a fresh target so hammers connect
+		// on the first loop (skipped in tight tunnels).
+		if previousUnitID != int(id) && !narrow && monster.Stats[stat.Life] > 0 {
+			moveToOpenHammerSpot(s.Context, monster.Position)
+		}
+
+		// Tight tunnels: stand next to the target so hammers don't hit the walls.
+		dist := step.Distance(2, 2) // 2,2 is the standard hammer angle
+		if narrow {
+			dist = step.Distance(1, 2)
 		}
 
 		step.PrimaryAttack(
 			id,
 			3,
 			true,
-			step.Distance(2, 2), // X,Y coords of 2,2 is the perfect hammer angle attack for NPC targeting/attacking, you can adjust accordingly anything between 1,1 - 3,3 is acceptable, where the higher the number, the bigger the distance from the player (usually used for De Seis)
+			dist,
 			step.EnsureAura(skill.Concentration),
 		)
 
