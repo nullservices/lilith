@@ -467,14 +467,32 @@ func (a Leveling) openMephistoStairs() error {
 
 	if a.ctx.Data.Quests[quest.Act3KhalimsWill].Completed() {
 		// Interact with the stairs to go to Durance of Hate Level 1
-		stairsr, found := a.ctx.Data.Objects.FindOne(object.StairSR)
-		if !found {
-			a.ctx.Logger.Debug("Stairs to Durance not found")
+		// The stairs rise for several seconds after the Orb is used and
+		// can't be clicked until then: wait for them, and retry the click.
+		var err error
+		for attempt := 1; attempt <= 4; attempt++ {
+			deadline := time.Now().Add(10 * time.Second)
+			for time.Now().Before(deadline) {
+				a.ctx.RefreshGameData()
+				if s, ok := a.ctx.Data.Objects.FindOne(object.StairSR); ok && s.Selectable {
+					break
+				}
+				time.Sleep(250 * time.Millisecond)
+			}
+			stairsr, found := a.ctx.Data.Objects.FindOne(object.StairSR)
+			if !found {
+				a.ctx.Logger.Debug("Stairs to Durance not found")
+			}
+			err = action.InteractObject(stairsr, func() bool {
+				return a.ctx.Data.PlayerUnit.Area == area.DuranceOfHateLevel1
+			})
+			if err == nil || a.ctx.Data.PlayerUnit.Area == area.DuranceOfHateLevel1 {
+				err = nil
+				break
+			}
+			a.ctx.Logger.Debug("Stairs to Durance not entered yet, retrying", "attempt", attempt, "error", err)
+			utils.Sleep(1500)
 		}
-
-		err := action.InteractObject(stairsr, func() bool {
-			return a.ctx.Data.PlayerUnit.Area == area.DuranceOfHateLevel1
-		})
 		if err != nil {
 			return err
 		}
