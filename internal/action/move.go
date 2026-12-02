@@ -466,6 +466,17 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 	}
 	ignoreShrines := !ctx.CharacterCfg.Game.InteractWithShrines
 	initialMovementArea := ctx.Data.PlayerUnit.Area
+	walkingToPortal := false
+	if !initialMovementArea.IsTown() {
+		if to, ok := toFunc(); ok {
+			for _, o := range ctx.Data.Objects {
+				if o.IsPortal() && utils.CalculateDistance(o.Position, to) <= 6 {
+					walkingToPortal = true
+					break
+				}
+			}
+		}
+	}
 	actionLastMonsterHandlingTime := time.Time{}
 	var targetPosition, previousTargetPosition, previousPosition data.Position
 	var shrine, chest data.Object
@@ -517,6 +528,11 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 		//We're not trying to get to town, yet we are. Let bot do his stuff in town and wait to be back on the field.
 		//The wait is bounded: if nothing takes the portal back, do it ourselves.
 		if !initialMovementArea.IsTown() && ctx.Data.AreaData.Area.IsTown() && !town.IsPositionInTown(targetPosition) {
+			// Walking to a town portal (a town trip): arriving in town is the
+			// point, not an accident. Done; the caller takes it from here.
+			if walkingToPortal {
+				return nil
+			}
 			// A deliberate town visit has menus open (vendor, stash, NPC); give
 			// it time. Otherwise we walked into a portal by accident: go back
 			// out quickly instead of standing in town.
