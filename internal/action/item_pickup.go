@@ -114,7 +114,10 @@ func ItemPickup(maxDistance int) error {
 
 	// Track how many times we tried to "clean inventory in town" for a specific ground UnitID
 	// to avoid infinite town-loops when an item will never fit due to charm layout, etc.
-	townCleanupByUnitID := map[data.UnitID]int{}
+	if ctx.CurrentGame.PickupTownTrips == nil {
+		ctx.CurrentGame.PickupTownTrips = map[data.UnitID]int{}
+	}
+	townCleanupByUnitID := ctx.CurrentGame.PickupTownTrips // per game, not per pickup pass
 	consecutiveNoFitTownTrips := 0
 
 outer:
@@ -293,6 +296,7 @@ outer:
 			err := step.PickupItem(itemToPickup, attempt)
 			if err == nil {
 				pickedUp = true
+				dropStrayAmmo()
 				lastError = nil
 				if debugPickit {
 					ctx.Logger.Info(fmt.Sprintf("Successfully picked up item: %s [%d] in %v. Total attempts: %d", itemToPickup.Name, itemToPickup.Quality, time.Since(pickupActionStartTime), totalAttemptCounter))
@@ -367,6 +371,7 @@ outer:
 					err = step.PickupItem(itemToPickup, attempt)
 					if err == nil {
 						pickedUp = true
+						dropStrayAmmo()
 						lastError = nil
 						if debugPickit {
 							ctx.Logger.Info(fmt.Sprintf("Successfully picked up item after LOS correction: %s [%d] in %v. Total attempts: %d", itemToPickup.Name, itemToPickup.Quality, time.Since(pickupActionStartTime), totalAttemptCounter))
@@ -715,4 +720,20 @@ func IsBlacklisted(itm data.Item) bool {
 		}
 	}
 	return false
+}
+
+// dropStrayAmmo drops arrows or bolts that ended up in the inventory: the
+// pickup's spiral clicks can land on a neighboring quiver's label. They are
+// never wanted and only cost inventory space until the next vendor visit.
+func dropStrayAmmo() {
+	ctx := context.Get()
+	ctx.RefreshInventory()
+	for _, it := range ctx.Data.Inventory.ByLocation(item.LocationInventory) {
+		if (it.Desc().Name == "Arrows" || it.Desc().Name == "Bolts") &&
+			ctx.CharacterCfg.Inventory.InventoryLock[it.Position.Y][it.Position.X] != 0 {
+			ctx.Logger.Debug("Dropping arrows/bolts picked up by accident", "item", string(it.Name))
+			blacklistItem(it)
+			_ = DropInventoryItem(it)
+		}
+	}
 }

@@ -89,6 +89,9 @@ type CurrentGameHelper struct {
 	}
 	PickupItems                bool
 	IsPickingItems             bool
+	// Town trips made to free room for a ground item, per item, for the
+	// whole game (one trip per item, then it is skipped).
+	PickupTownTrips map[data.UnitID]int
 	FailedToCreateGameAttempts int
 	FailedMenuAttempts         int
 	// When this is set, the supervisor will stop and the manager will start a new supervisor for the specified character.
