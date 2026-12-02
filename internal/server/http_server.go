@@ -244,6 +244,8 @@ func New(logger *slog.Logger, manager *bot.SupervisorManager, scheduler *bot.Sch
 		},
 		"runDisplayName": func(run string) string {
 			switch run {
+			case string(config.SoloPlayRun):
+				return "SoloPlay"
 			case string(config.OrgansRun):
 				return "Uber (Organs)"
 			case string(config.PandemoniumRun):

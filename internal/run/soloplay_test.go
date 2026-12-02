@@ -73,3 +73,37 @@ func TestScoreFarmTargetDirectsByNeed(t *testing.T) {
 		t.Error("with only unique gaps, Mephisto should outscore Travincal")
 	}
 }
+
+func TestPickUberChain(t *testing.T) {
+	none := [3]int{}
+	// Too weak / under-geared -> no Uber chasing.
+	if _, ok := pickUberChain(84, 75, 2, [3]int{3, 3, 3}, [3]int{1, 1, 1}, false); ok {
+		t.Error("level 84 should not attempt Ubers")
+	}
+	if _, ok := pickUberChain(90, 60, 2, none, none, false); ok {
+		t.Error("low resists should not attempt Ubers")
+	}
+	if _, ok := pickUberChain(90, 80, 9, none, none, false); ok {
+		t.Error("under-geared (many gaps) should not attempt Ubers")
+	}
+	// Already has the Torch -> back to gear farming.
+	if _, ok := pickUberChain(95, 80, 1, [3]int{3, 3, 3}, [3]int{1, 1, 1}, true); ok {
+		t.Error("with a Torch, no more Uber chasing")
+	}
+	// Strong + geared, no keys -> farm the Terror key (Countess).
+	if r, ok := pickUberChain(90, 80, 2, none, none, false); !ok || r != "countess" {
+		t.Errorf("no keys -> Countess, got %q ok=%v", r, ok)
+	}
+	// Keys ready -> Organs.
+	if r, ok := pickUberChain(90, 80, 2, [3]int{3, 3, 3}, none, false); !ok || r != "uber_organs" {
+		t.Errorf("keys ready -> uber_organs, got %q", r)
+	}
+	// Organs ready -> Uber Tristram (pandemonium).
+	if r, ok := pickUberChain(90, 80, 2, [3]int{3, 3, 3}, [3]int{1, 1, 1}, false); !ok || r != "uber_torch" {
+		t.Errorf("organs ready -> uber_torch, got %q", r)
+	}
+	// Missing only the Hate key -> Summoner.
+	if r, ok := pickUberChain(90, 80, 2, [3]int{3, 0, 3}, none, false); !ok || r != "summoner" {
+		t.Errorf("missing hate key -> summoner, got %q", r)
+	}
+}

@@ -60,6 +60,17 @@ func (s SoloPlay) Run(params *RunParameters) error {
 	build := soloPlayBuildFor(s.ctx.CharacterCfg.Character.Class)
 	lvl, _ := s.ctx.Data.PlayerUnit.FindStat(stat.Level, 0)
 	effRes := s.effectiveMinResist()
+	needs := s.assessGear(build)
+
+	// Endgame: when strong, geared and without a Hellfire Torch, chase it
+	// through the Uber chain (farm keys -> make organs -> Uber Tristram).
+	if r, ok := s.uberChainRun(needs, lvl.Value, effRes); ok {
+		s.ctx.Logger.Info("SoloPlay: Uber/Torch chase", "run", string(r), "level", lvl.Value)
+		if run := BuildRun(string(r)); run != nil {
+			return run.Run(params)
+		}
+	}
+
 	tier := build.pickTier(lvl.Value, effRes)
 	if len(tier.runs) == 0 {
 		return fmt.Errorf("soloplay: no farm targets for %s at level %d", build.name, lvl.Value)
@@ -69,7 +80,6 @@ func (s SoloPlay) Run(params *RunParameters) error {
 	// then rotate among the best to keep variety. Early on (runeword slots
 	// empty) this favours rune/gold farms; as gear fills it favours the broad
 	// unique farms.
-	needs := s.assessGear(build)
 	best, bestScore := []config.Run(nil), -1.0
 	for _, r := range tier.runs {
 		sc := scoreFarmTarget(r, needs)
@@ -181,4 +191,64 @@ func (s SoloPlay) levelingComplete() bool {
 		return false
 	}
 	return s.ctx.Data.Quests[quest.Act5EveOfDestruction].Completed()
+}
+
+// uberChainRun returns the next Uber/Torch step when the character is strong,
+// reasonably geared and still lacks a Hellfire Torch: Uber Tristram if the
+// organs are ready, the organ farm if the keys are ready, otherwise the key
+// run for a missing key. Returns ok=false to fall back to normal gear farming.
+func (s SoloPlay) uberChainRun(needs gearNeeds, level, effRes int) (config.Run, bool) {
+	keys, organs, hasTorch := s.uberInventory()
+	return pickUberChain(level, effRes, needs.uniqueGaps, keys, organs, hasTorch)
+}
+
+// pickUberChain is the pure decision for the Uber/Torch chase, so it is
+// unit-tested. keys/organs are counts of {Terror,Hate,Destruction} and
+// {Brain,Horn,Eye}.
+func pickUberChain(level, effRes, gearGaps int, keys, organs [3]int, hasTorch bool) (config.Run, bool) {
+	// Ubers punish weak or under-geared characters; keep farming gear first.
+	if hasTorch || level < 85 || effRes < 70 || gearGaps > 5 {
+		return "", false
+	}
+	if organs[0] >= 1 && organs[1] >= 1 && organs[2] >= 1 {
+		return config.PandemoniumRun, true // organs ready -> Uber Tristram for the Torch
+	}
+	if keys[0] >= 3 && keys[1] >= 3 && keys[2] >= 3 {
+		return config.OrgansRun, true // keys ready -> make the organs
+	}
+	switch {
+	case keys[0] < 3:
+		return config.CountessRun, true // Key of Terror
+	case keys[2] < 3:
+		return config.NihlathakRun, true // Key of Destruction
+	default:
+		return config.SummonerRun, true // Key of Hate
+	}
+}
+
+// uberInventory counts the Uber keys and organs held and whether a Hellfire
+// Torch is already owned.
+func (s SoloPlay) uberInventory() (keys [3]int, organs [3]int, hasTorch bool) {
+	for _, loc := range []item.LocationType{item.LocationStash, item.LocationSharedStash, item.LocationInventory} {
+		for _, it := range s.ctx.Data.Inventory.ByLocation(loc) {
+			switch string(it.Name) {
+			case "KeyOfTerror":
+				keys[0]++
+			case "KeyOfHate":
+				keys[1]++
+			case "KeyOfDestruction":
+				keys[2]++
+			case "MephistosBrain":
+				organs[0]++
+			case "DiablosHorn":
+				organs[1]++
+			case "BaalsEye":
+				organs[2]++
+			}
+			if it.IdentifiedName == "Hellfire Torch" || string(it.Name) == "HellfireTorch" {
+				hasTorch = true
+			}
+		}
+	}
+	return
 }
