@@ -74,6 +74,8 @@ func BuildRuns(cfg *config.CharacterCfg, runs []string) (builtRuns []Run) {
 
 func BuildRun(run string) Run {
 	switch run {
+	case string(config.SoloPlayRun):
+		return NewSoloPlay()
 	case string(config.CountessRun):
 		return NewCountess()
 	case string(config.AndarielRun):

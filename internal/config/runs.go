@@ -3,6 +3,7 @@ package config
 type Run string
 
 const (
+	SoloPlayRun         Run = "soloplay"
 	CountessRun         Run = "countess"
 	AndarielRun         Run = "andariel"
 	AncientTunnelsRun   Run = "ancient_tunnels"
@@ -82,6 +83,7 @@ type LevelingRunInfo struct {
 }
 
 var AvailableRuns = map[Run]interface{}{
+	SoloPlayRun:         nil,
 	CountessRun:         nil,
 	AndarielRun:         nil,
 	AncientTunnelsRun:   nil,
