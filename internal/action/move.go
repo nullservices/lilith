@@ -539,7 +539,7 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 			if inTownSince.IsZero() || ctx.Data.OpenMenus.IsMenuOpen() {
 				inTownSince = time.Now()
 			}
-			if time.Since(inTownSince) > 3*time.Second {
+			if time.Since(inTownSince) > 15*time.Second {
 				ctx.Logger.Info("Still in town during a field move; taking the portal back")
 				if err := UsePortalInTown(); err != nil {
 					return fmt.Errorf("stuck in town during a field move: %w", err)
