@@ -189,6 +189,11 @@ func stashInventory(firstRun bool) {
 			DropItem(i)
 			utils.PingSleep(utils.Medium, 500) // Medium operation: Wait for drop to complete
 			step.CloseAllMenus()
+			// Dropping closes the stash; reopen it, or every item after this
+			// one in the same pass fails on every tab.
+			if err := openStash(); err != nil {
+				return
+			}
 			continue
 		}
 
