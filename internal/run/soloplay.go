@@ -2,11 +2,14 @@ package run
 
 import (
 	"fmt"
+	"strings"
 	"sync"
 
+	"d2rm.local/lilith/internal/config"
 	"d2rm.local/lilith/internal/context"
 
 	"github.com/hectorgimenez/d2go/pkg/data/difficulty"
+	"github.com/hectorgimenez/d2go/pkg/data/item"
 	"github.com/hectorgimenez/d2go/pkg/data/stat"
 )
 
@@ -50,10 +53,28 @@ func (s SoloPlay) Run(params *RunParameters) error {
 		return fmt.Errorf("soloplay: no farm targets for %s at level %d", build.name, lvl.Value)
 	}
 
-	target := nextSoloPlayTarget(build.name, len(tier.runs))
-	runName := tier.runs[target]
+	// Score the tier's targets by how well each fills the current gear gaps,
+	// then rotate among the best to keep variety. Early on (runeword slots
+	// empty) this favours rune/gold farms; as gear fills it favours the broad
+	// unique farms.
+	needs := s.assessGear(build)
+	best, bestScore := []config.Run(nil), -1.0
+	for _, r := range tier.runs {
+		sc := scoreFarmTarget(r, needs)
+		switch {
+		case sc > bestScore+0.001:
+			best, bestScore = []config.Run{r}, sc
+		case sc > bestScore-0.001:
+			best = append(best, r)
+		}
+	}
+	if len(best) == 0 {
+		best = tier.runs
+	}
+	runName := best[nextSoloPlayTarget(build.name, len(best))]
 	s.ctx.Logger.Info("SoloPlay: farming toward gear",
-		"build", build.name, "run", string(runName), "level", lvl.Value, "effRes", effRes)
+		"build", build.name, "run", string(runName), "level", lvl.Value, "effRes", effRes,
+		"needRunes", needs.needRunes, "gearGaps", needs.uniqueGaps)
 
 	r := BuildRun(string(runName))
 	if r == nil {
@@ -94,4 +115,48 @@ func (s SoloPlay) effectiveMinResist() int {
 		min = lr.Value
 	}
 	return min - penalty
+}
+
+// assessGear reads the character's owned items (equipped, stash and inventory)
+// and reports what the build still needs: whether a wishlist runeword slot is
+// unfilled (needs runes) and how many wishlist slots have no target item yet.
+func (s SoloPlay) assessGear(b soloPlayBuild) gearNeeds {
+	if len(b.wishlist) == 0 {
+		return gearNeeds{}
+	}
+	owned := map[string]bool{}
+	for _, loc := range []item.LocationType{
+		item.LocationEquipped, item.LocationStash, item.LocationSharedStash, item.LocationInventory,
+	} {
+		for _, it := range s.ctx.Data.Inventory.ByLocation(loc) {
+			if it.RunewordName != "" {
+				owned[strings.ToLower(string(it.RunewordName))] = true
+			}
+			if it.IdentifiedName != "" {
+				owned[strings.ToLower(it.IdentifiedName)] = true
+			}
+		}
+	}
+
+	needs := gearNeeds{}
+	for _, entries := range b.wishlist {
+		filled := false
+		for _, name := range entries {
+			if owned[strings.ToLower(name)] {
+				filled = true
+				break
+			}
+		}
+		if filled {
+			continue
+		}
+		needs.uniqueGaps++
+		for _, name := range entries {
+			if knownRunewords[strings.ToLower(name)] {
+				needs.needRunes = true
+				break
+			}
+		}
+	}
+	return needs
 }

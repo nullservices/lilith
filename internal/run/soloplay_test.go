@@ -45,3 +45,26 @@ func TestSoloPlayBuildFor(t *testing.T) {
 		t.Error("unknown class should still get the generic ladder")
 	}
 }
+
+func TestScoreFarmTargetDirectsByNeed(t *testing.T) {
+	// Needs runes: Countess (pure rune source) should beat Pindleskin (uniques only).
+	runesNeeded := gearNeeds{needRunes: true, uniqueGaps: 5}
+	if scoreFarmTarget("countess", runesNeeded) <= scoreFarmTarget("pindleskin", runesNeeded) {
+		t.Error("with runes needed, Countess should outscore Pindleskin")
+	}
+	// Travincal (gold/HR) should beat a pure gear boss when runes are the need.
+	if scoreFarmTarget("travincal", runesNeeded) <= scoreFarmTarget("pindleskin", runesNeeded) {
+		t.Error("with runes needed, Travincal should outscore Pindleskin")
+	}
+	// Fully geared (no needs): everything stays at the base score so the
+	// ladder just rotates.
+	none := gearNeeds{}
+	if scoreFarmTarget("mephisto", none) != scoreFarmTarget("pindleskin", none) {
+		t.Error("with no needs, all targets should tie at the base score")
+	}
+	// Only unique gaps (runewords done): the broad unique farms lead.
+	uniqOnly := gearNeeds{needRunes: false, uniqueGaps: 4}
+	if scoreFarmTarget("mephisto", uniqOnly) <= scoreFarmTarget("travincal", uniqOnly) {
+		t.Error("with only unique gaps, Mephisto should outscore Travincal")
+	}
+}
