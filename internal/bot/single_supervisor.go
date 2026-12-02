@@ -892,7 +892,21 @@ func (s *SinglePlayerSupervisor) HandleCompanionMenuFlow() error {
 	gameName := s.bot.ctx.CharacterCfg.Companion.CompanionGameName
 	gamePassword := s.bot.ctx.CharacterCfg.Companion.CompanionGamePassword
 
-	if gameName == "" {
+	// Auto-follow (public): join the host's next numbered game, derived from
+	// the game the follower last adopted from memory. If we have nothing to
+	// go on, or a few joins in a row fail (the host renamed or stopped), wait
+	// in the lobby for a manual join instead of spinning on dead names.
+	if s.bot.ctx.CharacterCfg.Companion.AutoFollow {
+		const maxAutoJoinFails = 3
+		base := s.bot.ctx.CurrentGame.FollowBase
+		if base == "" || s.bot.ctx.CurrentGame.FollowJoinFails >= maxAutoJoinFails {
+			utils.Sleep(2000)
+			return fmt.Errorf("idle")
+		}
+		gameName = run.FormatGameNumber(base, s.bot.ctx.CurrentGame.FollowNextNum, s.bot.ctx.CurrentGame.FollowNumWidth)
+		gamePassword = s.bot.ctx.CharacterCfg.Companion.GamePassword
+		s.bot.ctx.Logger.Info("[Menu Flow]: Auto-follow joining host's next game", "game", gameName)
+	} else if gameName == "" {
 		utils.Sleep(2000)
 		return fmt.Errorf("idle")
 	}
@@ -911,7 +925,7 @@ func (s *SinglePlayerSupervisor) HandleCompanionMenuFlow() error {
 		joinGameFunc := func() error {
 			return s.bot.ctx.Manager.JoinOnlineGame(gameName, gamePassword)
 		}
-		return s.callManagerWithTimeout(joinGameFunc)
+		return s.companionJoinResult(s.callManagerWithTimeout(joinGameFunc))
 	}
 
 	if s.bot.ctx.GameReader.IsInLobby() {
@@ -919,10 +933,22 @@ func (s *SinglePlayerSupervisor) HandleCompanionMenuFlow() error {
 		joinGameFunc := func() error {
 			return s.bot.ctx.Manager.JoinOnlineGame(gameName, gamePassword)
 		}
-		return s.callManagerWithTimeout(joinGameFunc)
+		return s.companionJoinResult(s.callManagerWithTimeout(joinGameFunc))
 	}
 
 	return fmt.Errorf("[Menu Flow]: Unhandled Companion menu scenario")
+}
+
+// companionJoinResult counts failed auto-follow joins so the menu flow can
+// fall back to waiting for a manual join after a few dead game names. On a
+// successful join the follower run re-adopts the real name from memory and
+// resets the counter.
+func (s *SinglePlayerSupervisor) companionJoinResult(err error) error {
+	if s.bot.ctx.CharacterCfg.Companion.AutoFollow && s.bot.ctx.CurrentGame.FollowBase != "" && err != nil {
+		s.bot.ctx.CurrentGame.FollowJoinFails++
+		s.bot.ctx.Logger.Debug("[Menu Flow]: Auto-follow join failed", "fails", s.bot.ctx.CurrentGame.FollowJoinFails, "error", err)
+	}
+	return err
 }
 
 func (s *SinglePlayerSupervisor) tryEnterLobby() error {

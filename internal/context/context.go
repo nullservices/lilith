@@ -9,8 +9,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/hectorgimenez/d2go/pkg/data"
-	"github.com/hectorgimenez/d2go/pkg/data/area"
 	"d2rm.local/lilith/internal/config"
 	"d2rm.local/lilith/internal/drop"
 	"d2rm.local/lilith/internal/event"
@@ -18,6 +16,8 @@ import (
 	"d2rm.local/lilith/internal/health"
 	"d2rm.local/lilith/internal/pather"
 	"d2rm.local/lilith/internal/utils"
+	"github.com/hectorgimenez/d2go/pkg/data"
+	"github.com/hectorgimenez/d2go/pkg/data/area"
 )
 
 var mu sync.Mutex
@@ -87,11 +87,11 @@ type CurrentGameHelper struct {
 		Enabled      bool
 		ExpectedArea area.ID
 	}
-	PickupItems                bool
-	IsPickingItems             bool
+	PickupItems    bool
+	IsPickingItems bool
 	// Town trips made to free room for a ground item, per item, for the
 	// whole game (one trip per item, then it is skipped).
-	PickupTownTrips map[data.UnitID]int
+	PickupTownTrips            map[data.UnitID]int
 	FailedToCreateGameAttempts int
 	FailedMenuAttempts         int
 	// When this is set, the supervisor will stop and the manager will start a new supervisor for the specified character.
@@ -101,7 +101,15 @@ type CurrentGameHelper struct {
 	CurrentMuleIndex  int
 	ShouldCheckStash  bool
 	StashFull         bool
-	mutex             sync.Mutex
+	// Auto-follow (public companion): the host's game name split into a
+	// base and the next number to join, parsed from the game the follower
+	// last adopted from memory. FollowBase == "" means nothing adopted yet
+	// (the menu flow then waits for a manual join instead of guessing).
+	FollowBase      string
+	FollowNextNum   int
+	FollowNumWidth  int
+	FollowJoinFails int
+	mutex           sync.Mutex
 }
 
 func (ctx *Context) StopSupervisor() {

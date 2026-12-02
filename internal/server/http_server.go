@@ -2559,6 +2559,7 @@ func (s *HttpServer) updateConfigFromForm(values url.Values, cfg *config.Charact
 			// Companion
 			applyCompanionMode(cfg, values.Get("companionMode"), values.Has("companionEnabled"), values.Has("companionLeader"))
 			cfg.Companion.LeaderName = values.Get("companionLeaderName")
+			cfg.Companion.FollowOwner = strings.TrimSpace(values.Get("companionFollowOwner"))
 			cfg.Companion.GameNameTemplate = values.Get("companionGameNameTemplate")
 			cfg.Companion.GamePassword = values.Get("companionGamePassword")
 
@@ -3543,6 +3544,7 @@ func (s *HttpServer) characterSettings(w http.ResponseWriter, r *http.Request) {
 		// Companion config
 		applyCompanionMode(cfg, r.Form.Get("companionMode"), r.Form.Has("companionEnabled"), r.Form.Has("companionLeader"))
 		cfg.Companion.LeaderName = r.Form.Get("companionLeaderName")
+		cfg.Companion.FollowOwner = strings.TrimSpace(r.Form.Get("companionFollowOwner"))
 		cfg.Companion.GameNameTemplate = r.Form.Get("companionGameNameTemplate")
 		cfg.Companion.GamePassword = r.Form.Get("companionGamePassword")
 
@@ -4409,6 +4411,7 @@ func enumWindowsProc(h win.HWND, param uintptr) uintptr {
 // leader's portal) and follow (stays next to the leader). Forms without the
 // select (older bulk-apply payloads) keep the raw checkboxes.
 func applyCompanionMode(cfg *config.CharacterCfg, mode string, enabled, portal bool) {
+	cfg.Companion.AutoFollow = false
 	switch mode {
 	case "off":
 		cfg.Companion.Enabled, cfg.Companion.Leader, cfg.Companion.FollowLeader = false, portal, false
@@ -4418,6 +4421,9 @@ func applyCompanionMode(cfg *config.CharacterCfg, mode string, enabled, portal b
 		cfg.Companion.Enabled, cfg.Companion.Leader, cfg.Companion.FollowLeader = true, false, false
 	case "follow":
 		cfg.Companion.Enabled, cfg.Companion.Leader, cfg.Companion.FollowLeader = true, false, true
+	case "autofollow":
+		cfg.Companion.Enabled, cfg.Companion.Leader, cfg.Companion.FollowLeader = true, false, false
+		cfg.Companion.AutoFollow = true
 	default:
 		cfg.Companion.Enabled, cfg.Companion.Leader = enabled, portal
 	}

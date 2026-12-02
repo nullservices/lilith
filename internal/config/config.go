@@ -556,10 +556,19 @@ type CharacterCfg struct {
 		RunewordRerollRules map[string][]RunewordRerollRule   `yaml:"runewordRerollRules,omitempty"`
 	} `yaml:"game"`
 	Companion struct {
-		Enabled               bool   `yaml:"enabled"`
-		Leader                bool   `yaml:"leader"`
-		LeaderName            string `yaml:"leaderName"`
-		FollowLeader          bool   `yaml:"followLeader"`
+		Enabled      bool   `yaml:"enabled"`
+		Leader       bool   `yaml:"leader"`
+		LeaderName   string `yaml:"leaderName"`
+		FollowLeader bool   `yaml:"followLeader"`
+		// AutoFollow is the public-follow mode: no leader character needed.
+		// The follower adopts whatever game it is in (read from memory),
+		// takes any player's event portal, and after each run joins the
+		// host's next numbered game (baal-7 -> baal-8), falling back to
+		// waiting in the lobby when that join fails.
+		AutoFollow bool `yaml:"autoFollow"`
+		// FollowOwner, when set, restricts which player's portals are
+		// taken; blank means anyone's.
+		FollowOwner           string `yaml:"followOwner"`
 		GameNameTemplate      string `yaml:"gameNameTemplate"`
 		GamePassword          string `yaml:"gamePassword"`
 		CompanionGameName     string `yaml:"companionGameName"`

@@ -1714,6 +1714,7 @@
                         <option value="leader" {{ if and .Config.Companion.Enabled .Config.Companion.Leader }}selected{{ end }}>Leader — creates the game and opens a portal</option>
                         <option value="follower" {{ if and .Config.Companion.Enabled (not .Config.Companion.Leader) (not .Config.Companion.FollowLeader) }}selected{{ end }}>Follower — joins the leader's game and takes its portal</option>
                         <option value="follow" {{ if and .Config.Companion.Enabled (not .Config.Companion.Leader) .Config.Companion.FollowLeader }}selected{{ end }}>Close follower — follows the leader and fights next to it</option>
+                        <option value="autofollow" {{ if and .Config.Companion.Enabled .Config.Companion.AutoFollow }}selected{{ end }}>Auto-follow (public) — join any game, take any portal</option>
                     </select>
                 </label>
                 <label id="companionLeaderNameRow">
@@ -1730,8 +1731,13 @@
                         {{ end }}
                     </select>
                 </label>
+                <label id="companionFollowOwnerRow" hidden>
+                    Only follow player (optional)
+                    <input name="companionFollowOwner" id="companionFollowOwner" placeholder="anyone" value="{{ .Config.Companion.FollowOwner }}"/>
+                </label>
             </fieldset>
             <small id="companionModeHint">The leader needs a route where it opens a portal, for example baal. A follower does not run its own routes: it waits for the leader's game in the leader's town and takes its portal. A close follower follows the leader through its portals in any act and fights next to it. Start everyone with Start, in any order.</small><br>
+            <small id="companionAutoHint" hidden>Auto-follow needs no leader: join (or manually join) the host's game — it reads the game name from memory, takes any player's event portal (throne / chaos), clears, then joins the host's next numbered game (baal-7 → baal-8). If that join fails it waits in the lobby for you to join the next one. Leave "Only follow player" blank to take anyone's portal.</small><br>
             <label id="companionPortalRow">
                 <input type="checkbox" name="companionLeader" id="companionLeader" {{ if .Config.Companion.Leader }}checked{{ end }}/>
                 Open a portal for a player
@@ -1741,9 +1747,16 @@
                 var mode = document.getElementById('companionMode');
                 var leaderRow = document.getElementById('companionLeaderNameRow');
                 var portalRow = document.getElementById('companionPortalRow');
+                var ownerRow = document.getElementById('companionFollowOwnerRow');
+                var autoHint = document.getElementById('companionAutoHint');
+                var modeHint = document.getElementById('companionModeHint');
                 function sync() {
+                    var auto = mode.value === 'autofollow';
                     leaderRow.hidden = mode.value !== 'follower' && mode.value !== 'follow';
                     portalRow.hidden = mode.value !== 'off';
+                    ownerRow.hidden = !auto;
+                    if (autoHint) autoHint.hidden = !auto;
+                    if (modeHint) modeHint.hidden = auto;
                 }
                 mode.addEventListener('change', sync);
                 sync();
