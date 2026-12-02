@@ -67,13 +67,13 @@ func (a Leveling) act1() error {
 
 			}
 
-			return NewMausoleum().Run(nil)
+			return a.mausoleumFarm()
 		}
 	}
 
 	if a.ctx.CharacterCfg.Game.Difficulty == difficulty.Hell && lvl.Value <= 75 {
 
-		return NewMausoleum().Run(nil)
+		return a.mausoleumFarm()
 	}
 
 	if !a.ctx.Data.Quests[quest.Act1DenOfEvil].Completed() && a.ctx.CharacterCfg.Game.Difficulty != difficulty.Hell {
@@ -461,4 +461,14 @@ func (a Leveling) barbRunewords() bool {
 	}
 
 	return false
+}
+
+// mausoleumFarm runs the Mausoleum as a leveling XP farm. It is optional: if
+// the Mausoleum can't be reached (an occasional Burial Grounds traverse miss),
+// skip it and let the leveling step finish instead of ending the whole game.
+func (a Leveling) mausoleumFarm() error {
+	if err := NewMausoleum().Run(nil); err != nil {
+		a.ctx.Logger.Warn("Leveling: Mausoleum farm unreachable this game, skipping", "error", err)
+	}
+	return nil
 }
