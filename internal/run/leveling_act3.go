@@ -112,7 +112,13 @@ func (a Leveling) act3() error {
 		a.ctx.CharacterCfg.Game.Mephisto.OpenChests = false
 		a.ctx.CharacterCfg.Game.Mephisto.KillCouncilMembers = false
 		a.ctx.CharacterCfg.Game.Mephisto.ExitToA4 = true
+		// Walk past Travincal's council and through the Durance without
+		// clearing (fighting the council caused repeated chickens); only
+		// Mephisto himself is fought.
+		originalClearPathDist := a.ctx.CharacterCfg.Character.ClearPathDist
+		a.ctx.CharacterCfg.Character.ClearPathDist = 0
 		err := NewMephisto(nil).Run(nil)
+		a.ctx.CharacterCfg.Character.ClearPathDist = originalClearPathDist
 		if err != nil {
 			a.ctx.Logger.Error("Mephisto run failed, ending Act 3 script.", err)
 			return err
