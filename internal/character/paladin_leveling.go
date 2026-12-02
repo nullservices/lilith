@@ -15,6 +15,7 @@ import (
 	"github.com/hectorgimenez/d2go/pkg/data/area"
 	"github.com/hectorgimenez/d2go/pkg/data/item"
 	"github.com/hectorgimenez/d2go/pkg/data/npc"
+	"github.com/hectorgimenez/d2go/pkg/data/quest"
 	"github.com/hectorgimenez/d2go/pkg/data/skill"
 	"github.com/hectorgimenez/d2go/pkg/data/stat"
 )
@@ -583,6 +584,12 @@ func (s PaladinLeveling) KillBaal() error {
 		baal, found := s.Data.Monsters.FindOne(npc.BaalCrab, data.MonsterTypeUnique)
 
 		if !found {
+			// Baal can die while the Paladin is in town (the merc keeps
+			// fighting); don't wait the full timeout for a dead Baal.
+			if s.Data.Quests[quest.Act5EveOfDestruction].Completed() {
+				s.Logger.Info("Baal is dead (quest complete).")
+				return nil
+			}
 			if time.Since(startTime) > timeout {
 				s.Logger.Error("Baal was not found, timeout reached.")
 				return errors.New("Baal not found within the time limit")
