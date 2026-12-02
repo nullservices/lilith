@@ -598,7 +598,13 @@ func (a Leveling) duriel() error {
 			X: 22577,
 			Y: 15600,
 		})
-		action.InteractNPC(npc.Tyrael)
+		// Tyrael's speech is not an NPC menu, so InteractNPC never sees one
+		// open and kept clicking for ~25 s. Talk until the quest completes.
+		for i := 0; i < 3 && !a.ctx.Data.Quests[quest.Act2TheSevenTombs].Completed(); i++ {
+			_ = step.InteractNPC(npc.Tyrael)
+			utils.Sleep(500)
+			a.ctx.RefreshGameData()
+		}
 
 	}
 
