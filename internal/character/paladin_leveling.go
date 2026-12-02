@@ -123,7 +123,7 @@ func (s PaladinLeveling) KillMonsterSequence(
 			s.Logger.Debug("Using Blessed Hammer")
 			if previousUnitID == int(id) {
 				if monster.Stats[stat.Life] > 0 {
-					s.PathFinder.RandomMovement()
+					s.moveToOpenHammerSpot(monster.Position)
 				}
 				return nil
 			}
@@ -133,14 +133,12 @@ func (s PaladinLeveling) KillMonsterSequence(
 			dist := step.Distance(2, 7)
 			if isNarrowArea(s.Data.PlayerUnit.Area) {
 				dist = step.Distance(1, 2)
+			} else {
+				// Walls cut the hammer spiral short: stand where there is
+				// open floor around the Paladin, close to the target.
+				s.moveToOpenHammerSpot(monster.Position)
 			}
 			step.PrimaryAttack(id, numOfAttacks, false, dist, step.EnsureAura(skill.Concentration))
-
-			if !isNarrowArea(s.Data.PlayerUnit.Area) {
-				s.Logger.Debug("Performing random movement to reposition.")
-				s.PathFinder.RandomMovement()
-				time.Sleep(time.Millisecond * 150)
-			}
 		} else if lvl.Value < 6 {
 			s.Logger.Debug("Using Might and Sacrifice")
 			numOfAttacks = 1
@@ -636,4 +634,55 @@ func isNarrowArea(a area.ID) bool {
 		return true
 	}
 	return false
+}
+
+// hammerOpenness counts walkable tiles within the hammer spiral's reach
+// (radius 4) around a position; more open floor means fewer hammers lost to
+// walls.
+func (s PaladinLeveling) hammerOpenness(p data.Position) int {
+	n := 0
+	for dx := -4; dx <= 4; dx++ {
+		for dy := -4; dy <= 4; dy++ {
+			if dx*dx+dy*dy > 16 {
+				continue
+			}
+			if s.Data.AreaData.IsWalkable(data.Position{X: p.X + dx, Y: p.Y + dy}) {
+				n++
+			}
+		}
+	}
+	return n
+}
+
+// moveToOpenHammerSpot moves to the spot 2-3 tiles from the target with the
+// most open floor around it, when that is clearly better than standing still.
+func (s PaladinLeveling) moveToOpenHammerSpot(target data.Position) {
+	me := s.Data.PlayerUnit.Position
+	cur := s.hammerOpenness(me)
+	dCur := (me.X-target.X)*(me.X-target.X) + (me.Y-target.Y)*(me.Y-target.Y)
+	if cur >= 45 && dCur <= 16 {
+		return // already open enough and close: the spiral has room
+	}
+	best, bestScore := data.Position{}, cur
+	for dx := -3; dx <= 3; dx++ {
+		for dy := -3; dy <= 3; dy++ {
+			d := dx*dx + dy*dy
+			if d < 4 || d > 9 {
+				continue
+			}
+			p := data.Position{X: target.X + dx, Y: target.Y + dy}
+			if !s.Data.AreaData.IsWalkable(p) {
+				continue
+			}
+			if score := s.hammerOpenness(p); score > bestScore+4 {
+				best, bestScore = p, score
+			}
+		}
+	}
+	if best == (data.Position{}) {
+		return
+	}
+	s.Logger.Debug("Moving to open ground for hammers", "openness", bestScore, "was", cur)
+	_ = step.MoveTo(best, step.WithIgnoreMonsters())
+	time.Sleep(100 * time.Millisecond)
 }
