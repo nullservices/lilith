@@ -61,6 +61,7 @@ func InteractEntranceMouse(targetArea area.ID) error {
 	var lastEntranceLevel data.Level
 
 	ctx := context.Get()
+	started := time.Now()
 
 	for {
 		ctx.PauseIfNotPriority()
@@ -68,12 +69,23 @@ func InteractEntranceMouse(targetArea area.ID) error {
 		if ctx.Data.AreaData.Area == targetArea && time.Since(lastRun) > time.Millisecond*500 && ctx.Data.AreaData.IsInside(ctx.Data.PlayerUnit.Position) {
 			return nil
 		}
+		// Already through: the player is in the target area (its map data
+		// may not be loaded yet, so the check above can lag behind).
+		if ctx.Data.PlayerUnit.Area == targetArea {
+			return nil
+		}
+		// The "keep looking" branches below used to spin without waiting or
+		// counting an attempt; bound the whole step instead.
+		if time.Since(started) > 20*time.Second {
+			return fmt.Errorf("area %s [%d] could not be interacted (timeout)", targetArea.Area().Name, targetArea)
+		}
 
 		if interactionAttempts > maxInteractionAttempts {
 			return fmt.Errorf("area %s [%d] could not be interacted", targetArea.Area().Name, targetArea)
 		}
 
 		if waitingForInteraction && time.Since(lastRun) < time.Millisecond*500 {
+			utils.Sleep(50)
 			continue
 		}
 
@@ -89,6 +101,7 @@ func InteractEntranceMouse(targetArea area.ID) error {
 		}
 
 		if targetLevel.Area == 0 {
+			utils.Sleep(100)
 			continue // Area not found in adjacent levels, try again
 		}
 
@@ -115,6 +128,7 @@ func InteractEntranceMouse(targetArea area.ID) error {
 		}
 
 		if !found {
+			utils.Sleep(100)
 			continue // No entrance found within threshold, try again
 		}
 
