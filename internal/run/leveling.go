@@ -231,7 +231,7 @@ func (a Leveling) setupLevelOneConfig() {
 	a.ctx.CharacterCfg.Health.MercRejuvPotionAt = 40
 	a.ctx.CharacterCfg.Health.MercChickenAt = 0
 	a.ctx.CharacterCfg.Health.MercHealingPotionAt = 25
-	a.ctx.CharacterCfg.MaxGameLength = 1200
+	a.ctx.CharacterCfg.MaxGameLength = 1800
 	a.ctx.CharacterCfg.CubeRecipes.Enabled = true
 	a.ctx.CharacterCfg.CubeRecipes.EnabledRecipes = []string{"Perfect Amethyst", "Reroll GrandCharms", "Caster Amulet"}
 	a.ctx.CharacterCfg.Inventory.BeltColumns = [4]string{"healing", "healing", "mana", "mana"}
@@ -308,12 +308,16 @@ func (a Leveling) AdjustDifficultyConfig() {
 			a.ctx.CharacterCfg.Character.ClearPathDist = 15
 
 		case difficulty.Nightmare:
-			a.ctx.CharacterCfg.Inventory.BeltColumns = [4]string{"healing", "healing", "mana", "mana"}
+			// Nightmare packs (Durance, Chaos seals, Act 5) deal burst damage
+			// faster than healing potions work: keep a rejuv column and
+			// drink it before portalling out (rejuv 50 > town 40 > chicken 30).
+			a.ctx.CharacterCfg.Inventory.BeltColumns = [4]string{"healing", "healing", "mana", "rejuvenation"}
 			a.ctx.CharacterCfg.Health.MercHealingPotionAt = 55
 			a.ctx.CharacterCfg.Health.MercRejuvPotionAt = 0
 			a.ctx.CharacterCfg.Health.HealingPotionAt = 85
+			a.ctx.CharacterCfg.Health.RejuvPotionAtLife = 50
 			a.ctx.CharacterCfg.Health.ChickenAt = 30
-			a.ctx.CharacterCfg.Health.TownChickenAt = 50
+			a.ctx.CharacterCfg.Health.TownChickenAt = 40
 			a.ctx.CharacterCfg.Character.ClearPathDist = 15
 
 		case difficulty.Hell:
