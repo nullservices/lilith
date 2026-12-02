@@ -1,0 +1,13 @@
+// D2R Reimagined / 2026 special items. These have their own stash tab, so the
+// bot keeps them for the endgame events.
+
+// Uber Ancient summon statues -> transmute all 5 for the Colossal Ancients.
+[name] == uberancientsummonmaterialact1   // Talic's Anguish   (Andariel)
+[name] == uberancientsummonmaterialact2   // Korlic's Pain     (Duriel)
+[name] == uberancientsummonmaterialact3   // Madawc's Ire      (Mephisto)
+[name] == uberancientsummonmaterialact4   // Bul-Kathos' Nightmare (Diablo)
+[name] == uberancientsummonmaterialact5   // Worusk's End      (Baal)
+
+// Sunder charms (break monster immunities).
+[name] == craftedsundercharm
+[type] == craftedsundercharm
