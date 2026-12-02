@@ -140,6 +140,13 @@ func MoveTo(dest data.Position, options ...MoveOption) error {
 	progressSince := time.Now()
 	progressDest := data.Position{}
 	lastIteration := time.Now()
+	// Absolute movement stall: when the target keeps flipping between two
+	// nearby points (e.g. wedged against geometry while clearing), the
+	// progress check above resets every time the destination changes and
+	// never fires. Track the player's own position from an anchor and give
+	// up if it barely moves, regardless of the destination.
+	stallAnchor := ctx.Data.PlayerUnit.Position
+	stallSince := time.Now()
 
 	// Adaptive movement refresh intervals based on ping
 	// Adjust polling frequency based on network latency
@@ -176,6 +183,7 @@ func MoveTo(dest data.Position, options ...MoveOption) error {
 			progressSince = progressSince.Add(gap)
 			roundTripCheckStartTime = roundTripCheckStartTime.Add(gap)
 			stuckCheckStartTime = stuckCheckStartTime.Add(gap)
+			stallSince = stallSince.Add(gap)
 		}
 		lastIteration = time.Now()
 
@@ -317,6 +325,14 @@ func MoveTo(dest data.Position, options ...MoveOption) error {
 		} else if time.Since(progressSince) > 4*time.Second {
 			blocked = true
 			roundTripBlocked = true
+		}
+
+		// Absolute movement stall, immune to destination flipping.
+		if utils.CalculateDistance(currentPosition, stallAnchor) > 4 {
+			stallAnchor, stallSince = currentPosition, time.Now()
+		} else if time.Since(stallSince) > 12*time.Second {
+			ctx.Logger.Warn("No real movement for 12 s (target oscillating); aborting move. Current area: [" + ctx.Data.PlayerUnit.Area.Area().Name + "]")
+			return ErrPlayerRoundTrip
 		}
 
 		if currentPosition == previousPosition && !ctx.Data.PlayerUnit.States.HasState(state.Stunned) {
