@@ -307,7 +307,7 @@ func (s *SinglePlayerSupervisor) Start() error {
 		// endgame build. This keeps "pick a leveling build and Start" working
 		// even if the saved run list is still farming runs.
 		if _, isLeveling := s.bot.ctx.Char.(ct.LevelingCharacter); isLeveling {
-			if len(stringRuns) == 0 || (stringRuns[0] != "leveling" && stringRuns[0] != "leveling_sequence") {
+			if len(stringRuns) == 0 || (stringRuns[0] != "leveling" && stringRuns[0] != "leveling_sequence" && stringRuns[0] != "soloplay") {
 				s.bot.ctx.Logger.Info("Leveling build: running the leveling sequence", "configuredRuns", stringRuns)
 				stringRuns = []string{"leveling"}
 			}

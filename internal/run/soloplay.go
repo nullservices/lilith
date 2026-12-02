@@ -10,6 +10,7 @@ import (
 
 	"github.com/hectorgimenez/d2go/pkg/data/difficulty"
 	"github.com/hectorgimenez/d2go/pkg/data/item"
+	"github.com/hectorgimenez/d2go/pkg/data/quest"
 	"github.com/hectorgimenez/d2go/pkg/data/stat"
 )
 
@@ -44,6 +45,17 @@ var (
 
 func (s SoloPlay) Run(params *RunParameters) error {
 	s.ctx.RefreshGameData()
+
+	// Level first: until the campaign is complete (Hell Baal), SoloPlay runs
+	// the leveling sequence. The leveling character carries the whole arc
+	// (for the Paladin it is already a Hammerdin), then SoloPlay switches to
+	// gearing toward BiS.
+	if !s.levelingComplete() {
+		s.ctx.Logger.Info("SoloPlay: still leveling, running the leveling sequence")
+		if r := BuildRun(string(config.LevelingRun)); r != nil {
+			return r.Run(params)
+		}
+	}
 
 	build := soloPlayBuildFor(s.ctx.CharacterCfg.Character.Class)
 	lvl, _ := s.ctx.Data.PlayerUnit.FindStat(stat.Level, 0)
@@ -159,4 +171,14 @@ func (s SoloPlay) assessGear(b soloPlayBuild) gearNeeds {
 		}
 	}
 	return needs
+}
+
+// levelingComplete reports whether the character has finished the leveling
+// campaign: Hell difficulty with Baal (Eve of Destruction) dead. Before that,
+// SoloPlay keeps leveling.
+func (s SoloPlay) levelingComplete() bool {
+	if s.ctx.CharacterCfg.Game.Difficulty != difficulty.Hell {
+		return false
+	}
+	return s.ctx.Data.Quests[quest.Act5EveOfDestruction].Completed()
 }
