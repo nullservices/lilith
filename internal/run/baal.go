@@ -190,10 +190,22 @@ func (s *Baal) Run(parameters *RunParameters) error {
 
 		s.ctx.Logger.Info("Entering Baal portal...")
 
-		// Enter portal
-		err = action.InteractObject(baalPortal, func() bool {
-			return s.ctx.Data.PlayerUnit.Area == area.TheWorldstoneChamber
-		})
+		// Enter portal. One missed click (monsters, a curse) should not end
+		// the game after the waves are done: retry a few times.
+		for attempt := 1; attempt <= 3; attempt++ {
+			err = action.InteractObject(baalPortal, func() bool {
+				return s.ctx.Data.PlayerUnit.Area == area.TheWorldstoneChamber
+			})
+			if err == nil || s.ctx.Data.PlayerUnit.Area == area.TheWorldstoneChamber {
+				break
+			}
+			s.ctx.Logger.Debug("Baal portal not entered yet, retrying", "attempt", attempt, "error", err)
+			utils.Sleep(1000)
+			s.ctx.RefreshGameData()
+			if p, ok := s.ctx.Data.Objects.FindOne(object.BaalsPortal); ok {
+				baalPortal = p
+			}
+		}
 
 		// Verify entry
 		if s.ctx.Data.PlayerUnit.Area == area.TheWorldstoneChamber {
