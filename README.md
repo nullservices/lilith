@@ -19,14 +19,18 @@
 [Roadmap](#roadmap) ·
 [FAQ](#faq)
 
+<br>
+
+<img src="docs/screenshots/lilith-dashboard.png" alt="Lilith dashboard" width="880">
+
 </div>
 
 ---
 
 Lilith attaches to a Diablo II: Resurrected game you already have open and plays it for you:
 leveling from Act 1 through Hell, farming bosses and areas, picking up and stashing loot,
-managing potions, the mercenary and your gear — all driven from a web control panel.
-It runs in the background, so you can keep using your PC while it plays.
+managing potions, the mercenary and your gear — all driven from a fast, dark control panel in
+your browser. It runs in the background, so you can keep using your PC while it plays.
 
 Lilith targets the **retail** game: Diablo II: Resurrected 3.4 with the *Reign of the Warlock*
 expansion, launched from Battle.net.
@@ -44,7 +48,9 @@ expansion, launched from Battle.net.
 - **70+ routes**: Countess, Andariel, Summoner, Mephisto, Chaos Sanctuary, Baal, Pindleskin,
   Nihlathak, Cows, Ancient Tunnels, Pits, terror zones, key runs, Ubers and more.
 - **Class builds** for every class, including both Warlock builds (Abyss and Mirrored Blades).
-- **Companion modes**: leader, follower (takes the leader's portal) and close follower.
+- **Companion modes**: leader, follower, close follower, and **auto-follow** — join a public or
+  hosted Baal/Chaos game and it reads the game name from memory, takes any player's portal,
+  clears, then rolls into the host's next numbered game.
 - **Survival**: potion and rejuvenation handling, chicken thresholds, mercenary care,
   town trips when supplies run low.
 
@@ -56,6 +62,8 @@ expansion, launched from Battle.net.
 - **Drop history** of every item's journey — picked up, identified, kept, stashed or sold.
 
 **Control panel**
+- A **dark, icon-rail control panel** with a persistent cockpit strip — character, status and the
+  run controls stay in reach on every page.
 - Dashboard with live health, mana, resistances, current run, session statistics and a
   low-bandwidth game-window preview.
 - Run history with per-route statistics, logs, an event journal and crash records.
@@ -67,11 +75,15 @@ expansion, launched from Battle.net.
 
 ## Screenshots
 
-| Dashboard | Character settings |
+| Character settings | Pickit — *what gets picked up* |
 | :---: | :---: |
-| ![Dashboard](docs/screenshots/lilith-dashboard.png) | ![Character settings](docs/screenshots/lilith-character-settings.png) |
-| **Pickit overview** | **Drop history** |
-| ![Pickit overview](docs/screenshots/lilith-pickit.png) | ![Drop history](docs/screenshots/lilith-drop-history.png) |
+| ![Character settings](docs/screenshots/lilith-character-settings.png) | ![Pickit overview](docs/screenshots/lilith-pickit.png) |
+| **Leveling sequence editor** | **Runeword maker & planner** |
+| ![Leveling sequence editor](docs/screenshots/lilith-sequence.png) | ![Runeword maker](docs/screenshots/lilith-runewords.png) |
+| **Drop history** | |
+| ![Drop history](docs/screenshots/lilith-drop-history.png) | |
+
+> The dashboard is shown at the top of this page.
 
 ## Requirements
 
