@@ -54,6 +54,34 @@
     renderInfobar(names);
     renderRoster(names);
     renderHero();
+    renderControls();
+  }
+
+  // Reflect the run state on the cockpit controls: Start dims once the
+  // targeted characters are running, Pause/Stop/Kill light up, and Pause
+  // shows as active (Resume) while paused. Without this the green Start
+  // button looked unchanged after a run began.
+  function renderControls() {
+    const names = targets();
+    const startBtn = $('lil-start'), pauseBtn = $('lil-pause'), stopBtn = $('lil-stop'),
+          killBtn = $('lil-kill'), manualBtn = $('lil-manual');
+    if (!startBtn) return;
+    const anyRunning = names.some(isRunning);
+    const anyStopped = names.some(n => !isRunning(n));
+    const anyPaused = names.some(n => statusOf(n).SupervisorStatus === 'Paused');
+    const running = anyRunning && !anyStopped;
+    startBtn.disabled = names.length === 0 || !anyStopped;
+    startBtn.classList.toggle('is-running', running);
+    const startLbl = startBtn.querySelector('span');
+    if (startLbl) startLbl.textContent = running ? 'Running' : 'Start';
+    [pauseBtn, stopBtn, killBtn].forEach(b => { if (b) b.disabled = !anyRunning; });
+    if (manualBtn) manualBtn.disabled = names.length === 0;
+    if (pauseBtn) {
+      pauseBtn.classList.toggle('is-active', anyPaused);
+      pauseBtn.title = anyPaused ? 'Resume selected characters' : 'Pause / resume selected characters';
+      const lbl = pauseBtn.querySelector('span');
+      if (lbl) lbl.textContent = anyPaused ? 'Resume' : '';
+    }
   }
 
   function setInfobar(text, state) {

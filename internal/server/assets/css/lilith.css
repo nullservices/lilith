@@ -114,6 +114,11 @@ body.lilith a { color: #c4a8ff; }
 .lil-action:disabled { opacity: .35; cursor: default; }
 .lil-start { color: #fff; background: linear-gradient(135deg, #18b87a, #0f8a5b); padding: 0 14px; margin-right: 3px; box-shadow: 0 4px 14px #12a56c44; }
 .lil-start:hover:not(:disabled) { background: linear-gradient(135deg, #1fd08c, #12a06a); }
+/* Running: the Start segment reads as the active state, not a dim disabled
+   button, so it is obvious the run began. */
+.lil-start.is-running { color: #bff3dd; background: #12352a; box-shadow: inset 0 0 0 1px #1d5a42; }
+.lil-start.is-running:disabled { opacity: 1; }
+.lil-start.is-running i { animation: lil-pulse 1.8s ease-in-out infinite; }
 .lil-pause:hover:not(:disabled) { color: var(--lil-warn); }
 .lil-stop:hover:not(:disabled) { color: var(--lil-danger); }
 .lil-manual { color: var(--lil-faint); }
