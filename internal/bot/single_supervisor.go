@@ -302,6 +302,16 @@ func (s *SinglePlayerSupervisor) Start() error {
 			s.bot.ctx.Logger.Info("Using the runs scheduled for this game", "runs", pending)
 			stringRuns = pending
 		}
+		// A leveling build always runs the leveling sequence; any farming run
+		// list it has configured only applies once it is switched to an
+		// endgame build. This keeps "pick a leveling build and Start" working
+		// even if the saved run list is still farming runs.
+		if _, isLeveling := s.bot.ctx.Char.(ct.LevelingCharacter); isLeveling {
+			if len(stringRuns) == 0 || (stringRuns[0] != "leveling" && stringRuns[0] != "leveling_sequence") {
+				s.bot.ctx.Logger.Info("Leveling build: running the leveling sequence", "configuredRuns", stringRuns)
+				stringRuns = []string{"leveling"}
+			}
+		}
 		orderedRuns := s.orderRuns(stringRuns)
 		if orderedRuns == nil {
 			return nil

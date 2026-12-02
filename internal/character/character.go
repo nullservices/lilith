@@ -16,8 +16,16 @@ func BuildCharacter(ctx *context.Context) (context.Character, error) {
 		Context: ctx,
 	}
 
-	if len(ctx.CharacterCfg.Game.Runs) > 0 && (ctx.CharacterCfg.Game.Runs[0] == "leveling" || ctx.CharacterCfg.Game.Runs[0] == "leveling_sequence") {
-		switch strings.ToLower(ctx.CharacterCfg.Character.Class) {
+	class := strings.ToLower(ctx.CharacterCfg.Character.Class)
+	levelingRun := len(ctx.CharacterCfg.Game.Runs) > 0 &&
+		(ctx.CharacterCfg.Game.Runs[0] == "leveling" || ctx.CharacterCfg.Game.Runs[0] == "leveling_sequence")
+
+	// A leveling build loads its leveling character even when the run list is
+	// not leveling-first, so choosing e.g. "Sorceress (Leveling)" is enough on
+	// its own and never falls through to an endgame build's key-binding
+	// requirements.
+	if levelingRun || isLevelingClass(class) {
+		switch class {
 		case "barb", "barb_leveling":
 			return BarbLeveling{BaseCharacter: bc}, nil
 		case "sorceress_leveling":
@@ -36,10 +44,12 @@ func BuildCharacter(ctx *context.Context) (context.Character, error) {
 			return WarlockLeveling{BaseCharacter: bc}, nil
 		}
 
-		return nil, fmt.Errorf("leveling only available for sorceress, assassin, necromancer, druid, barbarian and paladin")
+		if levelingRun {
+			return nil, fmt.Errorf("leveling only available for sorceress, assassin, necromancer, druid, barbarian and paladin")
+		}
 	}
 
-	switch classAlias(strings.ToLower(ctx.CharacterCfg.Character.Class)) {
+	switch classAlias(class) {
 	case "sorceress":
 		return BlizzardSorceress{BaseCharacter: bc}, nil
 	case "fireballsorc":
@@ -156,6 +166,20 @@ func (bc BaseCharacter) preBattleChecks(id data.UnitID, skipOnImmunities []stat.
 
 // classAlias maps a base class name (as set by the setup wizard or an older
 // config) to its default farming build outside leveling.
+
+// isLevelingClass reports whether the configured class is an explicit leveling
+// build, so BuildCharacter uses the leveling character even when the run list
+// is not leveling-first. "barb" is excluded on purpose: it doubles as the
+// Berserker alias (see classAlias), so it stays gated on a leveling run.
+func isLevelingClass(class string) bool {
+	switch class {
+	case "sorceress_leveling", "barb_leveling", "druid_leveling", "amazon_leveling",
+		"warlock_leveling", "necromancer", "paladin", "assassin":
+		return true
+	}
+	return false
+}
+
 func classAlias(class string) string {
 	switch class {
 	case "paladin":
