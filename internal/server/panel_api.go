@@ -34,6 +34,7 @@ func (s *HttpServer) registerPanelAPI() {
 	http.HandleFunc("/api/report/open", s.reportOpenAPI)
 	http.HandleFunc("/api/game-install", s.gameInstallAPI)
 	http.HandleFunc("/api/supervisors/next-runs", s.nextRunsAPI)
+	http.HandleFunc("/api/supervisors/build", s.buildAPI)
 	http.HandleFunc("/api/terror-zones/toggle", s.terrorZonesToggleAPI)
 	http.HandleFunc("/api/launch-region", s.launchRegionAPI)
 	http.HandleFunc("/api/window/preview", s.windowPreviewAPI)
@@ -240,6 +241,99 @@ func (s *HttpServer) nextRunsAPI(w http.ResponseWriter, r *http.Request) {
 		pending = p
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"supervisor": sup, "configured": configured, "effective": nil, "pending": pending, "choices": choices})
+}
+
+// characterBuilds is the dashboard build list (id -> label, grouped), kept in
+// sync with the character settings page. The leveling builds carry the whole
+// progression arc (and the SoloPlay route); the rest are endgame builds.
+var characterBuilds = []struct {
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Group string `json:"group"`
+}{
+	{"paladin", "Paladin (Leveling)", "Leveling"},
+	{"sorceress_leveling", "Sorceress (Leveling)", "Leveling"},
+	{"necromancer", "Necromancer (Leveling)", "Leveling"},
+	{"assassin", "Assassin (Leveling)", "Leveling"},
+	{"barb_leveling", "Barbarian (Leveling)", "Leveling"},
+	{"druid_leveling", "Druid (Leveling)", "Leveling"},
+	{"amazon_leveling", "Amazon (Leveling)", "Leveling"},
+	{"warlock_leveling", "Warlock (Leveling)", "Leveling"},
+	{"hammerdin", "Hammer Paladin", "Paladin"},
+	{"foh", "FOH Paladin", "Paladin"},
+	{"dragondin", "Dragondin", "Paladin"},
+	{"smiter", "Smiter (Ubers)", "Paladin"},
+	{"sorceress", "Blizzard Sorceress", "Sorceress"},
+	{"nova", "Nova Sorceress", "Sorceress"},
+	{"hydraorb", "Hydra Orb Sorceress", "Sorceress"},
+	{"lightsorc", "Lightning Sorceress", "Sorceress"},
+	{"fireballsorc", "Fireball Sorceress", "Sorceress"},
+	{"trapsin", "Lightning Trapsin", "Assassin"},
+	{"mosaic", "Mosaic Assassin", "Assassin"},
+	{"winddruid", "Tornado Druid", "Druid"},
+	{"javazon", "Javazon", "Amazon"},
+	{"berserker", "Berserk Barbarian", "Barbarian"},
+	{"warcry_barb", "Warcry Barbarian", "Barbarian"},
+	{"whirlwind_barb", "Whirlwind Barbarian", "Barbarian"},
+	{"abyss_warlock", "Abyss Warlock", "Warlock"},
+	{"blades_warlock", "Blades Warlock", "Warlock"},
+	{"mule", "Mule", "Other"},
+}
+
+// supervisorRunning reports whether a supervisor has a live bot (so a build
+// change needs a restart to take effect, rather than just a Start).
+func (s *HttpServer) supervisorRunning(sup string) bool {
+	switch s.manager.Status(sup).SupervisorStatus {
+	case bot.InGame, bot.Starting, bot.Paused:
+		return true
+	}
+	return false
+}
+
+// buildAPI: GET ?supervisor=X lists the build choices and the current build;
+// POST {supervisor, class} changes the build. The combat character is created
+// when the supervisor starts, so a running supervisor must be restarted for the
+// change to apply; the response reports whether it is running so the dashboard
+// can offer a one-click restart.
+func (s *HttpServer) buildAPI(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodPost {
+		var body struct {
+			Supervisor string `json:"supervisor"`
+			Class      string `json:"class"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.Supervisor == "" {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Missing supervisor parameter"})
+			return
+		}
+		valid := false
+		for _, b := range characterBuilds {
+			if b.ID == body.Class {
+				valid = true
+				break
+			}
+		}
+		if !valid {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "unknown build: " + body.Class})
+			return
+		}
+		if _, err := applyConfigChanges(body.Supervisor, map[string]any{"character.class": body.Class}); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"supervisor": body.Supervisor, "class": body.Class, "running": s.supervisorRunning(body.Supervisor)})
+		return
+	}
+	sup := r.URL.Query().Get("supervisor")
+	if sup == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Missing supervisor parameter"})
+		return
+	}
+	cfg, ok := config.GetCharacter(sup)
+	if !ok {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "unknown supervisor"})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"supervisor": sup, "current": cfg.Character.Class, "choices": characterBuilds, "running": s.supervisorRunning(sup)})
 }
 
 // terrorZonesToggleAPI flips the dashboard's Terror Zones switch.

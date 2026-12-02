@@ -149,6 +149,7 @@
     store.set('lilith.selected', name);
     document.querySelectorAll('#lil-roster .lil-char').forEach(el => el.classList.toggle('is-selected', el.dataset.name === name));
     renderHero();
+    loadBuild();
     loadNextRuns();
     loadItems();
     loadHistory();
@@ -281,6 +282,40 @@
       $('lil-hero-install').textContent = g.version ? `${plat} · ${g.version}` : plat;
     }).catch(() => {});
   }
+
+  // ---------- build ----------
+  function loadBuild() {
+    if (!selected) return;
+    fetch('/api/supervisors/build?supervisor=' + encodeURIComponent(selected)).then(r => r.json()).then(d => {
+      const sel = $('lil-build');
+      const groups = {};
+      (d.choices || []).forEach(c => { (groups[c.group] = groups[c.group] || []).push(c); });
+      sel.innerHTML = Object.keys(groups).map(g =>
+        `<optgroup label="${esc(g)}">` +
+        groups[g].map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('') +
+        `</optgroup>`).join('');
+      if (d.current) sel.value = d.current;
+    }).catch(() => {});
+  }
+  $('lil-build-apply').addEventListener('click', () => {
+    const sel = $('lil-build');
+    const v = sel.value;
+    if (!v || !selected) { L.toast('Select a character first.'); return; }
+    const label = (sel.selectedOptions[0] && sel.selectedOptions[0].text) || v;
+    L.post('/api/supervisors/build', {supervisor: selected, class: v}).then(res => {
+      if (res.running) {
+        if (confirm(`Build saved: ${label}.\n\n${selected} is running. A build change only takes effect on a fresh start — restart now? (this ends the current game)`)) {
+          act('stop', [selected]);
+          setTimeout(() => act('start', [selected]), 1800);
+          L.toast(`Restarting ${selected} as ${label}…`);
+        } else {
+          L.toast(`Build saved. Stop and Start ${selected} to apply.`);
+        }
+      } else {
+        L.toast(`Build saved: ${label}. Press Start to apply.`);
+      }
+    }).catch(e => L.toast(e.message));
+  });
 
   // ---------- next route ----------
   function loadNextRuns() {
