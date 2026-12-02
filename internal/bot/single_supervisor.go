@@ -302,13 +302,18 @@ func (s *SinglePlayerSupervisor) Start() error {
 			s.bot.ctx.Logger.Info("Using the runs scheduled for this game", "runs", pending)
 			stringRuns = pending
 		}
-		// A leveling build always runs the leveling sequence; any farming run
-		// list it has configured only applies once it is switched to an
-		// endgame build. This keeps "pick a leveling build and Start" working
-		// even if the saved run list is still farming runs.
+		// A fresh leveling build auto-levels even if its saved run list is still
+		// stale farming runs ("pick a leveling build and Start" just works).
+		// Once a character is established (level 40+) an explicitly chosen farm
+		// run is respected, so a leveled character can farm (e.g. Hell Andariel
+		// to gear up) without switching off the leveling build.
 		if _, isLeveling := s.bot.ctx.Char.(ct.LevelingCharacter); isLeveling {
-			if len(stringRuns) == 0 || (stringRuns[0] != "leveling" && stringRuns[0] != "leveling_sequence" && stringRuns[0] != "soloplay") {
-				s.bot.ctx.Logger.Info("Leveling build: running the leveling sequence", "configuredRuns", stringRuns)
+			lvl, _ := s.bot.ctx.Data.PlayerUnit.FindStat(stat.Level, 0)
+			leveled := lvl.Value >= 40
+			notLevelingRun := len(stringRuns) == 0 ||
+				(stringRuns[0] != "leveling" && stringRuns[0] != "leveling_sequence" && stringRuns[0] != "soloplay")
+			if notLevelingRun && (!leveled || len(stringRuns) == 0) {
+				s.bot.ctx.Logger.Info("Leveling build: running the leveling sequence", "configuredRuns", stringRuns, "level", lvl.Value)
 				stringRuns = []string{"leveling"}
 			}
 		}
