@@ -36,7 +36,9 @@ func (bm BeltManager) DrinkPotion(potionType data.PotionType, merc bool) bool {
 			event.Send(event.UsedPotion(event.Text(bm.supervisor, ""), potionType, true))
 			return true
 		}
-		bm.hid.PressKeyBinding(binding)
+		// Never while an attack holds stand-still (Shift): Shift + belt
+		// key gives the potion to the mercenary instead.
+		bm.hid.PressKeyBindingExclusive(binding)
 		bm.logger.Debug(fmt.Sprintf("Using %s potion [Column: %d]. HP: %d MP: %d", potionType, p.X+1, bm.data.PlayerUnit.HPPercent(), bm.data.PlayerUnit.MPPercent()))
 		event.Send(event.UsedPotion(event.Text(bm.supervisor, ""), potionType, false))
 		return true

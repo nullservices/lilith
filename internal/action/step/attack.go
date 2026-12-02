@@ -411,15 +411,17 @@ func performMouseAttack(ctx *context.Status, settings attackSettings, x, y int) 
 		}
 	}
 
-	if settings.shouldStandStill {
-		ctx.HID.KeyDown(ctx.Data.KeyBindings.StandStill)
-	}
-
 	x, y = ctx.PathFinder.GameCoordsToScreenCords(x, y)
-	ctx.HID.Click(selectedButton, x, y)
-
 	if settings.shouldStandStill {
-		ctx.HID.KeyUp(ctx.Data.KeyBindings.StandStill)
+		// Hold stand-still only for this click, and keep potion presses
+		// out of that window (Shift + belt key feeds the mercenary).
+		ctx.HID.WithInputLock(func() {
+			ctx.HID.KeyDown(ctx.Data.KeyBindings.StandStill)
+			ctx.HID.Click(selectedButton, x, y)
+			ctx.HID.KeyUp(ctx.Data.KeyBindings.StandStill)
+		})
+	} else {
+		ctx.HID.Click(selectedButton, x, y)
 	}
 }
 

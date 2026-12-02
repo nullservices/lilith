@@ -49,6 +49,8 @@ func (hid *HID) KeySequence(keysToPress ...byte) {
 
 // PressKeyWithModifier works the same as PressKey but with a modifier key (shift, ctrl, alt)
 func (hid *HID) PressKeyWithModifier(key byte, modifier ModifierKey) {
+	hid.inputMu.Lock()
+	defer hid.inputMu.Unlock()
 	hid.gi.OverrideGetKeyState(byte(modifier))
 	hid.PressKey(key)
 	hid.gi.RestoreGetKeyState()
@@ -62,6 +64,22 @@ func (hid *HID) PressKeyBinding(kb data.KeyBinding) {
 	}
 
 	hid.PressKeyWithModifier(keys[0], ModifierKey(keys[1]))
+}
+
+// PressKeyBindingExclusive presses a key binding while no
+// modifier-dependent input (a stand-still attack click, a modifier click)
+// is in progress.
+func (hid *HID) PressKeyBindingExclusive(kb data.KeyBinding) {
+	hid.inputMu.Lock()
+	defer hid.inputMu.Unlock()
+	keys := getKeysForKB(kb)
+	if keys[1] == 0 || keys[1] == 255 {
+		hid.PressKey(keys[0])
+		return
+	}
+	hid.gi.OverrideGetKeyState(keys[1])
+	hid.PressKey(keys[0])
+	hid.gi.RestoreGetKeyState()
 }
 
 // KeyDown sends a key down event to the game window

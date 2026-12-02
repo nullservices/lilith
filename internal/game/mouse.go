@@ -148,6 +148,8 @@ func (hid *HID) clickHW(btn MouseButton, x, y int) {
 }
 
 func (hid *HID) ClickWithModifier(btn MouseButton, x, y int, modifier ModifierKey) {
+	hid.inputMu.Lock()
+	defer hid.inputMu.Unlock()
 	hid.gi.OverrideGetKeyState(byte(modifier))
 	hid.Click(btn, x, y)
 	hid.gi.RestoreGetKeyState()
