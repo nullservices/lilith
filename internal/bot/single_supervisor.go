@@ -304,16 +304,17 @@ func (s *SinglePlayerSupervisor) Start() error {
 		}
 		// A fresh leveling build auto-levels even if its saved run list is still
 		// stale farming runs ("pick a leveling build and Start" just works).
-		// Once a character is established (level 40+) an explicitly chosen farm
-		// run is respected, so a leveled character can farm (e.g. Hell Andariel
-		// to gear up) without switching off the leveling build.
+		// Once a character has reached Hell it is clearly established, so an
+		// explicitly chosen farm run is respected (e.g. Hell Andariel to gear
+		// up) without switching off the leveling build. Gating on difficulty,
+		// not level, because the live player level is not yet readable at this
+		// point in the game loop (it reads 0 before the game is entered).
 		if _, isLeveling := s.bot.ctx.Char.(ct.LevelingCharacter); isLeveling {
-			lvl, _ := s.bot.ctx.Data.PlayerUnit.FindStat(stat.Level, 0)
-			leveled := lvl.Value >= 40
+			established := s.bot.ctx.CharacterCfg.Game.Difficulty == difficulty.Hell
 			notLevelingRun := len(stringRuns) == 0 ||
 				(stringRuns[0] != "leveling" && stringRuns[0] != "leveling_sequence" && stringRuns[0] != "soloplay")
-			if notLevelingRun && (!leveled || len(stringRuns) == 0) {
-				s.bot.ctx.Logger.Info("Leveling build: running the leveling sequence", "configuredRuns", stringRuns, "level", lvl.Value)
+			if notLevelingRun && (!established || len(stringRuns) == 0) {
+				s.bot.ctx.Logger.Info("Leveling build: running the leveling sequence", "configuredRuns", stringRuns, "difficulty", s.bot.ctx.CharacterCfg.Game.Difficulty)
 				stringRuns = []string{"leveling"}
 			}
 		}
