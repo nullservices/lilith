@@ -73,12 +73,95 @@ var hammerdinSoloPlay = soloPlayBuild{
 	},
 }
 
+
+// Common wishlist fragments. Entries are best-last (interim -> BiS).
+var (
+	casterRings = []string{"Stone of Jordan", "Ravenfrost", "Dwarf Star"}
+	meleeRings  = []string{"Ravenfrost", "Stone of Jordan"}
+)
+
+// casterWishlist is the shared caster BiS (sorc/druid/necro/trapsin/FoH):
+// Shako, Enigma, Spirit, Magefist, Arachnid, Sandstorm, Mara's. Weapon and
+// shield are filled per build.
+func casterWishlist(weapon, shield []string) map[string][]string {
+	return map[string][]string{
+		"head":       {"Lore", "Harlequin Crest"},
+		"torso":      {"Smoke", "Skin of the Vipermagi", "Enigma"},
+		"left_arm":   weapon,
+		"right_arm":  shield,
+		"gloves":     {"Magefist"},
+		"tgloves":    {"Magefist"},
+		"belt":       {"Arachnid Mesh"},
+		"tbelt":      {"Arachnid Mesh"},
+		"feet":       {"Sandstorm Trek"},
+		"neck":       {"Mara's Kaleidoscope"},
+		"left_ring":  casterRings,
+		"right_ring": casterRings,
+	}
+}
+
+// meleeWishlist is the shared melee BiS (barb/smiter/javazon): tri-res/FHR
+// armor and belt, Gore Rider boots, leech rings.
+func meleeWishlist(head, weapon, shield, ammy []string) map[string][]string {
+	return map[string][]string{
+		"head":       head,
+		"torso":      {"Smoke", "Fortitude", "Enigma"},
+		"left_arm":   weapon,
+		"right_arm":  shield,
+		"gloves":     {"Dracul's Grasp"},
+		"tgloves":    {"Dracul's Grasp"},
+		"belt":       {"Verdungo's Hearty Cord", "Arachnid Mesh"},
+		"tbelt":      {"Verdungo's Hearty Cord", "Arachnid Mesh"},
+		"feet":       {"Gore Rider"},
+		"neck":       ammy,
+		"left_ring":  meleeRings,
+		"right_ring": meleeRings,
+	}
+}
+
+var (
+	blizzSorcWishlist  = casterWishlist([]string{"Spirit", "Heart of the Oak"}, []string{"Spirit", "Spirit"})
+	windDruidWishlist  = casterWishlist([]string{"Spirit", "Heart of the Oak"}, []string{"Spirit"})
+	necroWishlist      = casterWishlist([]string{"Spirit", "Heart of the Oak"}, []string{"Spirit"})
+	trapsinWishlist    = casterWishlist([]string{"Spirit"}, []string{"Spirit"})
+	fohWishlist        = casterWishlist([]string{"Insight", "Heart of the Oak"}, []string{"Ancients' Pledge", "Spirit", "Herald of Zakarum"})
+
+	javazonWishlist = meleeWishlist(
+		[]string{"Harlequin Crest"}, []string{"Titan's Revenge"}, []string{"Spirit"},
+		[]string{"Highlord's Wrath", "Mara's Kaleidoscope"})
+	barbWishlist = meleeWishlist(
+		[]string{"Arreat's Face", "Harlequin Crest"}, []string{"Grief"}, []string{"Spirit"},
+		[]string{"Highlord's Wrath", "Mara's Kaleidoscope"})
+	smiterWishlist = meleeWishlist(
+		[]string{"Harlequin Crest"}, []string{"Grief"}, []string{"Herald of Zakarum", "Exile"},
+		[]string{"Highlord's Wrath", "Mara's Kaleidoscope"})
+)
+
 // soloPlayBuildFor picks the progression for a character class. The Hammerdin
 // is the pilot; other classes use the generic ladder (no wishlist yet).
 func soloPlayBuildFor(class string) soloPlayBuild {
+	wl := func(name string, w map[string][]string) soloPlayBuild {
+		return soloPlayBuild{name: name, ladder: genericLadder, wishlist: w}
+	}
 	switch class {
-	case "hammerdin", "foh", "paladin", "smiter", "dragondin":
+	case "hammerdin", "paladin", "dragondin":
 		return hammerdinSoloPlay
+	case "foh":
+		return wl("FoH Paladin", fohWishlist)
+	case "smiter":
+		return wl("Smiter", smiterWishlist)
+	case "sorceress", "fireballsorc", "nova", "hydraorb", "lightsorc", "sorceress_leveling":
+		return wl("Sorceress", blizzSorcWishlist)
+	case "winddruid", "druid_leveling":
+		return wl("Wind Druid", windDruidWishlist)
+	case "necromancer":
+		return wl("Necromancer", necroWishlist)
+	case "trapsin", "mosaic", "assassin":
+		return wl("Trap Assassin", trapsinWishlist)
+	case "javazon", "amazon_leveling":
+		return wl("Javazon", javazonWishlist)
+	case "berserker", "whirlwind_barb", "warcry_barb", "barb", "barb_leveling":
+		return wl("Barbarian", barbWishlist)
 	default:
 		return soloPlayBuild{name: class, ladder: genericLadder}
 	}

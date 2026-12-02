@@ -44,6 +44,11 @@ func TestSoloPlayBuildFor(t *testing.T) {
 	if len(soloPlayBuildFor("blizzard_unknown").ladder) == 0 {
 		t.Error("unknown class should still get the generic ladder")
 	}
+	for _, c := range []string{"sorceress", "necromancer", "javazon", "berserker", "trapsin", "winddruid", "foh", "smiter"} {
+		if len(soloPlayBuildFor(c).wishlist) == 0 {
+			t.Errorf("class %q should have a BiS wishlist", c)
+		}
+	}
 }
 
 func TestScoreFarmTargetDirectsByNeed(t *testing.T) {
