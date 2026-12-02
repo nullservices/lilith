@@ -88,6 +88,13 @@ func (a Leveling) act5() error {
 			}
 		}
 
+		// Below level 60 in Nightmare the Worldstone Keep packs and the throne
+		// waves kept ending games within seconds of arriving; the Diablo runs
+		// above give the XP until then.
+		if a.ctx.CharacterCfg.Game.Difficulty == difficulty.Nightmare && lvl.Value < 60 {
+			a.ctx.Logger.Info("Skipping Nightmare Baal until level 60", "level", lvl.Value)
+			return nil
+		}
 		if a.ctx.CharacterCfg.Game.Difficulty != difficulty.Normal {
 			a.ctx.CharacterCfg.Game.Baal.SoulQuit = true
 		}
