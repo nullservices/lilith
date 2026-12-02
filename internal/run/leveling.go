@@ -3,15 +3,18 @@ package run
 import (
 	"errors"
 	"fmt"
+	"strings"
+	"time"
 
-	"github.com/hectorgimenez/d2go/pkg/data/area"
-	"github.com/hectorgimenez/d2go/pkg/data/difficulty"
-	"github.com/hectorgimenez/d2go/pkg/data/quest"
-	"github.com/hectorgimenez/d2go/pkg/data/stat"
 	"d2rm.local/lilith/internal/action"
 	"d2rm.local/lilith/internal/config"
 	"d2rm.local/lilith/internal/context"
 	"d2rm.local/lilith/internal/utils"
+	"github.com/hectorgimenez/d2go/pkg/data/area"
+	"github.com/hectorgimenez/d2go/pkg/data/difficulty"
+	"github.com/hectorgimenez/d2go/pkg/data/item"
+	"github.com/hectorgimenez/d2go/pkg/data/quest"
+	"github.com/hectorgimenez/d2go/pkg/data/stat"
 )
 
 type Leveling struct {
@@ -32,7 +35,55 @@ func (a Leveling) CheckConditions(parameters *RunParameters) SequencerResult {
 	return SequencerError
 }
 
+// Several steps per game (as kolbot SoloPlay does): after a step that
+// completes a quest, the next step runs in the same game instead of after a
+// new game, as long as enough game time is left. A step that completes
+// nothing (farming, or nothing to do) still ends the game, since repeating it
+// in an already-cleared game would be pointless.
+const (
+	levelingMaxStepsPerGame = 6
+	levelingMinTimeLeft     = 6 * time.Minute
+)
+
 func (a Leveling) Run(parameters *RunParameters) error {
+	started := time.Now()
+	limit := time.Duration(a.ctx.CharacterCfg.MaxGameLength) * time.Second
+	for step := 1; step <= levelingMaxStepsPerGame; step++ {
+		before := a.progressSignature()
+		if err := a.runStep(); err != nil {
+			return err
+		}
+		a.ctx.RefreshGameData()
+		if a.progressSignature() == before {
+			return nil // nothing completed: end the game as before
+		}
+		if limit > 0 && limit-time.Since(started) < levelingMinTimeLeft {
+			a.ctx.Logger.Info("Leveling: step completed, not enough game time left for another")
+			return nil
+		}
+		a.ctx.Logger.Info("Leveling: step completed, continuing in the same game", "step", step)
+	}
+	return nil
+}
+
+// progressSignature summarizes quest progress and difficulty.
+func (a Leveling) progressSignature() string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "%v|", a.ctx.CharacterCfg.Game.Difficulty)
+	for q := quest.Act1DenOfEvil; q <= quest.Act5EveOfDestruction; q++ {
+		fmt.Fprintf(&b, "%t,", a.ctx.Data.Quests[q].Completed())
+	}
+	// Steps that end by obtaining a quest item count as progress too.
+	for _, name := range []item.Name{"HoradricCube", "StaffOfKings", "AmuletOfTheViper", "HoradricStaff",
+		"KhalimsEye", "KhalimsHeart", "KhalimsBrain", "KhalimsFlail", "KhalimsWill", "HellforgeHammer",
+		"MephistosSoulstone", "LamEsensTome", "TheGidbinn", "AJadeFigurine", "TheGoldenBird", "PotionOfLife"} {
+		_, found := a.ctx.Data.Inventory.Find(name, item.LocationInventory, item.LocationStash, item.LocationEquipped, item.LocationCube)
+		fmt.Fprintf(&b, "%t", found)
+	}
+	return b.String()
+}
+
+func (a Leveling) runStep() error {
 	// Adjust settings based on difficulty
 	a.AdjustDifficultyConfig()
 
@@ -115,9 +166,15 @@ func (a Leveling) AdjustGameDifficulty() error {
 	case difficulty.Nightmare:
 		//switch to hell check
 		if a.ctx.Data.Quests[quest.Act5EveOfDestruction].Completed() {
+			resOK := effectiveFireRes >= a.ctx.CharacterCfg.Game.Leveling.HellRequiredFireRes &&
+				effectiveLightRes >= a.ctx.CharacterCfg.Game.Leveling.HellRequiredLightRes
+			// As kolbot SoloPlay does: once 5+ levels past the requirement,
+			// move on even without the resistance targets, as long as the
+			// resistances are not negative in Hell.
+			forced := lvl.Value >= a.ctx.CharacterCfg.Game.Leveling.HellRequiredLevel+5 &&
+				effectiveFireRes >= 0 && effectiveLightRes >= 0
 			if lvl.Value >= a.ctx.CharacterCfg.Game.Leveling.HellRequiredLevel &&
-				effectiveFireRes >= a.ctx.CharacterCfg.Game.Leveling.HellRequiredFireRes &&
-				effectiveLightRes >= a.ctx.CharacterCfg.Game.Leveling.HellRequiredLightRes &&
+				(resOK || forced) &&
 				!action.IsBelowGoldPickupThreshold() {
 				a.ctx.CharacterCfg.Game.Difficulty = difficulty.Hell
 
@@ -125,9 +182,12 @@ func (a Leveling) AdjustGameDifficulty() error {
 			}
 		}
 	case difficulty.Hell:
-		if effectiveFireRes < a.ctx.CharacterCfg.Game.Leveling.HellRequiredFireRes ||
-			effectiveLightRes < a.ctx.CharacterCfg.Game.Leveling.HellRequiredLightRes ||
-			action.IsLowGold() {
+		resOK := effectiveFireRes >= a.ctx.CharacterCfg.Game.Leveling.HellRequiredFireRes &&
+			effectiveLightRes >= a.ctx.CharacterCfg.Game.Leveling.HellRequiredLightRes
+		// Same rule as moving up, so a forced move does not bounce back.
+		forced := lvl.Value >= a.ctx.CharacterCfg.Game.Leveling.HellRequiredLevel+5 &&
+			effectiveFireRes >= 0 && effectiveLightRes >= 0
+		if !(resOK || forced) || action.IsLowGold() {
 			a.ctx.CharacterCfg.Game.Difficulty = difficulty.Nightmare
 			difficultyChanged = true
 		}
