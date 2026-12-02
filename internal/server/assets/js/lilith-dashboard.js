@@ -287,7 +287,7 @@
   function loadBuild() {
     if (!selected) return;
     fetch('/api/supervisors/build?supervisor=' + encodeURIComponent(selected)).then(r => r.json()).then(d => {
-      const sel = $('lil-build');
+      const sel = $('lil-build-select');
       const groups = {};
       (d.choices || []).forEach(c => { (groups[c.group] = groups[c.group] || []).push(c); });
       sel.innerHTML = Object.keys(groups).map(g =>
@@ -298,7 +298,7 @@
     }).catch(() => {});
   }
   $('lil-build-apply').addEventListener('click', () => {
-    const sel = $('lil-build');
+    const sel = $('lil-build-select');
     const v = sel.value;
     if (!v || !selected) { L.toast('Select a character first.'); return; }
     const label = (sel.selectedOptions[0] && sel.selectedOptions[0].text) || v;
