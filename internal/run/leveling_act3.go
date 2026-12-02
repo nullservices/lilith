@@ -404,7 +404,13 @@ func (a Leveling) prepareWill() error {
 }
 
 func (a Leveling) openMephistoStairs() error {
-	// Use Travincal/Council run to kill the council
+	// The council guards the Compelling Orb and fighting it caused repeated
+	// chickens. The Will only has to be used on the Orb: walk there without
+	// clearing, use it and take the stairs.
+	originalClearPathDist := a.ctx.CharacterCfg.Character.ClearPathDist
+	a.ctx.CharacterCfg.Character.ClearPathDist = 0
+	defer func() { a.ctx.CharacterCfg.Character.ClearPathDist = originalClearPathDist }()
+
 	if err := a.prepareWill(); err != nil {
 		return err
 	}
