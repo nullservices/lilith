@@ -6,6 +6,13 @@ import (
 	"slices"
 	"time"
 
+	"d2rm.local/lilith/internal/action"
+	"d2rm.local/lilith/internal/action/step"
+	"d2rm.local/lilith/internal/config"
+	"d2rm.local/lilith/internal/context"
+	"d2rm.local/lilith/internal/game"
+	"d2rm.local/lilith/internal/ui"
+	"d2rm.local/lilith/internal/utils"
 	"github.com/hectorgimenez/d2go/pkg/data"
 	"github.com/hectorgimenez/d2go/pkg/data/area"
 	"github.com/hectorgimenez/d2go/pkg/data/difficulty"
@@ -15,13 +22,6 @@ import (
 	"github.com/hectorgimenez/d2go/pkg/data/object"
 	"github.com/hectorgimenez/d2go/pkg/data/quest"
 	"github.com/hectorgimenez/d2go/pkg/data/stat"
-	"d2rm.local/lilith/internal/action"
-	"d2rm.local/lilith/internal/action/step"
-	"d2rm.local/lilith/internal/config"
-	"d2rm.local/lilith/internal/context"
-	"d2rm.local/lilith/internal/game"
-	"d2rm.local/lilith/internal/ui"
-	"d2rm.local/lilith/internal/utils"
 	"github.com/lxn/win"
 )
 
@@ -108,7 +108,7 @@ func (d Duriel) Run(parameters *RunParameters) error {
 	}
 
 	_, isLevelingChar := d.ctx.Char.(context.LevelingCharacter)
-	useThawing := d.ctx.CharacterCfg.Game.Duriel.UseThawing || isLevelingChar
+	useThawing := d.ctx.CharacterCfg.Game.Duriel.UseThawing
 	// Track thawing buff duration based on player consumption (30 seconds per potion).
 	var thawingBuffDeadline time.Time
 	thawingBuffRemaining := func() time.Duration {
@@ -272,8 +272,16 @@ func (d Duriel) Run(parameters *RunParameters) error {
 		}
 	}
 
+	// Leave a town portal in the orifice room: town trips and a retry after a
+	// death come straight back to the chamber entrance.
+	if _, found := d.ctx.Data.Objects.FindOne(object.TownPortal); !found {
+		if err := step.OpenPortal(); err != nil {
+			d.ctx.Logger.Debug("Could not open a town portal in the orifice room", "error", err)
+		}
+	}
+
 	// In Normal/Nightmare check the remaining time of thawing potions buff after the town routine.
-	if isLevelingChar && d.ctx.CharacterCfg.Game.Difficulty != difficulty.Hell {
+	if isLevelingChar && useThawing && d.ctx.CharacterCfg.Game.Difficulty != difficulty.Hell {
 		action.ClearAreaAroundPlayer(20, data.MonsterAnyFilter())
 		if err := action.InRunReturnTownRoutine(); err != nil {
 			return err

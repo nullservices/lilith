@@ -3,6 +3,14 @@ package run
 import (
 	"fmt"
 
+	"d2rm.local/lilith/internal/action"
+	"d2rm.local/lilith/internal/action/step"
+	"d2rm.local/lilith/internal/config"
+	"d2rm.local/lilith/internal/context"
+	"d2rm.local/lilith/internal/game"
+	"d2rm.local/lilith/internal/town"
+	"d2rm.local/lilith/internal/ui"
+	"d2rm.local/lilith/internal/utils"
 	"github.com/hectorgimenez/d2go/pkg/data"
 	"github.com/hectorgimenez/d2go/pkg/data/area"
 	"github.com/hectorgimenez/d2go/pkg/data/difficulty"
@@ -13,14 +21,6 @@ import (
 	"github.com/hectorgimenez/d2go/pkg/data/skill"
 	"github.com/hectorgimenez/d2go/pkg/data/stat"
 	"github.com/hectorgimenez/d2go/pkg/memory"
-	"d2rm.local/lilith/internal/action"
-	"d2rm.local/lilith/internal/action/step"
-	"d2rm.local/lilith/internal/config"
-	"d2rm.local/lilith/internal/context"
-	"d2rm.local/lilith/internal/game"
-	"d2rm.local/lilith/internal/town"
-	"d2rm.local/lilith/internal/ui"
-	"d2rm.local/lilith/internal/utils"
 	"github.com/lxn/win"
 )
 
@@ -572,7 +572,19 @@ func (a Leveling) prepareStaff() error {
 
 func (a Leveling) duriel() error {
 	a.ctx.Logger.Info("Starting Duriel....")
-	a.ctx.CharacterCfg.Game.Duriel.UseThawing = true
+	// Thawing potions only when cold resistance is actually low: buying and
+	// re-buying them (and town trips to refresh the buff) cost minutes on
+	// characters that do not need them.
+	coldRes, _ := a.ctx.Data.PlayerUnit.FindStat(stat.ColdResist, 0)
+	penalty := 0
+	switch a.ctx.CharacterCfg.Game.Difficulty {
+	case difficulty.Nightmare:
+		penalty = 40
+	case difficulty.Hell:
+		penalty = 100
+	}
+	a.ctx.CharacterCfg.Game.Duriel.UseThawing = coldRes.Value-penalty < 75
+	a.ctx.Logger.Info("Duriel: thawing potions", "use", a.ctx.CharacterCfg.Game.Duriel.UseThawing, "coldResist", coldRes.Value-penalty)
 	if err := NewDuriel().Run(nil); err != nil {
 		return err
 	}
