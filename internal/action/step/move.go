@@ -342,15 +342,15 @@ func MoveTo(dest data.Position, options ...MoveOption) error {
 				breakRadius = 5.0
 			}
 			if obj, found := ctx.PathFinder.GetClosestDestructibleWithin(ctx.Data.PlayerUnit.Position, breakRadius); found {
-				if !obj.Selectable {
-					// Already destroyed, move on
-					continue
-				}
-				x, y := ui.GameCoordsToScreenCords(obj.Position.X, obj.Position.Y)
-				ctx.HID.Click(game.LeftButton, x, y)
+				// An already destroyed container is not in the way: keep
+				// walking (skipping the walk here spun the loop in place).
+				if obj.Selectable {
+					x, y := ui.GameCoordsToScreenCords(obj.Position.X, obj.Position.Y)
+					ctx.HID.Click(game.LeftButton, x, y)
 
-				// Adaptive delay for obstacle interaction based on ping
-				time.Sleep(time.Millisecond * time.Duration(utils.PingMultiplier(utils.Light, 100)))
+					// Adaptive delay for obstacle interaction based on ping
+					time.Sleep(time.Millisecond * time.Duration(utils.PingMultiplier(utils.Light, 100)))
+				}
 			} else if door, found := ctx.PathFinder.GetClosestDoor(ctx.Data.PlayerUnit.Position); found {
 				//There's a door really close, try to open it
 				doorToOpen := *door

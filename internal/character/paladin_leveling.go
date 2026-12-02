@@ -682,7 +682,12 @@ func (s PaladinLeveling) moveToOpenHammerSpot(target data.Position) {
 	if best == (data.Position{}) {
 		return
 	}
+	// One short walk, not the full walking loop: if the spot can't be
+	// reached the attack goes ahead from where the Paladin stands.
+	path, _, found := s.PathFinder.GetPath(best)
+	if !found || len(path) == 0 || len(path) > 8 {
+		return
+	}
 	s.Logger.Debug("Moving to open ground for hammers", "openness", bestScore, "was", cur)
-	_ = step.MoveTo(best, step.WithIgnoreMonsters())
-	time.Sleep(100 * time.Millisecond)
+	s.PathFinder.MoveThroughPath(path, 350*time.Millisecond)
 }
