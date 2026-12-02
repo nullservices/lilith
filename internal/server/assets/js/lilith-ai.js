@@ -121,7 +121,7 @@
                 if (!text) { answer.innerHTML = '<i>Getting data…</i>'; answer.appendChild(tools); }
               } else if (ev.type === 'tool_result') {
                 const pill = tools.querySelector(`[data-id="${CSS.escape(ev.tool_result.tool_call_id)}"]`);
-                if (pill) { pill.textContent = '✓ ' + (toolNames[ev.tool_result.name] || ev.tool_result.name); pill.style.color = '#56ccf2'; }
+                if (pill) { pill.textContent = '✓ ' + (toolNames[ev.tool_result.name] || ev.tool_result.name); pill.style.color = '#9b5fe9'; }
                 if (ev.tool_result.name.startsWith('propose_')) {
                   try { const id = JSON.parse(ev.tool_result.content).proposal_id; if (id) answer.after(proposalCard(id)); } catch (_) { /* not a proposal */ }
                 }

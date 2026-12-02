@@ -324,7 +324,7 @@
   color: var(--primary);
   font-weight: 700;
   border: 1px solid var(--primary);
-  box-shadow: 0 2px 8px rgba(0, 137, 235, 0.3);
+  box-shadow: 0 2px 8px rgba(104, 14, 221, 0.3);
   opacity: 0;
   transition: opacity 0.2s ease;
   pointer-events: none;
@@ -403,7 +403,7 @@
 .run-filter-tab {
   flex: 1 1 0;
   min-width: 72px;
-  border: 1px solid var(--border-color, #d7dbe3);
+  border: 1px solid var(--border-color, #dcd8e2);
   background: rgba(255, 255, 255, 0.03);
   color: var(--text-secondary, #6b7280);
   padding: 0.2rem 0.4rem;
@@ -415,12 +415,12 @@
 }
 
 .run-filter-tab:hover {
-  color: var(--text-primary, #111827);
+  color: var(--text-primary, #161226);
   border-color: rgba(15, 23, 42, 0.2);
 }
 
 .run-filter-tab.active {
-  color: var(--text-primary, #111827);
+  color: var(--text-primary, #161226);
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(15, 23, 42, 0.25);
 }
@@ -455,7 +455,7 @@
   justify-content: space-between;
   align-items: center;
   padding: var(--pico-form-element-spacing-horizontal);
-  background: #161a23;
+  background: #191722;
   transition: background var(--transition-fast);
   border: none;
   cursor: pointer;
@@ -516,7 +516,7 @@
 .run-list li summary .run-fav-btn:hover {
   transform: none;
   box-shadow: none;
-  color: var(--text-primary, #111827);
+  color: var(--text-primary, #161226);
 }
 
 .run-list li summary button.remove-run {
@@ -817,7 +817,7 @@
 .time-range input[type="time"]:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(0, 137, 235, 0.2);
+  box-shadow: 0 0 0 3px rgba(104, 14, 221, 0.2);
 }
 
 .time-range span {
@@ -869,7 +869,7 @@
 
 .add-time-range:hover {
   background: linear-gradient(135deg, var(--primary-hover) 0%, var(--primary) 100%);
-  box-shadow: 0 4px 12px rgba(0, 137, 235, 0.4);
+  box-shadow: 0 4px 12px rgba(104, 14, 221, 0.4);
   transform: translateY(-2px);
 }
 
@@ -1134,7 +1134,7 @@
 
 #mule-profiles-container h6 {
   margin-top: 0;
-  color: #7aa6ff;
+  color: #b582f7;
 }
 
 #mule-profiles-container p {
@@ -1166,21 +1166,21 @@
   background-color: #c23934;
 }
 
-#add-mule-profile {
+#c1adda-mule-profile {
   width: 100%;
   margin-top: 0.5rem;
 }
 
 #mule-character-info {
   padding: 1rem;
-  background-color: rgba(122, 166, 255, 0.1);
-  border-left: 4px solid #7aa6ff;
+  background-color: rgba(181, 130, 247, 0.1);
+  border-left: 4px solid #b582f7;
   border-radius: 4px;
   margin-top: 1rem;
 }
 
 #mule-character-info i {
-  color: #7aa6ff;
+  color: #b582f7;
   margin-right: 0.5rem;
 }
 
@@ -1241,7 +1241,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  color: #111827;
+  color: #161226;
   font-size: 0.9rem;
 }
 
@@ -1266,7 +1266,7 @@
 
 #supervisorModal .form-check-label,
 #supervisorModal strong {
-  color: #111827;
+  color: #161226;
   opacity: 1;
 }
 
@@ -1354,15 +1354,15 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  border: 1px solid rgba(37, 99, 235, 0.6);
-  background-color: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(124, 49, 223, 0.6);
+  background-color: rgba(142, 70, 235, 0.08);
   color: #1d4ed8;
   cursor: pointer;
   visibility: hidden;
 }
 
 .run-detail-toggle-btn:hover {
-  background-color: rgba(59, 130, 246, 0.15);
+  background-color: rgba(142, 70, 235, 0.15);
 }
 
 .run-detail-toggle-btn.disabled {
@@ -1409,7 +1409,7 @@
   right: 0.75rem;
   background: transparent;
   border: none;
-  color: #111827;
+  color: #161226;
   width: 1.5rem;
   height: 1.5rem;
   padding: 0;
@@ -1423,7 +1423,7 @@
   right: 0.75rem;
   background: transparent;
   border: none;
-  color: #111827;
+  color: #161226;
   width: 1.5rem;
   height: 1.5rem;
   padding: 0;
@@ -1455,9 +1455,9 @@
 }
 
 #supervisorModal .modal-footer .btn-secondary {
-  background-color: #e5e7eb;
-  border-color: #d1d5db;
-  color: #111827;
+  background-color: #e8e5eb;
+  border-color: #d5d2da;
+  color: #161226;
 }
 
 #supervisorModal .modal-footer .btn-secondary:hover {
@@ -1466,7 +1466,7 @@
 }
 
 #supervisorModal .modal-footer .btn-primary {
-  background-color: #2563eb;
+  background-color: #7c31df;
   border-color: #1d4ed8;
   color: #ffffff;
 }
@@ -1495,7 +1495,7 @@
 
 .bulk-warning-dialog {
   background-color: #fef2f2;
-  color: #111827;
+  color: #161226;
   border-radius: 10px;
   padding: 1.25rem 1.5rem 1rem;
   max-width: 420px;
@@ -1536,9 +1536,9 @@
 }
 
 .bulk-warning-btn-cancel {
-  background-color: #e5e7eb;
-  border: 1px solid #d1d5db;
-  color: #111827;
+  background-color: #e8e5eb;
+  border: 1px solid #d5d2da;
+  color: #161226;
 }
 
 .bulk-warning-btn-cancel:hover {
@@ -1548,7 +1548,7 @@
 .bulk-warning-btn-exclude {
   background-color: #f97316;
   border: 1px solid #ea580c;
-  color: #111827;
+  color: #161226;
 }
 
 .bulk-warning-btn-exclude:hover {
@@ -1556,7 +1556,7 @@
 }
 
 .bulk-warning-btn-apply {
-  background-color: #2563eb;
+  background-color: #7c31df;
   border: 1px solid #1d4ed8;
   color: #ffffff;
 }
@@ -1684,7 +1684,7 @@
     font-weight: 600;
     font-size: 0.85rem;
     background: #1f2537;
-    color: #cbd5e1;
+    color: #d5cce0;
     padding: 0.4rem 0.6rem;
 }
 
@@ -1773,7 +1773,7 @@
 
 .cube-option-item {
   font-weight: 500;
-  color: #1f2937;
+  color: #252036;
 }
 
 .section-icon {

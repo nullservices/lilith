@@ -1,20 +1,20 @@
 :root {
-  --page-bg: #10131a;
-  --text-primary: #f5f7fa;
-  --text-muted: #a8b2c1;
+  --page-bg: #121019;
+  --text-primary: #f7f5fa;
+  --text-muted: #b3a9c0;
   --text-subtle: #7a88ae;
   --text-soft: #96a3c4;
   --text-quiet: #667293;
-  --panel-bg: #151a24;
+  --panel-bg: #181623;
   --surface-bg: #111726;
   --surface-border: rgba(255, 255, 255, 0.05);
   --surface-border-strong: rgba(255, 255, 255, 0.08);
   --surface-border-focus: rgba(93, 139, 255, 0.45);
   --input-bg: #0f1420;
-  --input-nested-bg: #0b101a;
+  --input-nested-bg: #0e0c19;
   --input-border: rgba(255, 255, 255, 0.1);
-  --accent-primary: #1a6cff;
-  --accent-primary-hover: #3b82ff;
+  --accent-primary: #7f28f1;
+  --accent-primary-hover: #9247f3;
   --accent-outline: rgba(82, 105, 210, 0.6);
   --accent-outline-hover: rgba(82, 105, 210, 0.2);
   --accent-ghost: #7e8bb8;
@@ -23,8 +23,8 @@
   --accent-warning-bg: rgba(255, 200, 0, 0.18);
   --accent-warning-border: rgba(255, 200, 0, 0.3);
   --accent-warning-text: #ffd25f;
-  --gradient-tab: linear-gradient(135deg, rgba(37, 94, 255, 0.35), rgba(99, 205, 255, 0.18));
-  --gradient-act: linear-gradient(135deg, rgba(37, 94, 255, 0.6), rgba(105, 188, 255, 0.35));
+  --gradient-tab: linear-gradient(135deg, rgba(37, 94, 255, 0.35), rgba(168, 108, 246, 0.18));
+  --gradient-act: linear-gradient(135deg, rgba(37, 94, 255, 0.6), rgba(171, 114, 246, 0.35));
   --radius-sm: 0.45rem;
   --radius-md: 0.6rem;
   --radius-lg: 0.9rem;
@@ -370,7 +370,7 @@ main {
   flex: 1;
   min-width: 12rem;
   font-size: 0.78rem;
-  color: #9fb2d9;
+  color: #b9a2d6;
 }
 
 .row-summary.empty {
@@ -492,7 +492,7 @@ main {
   gap: 0.4rem;
   flex-wrap: wrap;
   font-size: 0.78rem;
-  color: #9fb2d9;
+  color: #b9a2d6;
 }
 
 .quest-summary-empty {
@@ -844,9 +844,9 @@ main {
 }
 
 .alert.info {
-  background: rgba(88, 166, 255, 0.15);
-  border: 1px solid rgba(88, 166, 255, 0.45);
-  color: #b2d5ff;
+  background: rgba(162, 98, 245, 0.15);
+  border: 1px solid rgba(162, 98, 245, 0.45);
+  color: #d4b7fa;
 }
 
 .visually-hidden {
@@ -878,7 +878,7 @@ input[type="checkbox"] {
   width: 1.05rem;
   height: 1.05rem;
   border-radius: 0;
-  accent-color: #4c8dff;
+  accent-color: #9b57f4;
 }
 
 [type="button"],

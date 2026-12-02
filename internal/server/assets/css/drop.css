@@ -2,17 +2,17 @@
   /* --- Colors & Theme --- */
   --bg-body: #1a1a1a;
   --bg-card: rgba(16, 18, 23, 0.9);
-  --bg-card-alt: rgba(28, 32, 40, 0.92);
+  --bg-card-alt: rgba(31, 29, 39, 0.92);
   --bg-item: rgba(255, 255, 255, 0.03);
   --bg-input: #333;
   
   --border-color: rgba(255, 255, 255, 0.15);
   --text-main: #e0e0e0;
   --text-sub: rgba(255, 255, 255, 0.65);
-  --text-accent: #58a6ff;
+  --text-accent: #a262f5;
 
-  --primary: #58a6ff;
-  --primary-hover: #4f96e8;
+  --primary: #a262f5;
+  --primary-hover: #9358df;
   --success: #2ecc71;
   --warning: #ffb347;
   --danger: #e74c3c;
@@ -115,7 +115,7 @@ h2, h3, p { margin: 0; }
   background: var(--bg-item); font-size: 0.85rem; cursor: pointer; transition: all 0.2s;
 }
 .card-supervisor-chip:has(input:checked) {
-  background: rgba(88, 166, 255, 0.15); border-color: rgba(88, 166, 255, 0.4); color: #fff;
+  background: rgba(162, 98, 245, 0.15); border-color: rgba(162, 98, 245, 0.4); color: #fff;
 }
 
 /* Supervisor List (Top section) */
@@ -148,8 +148,8 @@ h2, h3, p { margin: 0; }
   display: flex; align-items: center; justify-content: center;
   width: 24px; height: 24px; padding: 0; opacity: 0.6; transition: all 0.2s ease;
 }
-.icon-button.card-pin-button:hover { opacity: 1; transform: scale(1.1); color: #58a6ff; }
-.icon-button.card-pin-button.pinned { opacity: 1; color: #58a6ff; transform: rotate(-15deg); }
+.icon-button.card-pin-button:hover { opacity: 1; transform: scale(1.1); color: #a262f5; }
+.icon-button.card-pin-button.pinned { opacity: 1; color: #a262f5; transform: rotate(-15deg); }
 
 /* Ensure bootstrap icons use their icon font even if parent font overrides */
 .btn .bi {
@@ -296,7 +296,7 @@ h2, h3, p { margin: 0; }
 
 /* Status Colors */
 .q-badge-pending, .q-badge-queued { background: rgba(255, 179, 71, 0.1); color: #ffb347; border: 1px solid rgba(255, 179, 71, 0.3); }
-.q-badge-running, .q-badge-active { background: rgba(88, 166, 255, 0.1); color: #58a6ff; border: 1px solid rgba(88, 166, 255, 0.3); }
+.q-badge-running, .q-badge-active { background: rgba(162, 98, 245, 0.1); color: #a262f5; border: 1px solid rgba(162, 98, 245, 0.3); }
 .q-badge-success, .q-badge-completed { background: rgba(46, 204, 113, 0.1); color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.3); }
 .q-badge-failed, .q-badge-error, .q-badge-timeout { background: rgba(231, 76, 60, 0.1); color: #ff6b6b; border: 1px solid rgba(231, 76, 60, 0.3); }
 
@@ -349,7 +349,7 @@ button.btn-primary,
 }
 button.btn-primary:hover, #dm-card-list .btn-primary:hover, #dm-request-cards:hover, #dm-card-filter-save:hover, #dm-queue-modal button.btn-primary:hover {
   background-color: var(--primary-hover) !important; border-color: var(--primary-hover) !important;
-  box-shadow: 0 4px 12px rgba(88, 166, 255, 0.4) !important; transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(162, 98, 245, 0.4) !important; transform: translateY(-1px) !important;
 }
 
 /* 3. Danger Button (Red) */
@@ -441,9 +441,9 @@ html body #dm-add-card.btn:hover {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(88, 166, 255, 0.15);
-    border: 1px solid rgba(88, 166, 255, 0.3);
-    color: #aaddff;
+    background: rgba(162, 98, 245, 0.15);
+    border: 1px solid rgba(162, 98, 245, 0.3);
+    color: #d0affa;
     padding: 2px 8px;
     border-radius: 12px;
     font-size: 0.8rem;
@@ -452,8 +452,8 @@ html body #dm-add-card.btn:hover {
 }
 
 .filter-chip:hover {
-    background: rgba(88, 166, 255, 0.25);
-    border-color: rgba(88, 166, 255, 0.5);
+    background: rgba(162, 98, 245, 0.25);
+    border-color: rgba(162, 98, 245, 0.5);
 }
 .chip-close {
     cursor: pointer;

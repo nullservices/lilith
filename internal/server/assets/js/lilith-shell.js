@@ -28,19 +28,31 @@
     return data;
   };
 
-  // Active tab.
+  // Active rail item + page name in the cockpit.
+  const NAV_NAMES = {
+    dashboard: 'Dashboard', runs: 'Runs', logs: 'Logs', drops: 'Drop history', armory: 'Armory',
+    pickit: 'Pickit', sequence: 'Leveling sequences', runewords: 'Runeword maker',
+    'drop-manager': 'Drop manager', settings: 'Settings', debug: 'Debug',
+  };
   function markNav() {
-    const path = location.pathname;
-    let current = 'dashboard';
-    if (path === '/' && location.hash === '#runs') current = 'runs';
-    else if (path === '/' && location.hash === '#logs') current = 'logs';
-    else if (['/config', '/supervisorSettings'].includes(path)) current = 'settings';
-    else if (['/all-drops', '/drops', '/debug'].includes(path)) current = 'logs';
-    else if (path !== '/') current = '';
-    document.querySelectorAll('.lil-nav > a[data-nav]').forEach(a => {
+    const path = location.pathname.toLowerCase();
+    let current = '';
+    if (path === '/') current = location.hash === '#runs' ? 'runs' : location.hash === '#logs' ? 'logs' : 'dashboard';
+    else if (path === '/config') current = 'settings';
+    else if (path === '/supervisorsettings') current = 'settings';
+    else if (['/all-drops', '/drops'].includes(path)) current = 'drops';
+    else if (path.startsWith('/armory')) current = 'armory';
+    else if (path.startsWith('/pickit')) current = 'pickit';
+    else if (path.startsWith('/sequence')) current = 'sequence';
+    else if (path.startsWith('/runewords')) current = 'runewords';
+    else if (path.startsWith('/drop-manager')) current = 'drop-manager';
+    else if (path.startsWith('/debug')) current = 'debug';
+    document.querySelectorAll('.lil-nav a[data-nav]').forEach(a => {
       if (a.dataset.nav === current) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
+    const title = $('lil-cockpit-page');
+    if (title) title.textContent = path === '/supervisorsettings' ? 'Character settings' : (NAV_NAMES[current] || document.title.replace(/^Lilith\s*[-–|·]?\s*/i, ''));
   }
   markNav();
   window.addEventListener('hashchange', markNav);

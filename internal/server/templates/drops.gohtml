@@ -8,10 +8,10 @@
     <title>Drops for {{.Character}}</title>
     <style>
         /* Base color classes for item qualities */
-        .low-quality { color: #9CA3AF; }
+        .low-quality { color: #a49dae; }
         .normal-quality { color: #FFFFFF; }
         .superior-quality { color: #FFFFFF; }
-        .magic-quality { color: #60A5FA; }
+        .magic-quality { color: #a469f1; }
         .set-quality { color: #10B981; }
         .rare-quality { color: #FBBF24; }
         .unique-quality { color: #bfa969; }
@@ -20,13 +20,13 @@
 
         /* Drop location style */
         .drop-location {
-            color: #9CA3AF;
+            color: #a49dae;
             font-size: 0.75rem;
             text-align: center;
             margin-top: 0.5rem;
             font-style: italic;
             display: none;
-            border-top: 1px solid rgba(156, 163, 175, 0.2);
+            border-top: 1px solid rgba(164, 157, 174, 0.2);
             padding-top: 0.5rem;
         }
 
@@ -44,7 +44,7 @@
         /* D2-style tooltip */
         .d2-tooltip {
             background-color: rgba(0, 0, 0, 0.25);
-            border: 1px solid rgba(75, 85, 99, 0.3);
+            border: 1px solid rgba(86, 76, 98, 0.3);
             padding: 1rem;
             border-radius: 0.375rem;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
@@ -72,12 +72,12 @@
         }
 
         .d2-tooltip.expanded::-webkit-scrollbar-thumb {
-            background: rgba(156, 163, 175, 0.5);
+            background: rgba(164, 157, 174, 0.5);
             border-radius: 3px;
         }
 
         .d2-tooltip.expanded::-webkit-scrollbar-thumb:hover {
-            background: rgba(156, 163, 175, 0.7);
+            background: rgba(164, 157, 174, 0.7);
         }
 
         .d2-tooltip.foldable {
@@ -85,7 +85,7 @@
         }
 
         .d2-tooltip.foldable:hover {
-            border-color: rgba(75, 85, 99, 0.8);
+            border-color: rgba(86, 76, 98, 0.8);
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
             transform: translateY(-1px);
         }
@@ -109,7 +109,7 @@
 
         .d2-tooltip .fold-indicator {
             font-size: 0.75rem;
-            color: #9CA3AF;
+            color: #a49dae;
             user-select: none;
             display: none;
             position: absolute;
@@ -150,13 +150,13 @@
         }
 
         .rule-info {
-            color: #9CA3AF;
+            color: #a49dae;
             font-size: 0.75rem;
             text-align: center;
             margin-top: 0.5rem;
             font-style: italic;
             display: none;
-            border-top: 1px solid rgba(156, 163, 175, 0.2);
+            border-top: 1px solid rgba(164, 157, 174, 0.2);
             padding-top: 0.5rem;
         }
 
@@ -173,8 +173,8 @@
         .search-box {
             width: 100%;
             padding: 0.75rem 1.25rem;
-            background-color: rgba(17, 24, 39, 0.75);
-            border: 1px solid rgba(75, 85, 99, 0.4);
+            background-color: rgba(22, 18, 38, 0.75);
+            border: 1px solid rgba(86, 76, 98, 0.4);
             border-radius: 0.5rem;
             color: white;
             margin-bottom: 1.5rem;
@@ -185,16 +185,16 @@
         }
 
         .search-box:hover {
-            border-color: rgba(75, 85, 99, 0.6);
+            border-color: rgba(86, 76, 98, 0.6);
         }
 
         .search-box:focus {
-            border-color: #60A5FA;
-            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+            border-color: #a469f1;
+            box-shadow: 0 0 0 3px rgba(164, 105, 241, 0.2);
         }
 
         .search-box::placeholder {
-            color: rgba(156, 163, 175, 0.8);
+            color: rgba(164, 157, 174, 0.8);
         }
 
         .hidden-item {

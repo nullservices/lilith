@@ -7,8 +7,8 @@
     /* Debug-specific colors */
     --debug-bg: #1e2124;
     --debug-secondary-bg: #2c2f33;
-    --debug-accent: #0089eb;
-    --debug-accent-light: #99aab5;
+    --debug-accent: #680edd;
+    --debug-accent-light: #a59bb3;
     --debug-success: #00a76f;
     --debug-null: #ED4245;
     --debug-border: #424549;
@@ -24,7 +24,7 @@
    ======================================== */
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, var(--debug-bg) 0%, #141619 100%);
+    background: linear-gradient(135deg, var(--debug-bg) 0%, #151419 100%);
     color: var(--text-primary);
     margin: 0;
     padding: 20px;
@@ -354,7 +354,7 @@ button:active {
 .copy-btn:hover {
     background: var(--debug-accent-light); 
     transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(153, 170, 181, 0.4);
+    box-shadow: 0 4px 8px rgba(165, 155, 179, 0.4);
 }
 
 .copy-btn:active {

@@ -1,63 +1,70 @@
 {{define "lilith_head"}}
     <link rel="icon" type="image/png" href="/assets/brand/lilith-crest.png">
     <link rel="stylesheet" href="/assets/css/bootstrap-icons.css">
-    <link rel="stylesheet" href="/assets/css/lilith.css?v=5">
+    <link rel="stylesheet" href="/assets/css/lilith.css?v=6">
 {{end}}
 
 {{define "lilith_masthead"}}
-<header class="lil-masthead">
-    <a class="lil-brand" href="/" aria-label="Lilith dashboard">
+<aside class="lil-rail" aria-label="Main">
+    <a class="lil-rail-brand" href="/" aria-label="Lilith dashboard" title="Lilith">
         <img src="/assets/brand/lilith-crest.png" alt="">
-        <span class="lil-brand-name">LILITH</span>
     </a>
-    <div class="lil-wordmark">Bot Control Panel<small>Diablo II: Resurrected</small></div>
-    <div class="lil-version" id="lil-version" title="Version">—<small id="lil-build"></small></div>
-</header>
-<nav class="lil-nav" aria-label="Main">
-    <a href="/" data-nav="dashboard"><i class="bi bi-speedometer2" aria-hidden="true"></i>Dashboard</a>
-    <a href="/#runs" data-nav="runs"><i class="bi bi-play-circle" aria-hidden="true"></i>Runs</a>
-    <a href="/#logs" data-nav="logs"><i class="bi bi-journal-text" aria-hidden="true"></i>Logs</a>
-    <a href="/config" data-nav="settings"><i class="bi bi-gear" aria-hidden="true"></i>Settings</a>
-    <div class="lil-nav-end">
-        <details class="lil-menu lil-game-windows" data-dashboard-only>
-            <summary class="lil-btn"><i class="bi bi-boxes" aria-hidden="true"></i>Game Windows (<b id="lil-window-count">0</b>)</summary>
-            <div class="lil-menu-content" id="lil-windows-menu"><div class="lil-empty">Looking for game windows…</div></div>
-        </details>
-        <label class="lil-btn" data-dashboard-only title="Show the selected character's game window on the dashboard">
-            <i class="bi bi-window" aria-hidden="true"></i>Preview
-            <span class="lil-switch"><input type="checkbox" id="lil-preview-toggle"><span></span></span>
-        </label>
-        <span class="lil-conn" id="lil-conn" data-state="idle"><span class="lil-dot"></span>Bot: <b id="lil-conn-text">connecting</b></span>
-        <details class="lil-menu">
-            <summary class="lil-btn"><i class="bi bi-box-seam" aria-hidden="true"></i>Tools</summary>
+    <nav class="lil-nav">
+        <a href="/" data-nav="dashboard" title="Dashboard"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Dashboard</span></a>
+        <a href="/#runs" data-nav="runs" title="Runs"><i class="bi bi-activity" aria-hidden="true"></i><span>Runs</span></a>
+        <a href="/#logs" data-nav="logs" title="Logs"><i class="bi bi-journal-text" aria-hidden="true"></i><span>Logs</span></a>
+        <a href="/all-drops" data-nav="drops" title="Drop history"><i class="bi bi-gem" aria-hidden="true"></i><span>Drop history</span></a>
+        <a href="/armory" data-nav="armory" title="Armory"><i class="bi bi-shield-shaded" aria-hidden="true"></i><span>Armory</span></a>
+        <div class="lil-rail-sep"></div>
+        <a href="/pickit-editor" data-nav="pickit" title="Pickit editor"><i class="bi bi-funnel" aria-hidden="true"></i><span>Pickit</span></a>
+        <a href="/sequence-editor" data-nav="sequence" title="Leveling sequence editor"><i class="bi bi-diagram-3" aria-hidden="true"></i><span>Sequences</span></a>
+        <a href="/runewords" data-nav="runewords" title="Runeword maker"><i class="bi bi-magic" aria-hidden="true"></i><span>Runewords</span></a>
+        <a href="/Drop-manager" data-nav="drop-manager" title="Drop manager"><i class="bi bi-arrow-down-square" aria-hidden="true"></i><span>Drop manager</span></a>
+        <div class="lil-rail-sep"></div>
+        <a href="/config" data-nav="settings" title="Settings"><i class="bi bi-sliders" aria-hidden="true"></i><span>Settings</span></a>
+        <a href="/debug" data-nav="debug" title="Debug"><i class="bi bi-bug" aria-hidden="true"></i><span>Debug</span></a>
+    </nav>
+    <div class="lil-rail-foot">
+        <details class="lil-menu lil-menu--up">
+            <summary class="lil-rail-btn" title="Tools"><i class="bi bi-three-dots" aria-hidden="true"></i><span>Tools</span></summary>
             <div class="lil-menu-content">
-                <a href="/all-drops"><i class="bi bi-gem"></i>Drop history</a>
-                <a href="/armory"><i class="bi bi-shield-shaded"></i>Armory</a>
-                <a href="/pickit-editor"><i class="bi bi-list-check"></i>Pickit editor</a>
-                <a href="/sequence-editor"><i class="bi bi-diagram-3"></i>Leveling sequence editor</a>
-                <a href="/runewords"><i class="bi bi-magic"></i>Runeword maker</a>
-                <a href="/Drop-manager"><i class="bi bi-arrow-down-square"></i>Drop manager</a>
-                <a href="/debug"><i class="bi bi-bug"></i>Debug</a>
-                <div class="lil-menu-sep"></div>
                 <button type="button" class="lil-menu-item" id="lil-reload-config"><i class="bi bi-arrow-clockwise"></i>Reload configuration</button>
                 <button type="button" class="lil-menu-item" id="lil-autostart-once"><i class="bi bi-play-circle"></i>Auto start once</button>
                 <a href="/#setup-wizard" id="lil-wizard-open"><i class="bi bi-magic"></i>Installation wizard</a>
                 <button type="button" class="lil-menu-item" id="lil-report-open"><i class="bi bi-flag"></i>Report a problem</button>
             </div>
         </details>
+        <div class="lil-version" id="lil-version" title="Version">—<small id="lil-build"></small></div>
+    </div>
+</aside>
+<header class="lil-cockpit">
+    <div class="lil-cockpit-title">
+        <span class="lil-cockpit-name">Lilith</span>
+        <span class="lil-cockpit-page" id="lil-cockpit-page"></span>
+    </div>
+    <span class="lil-conn" id="lil-conn" data-state="idle"><span class="lil-dot"></span><b id="lil-conn-text">connecting</b></span>
+    <div class="lil-cockpit-end">
+        <details class="lil-menu lil-game-windows" data-dashboard-only>
+            <summary class="lil-btn lil-btn--ghost"><i class="bi bi-window-stack" aria-hidden="true"></i>Windows <b class="lil-count" id="lil-window-count">0</b></summary>
+            <div class="lil-menu-content" id="lil-windows-menu"><div class="lil-empty">Looking for game windows…</div></div>
+        </details>
+        <label class="lil-btn lil-btn--ghost" data-dashboard-only title="Show the selected character's game window on the dashboard">
+            <i class="bi bi-display" aria-hidden="true"></i>Preview
+            <span class="lil-switch"><input type="checkbox" id="lil-preview-toggle"><span></span></span>
+        </label>
         <div class="lil-actions" data-dashboard-only>
-            <button type="button" class="lil-action lil-start" id="lil-start" title="Start selected characters"><i class="bi bi-play-fill"></i></button>
+            <button type="button" class="lil-action lil-start" id="lil-start" title="Start selected characters"><i class="bi bi-play-fill"></i><span>Start</span></button>
             <button type="button" class="lil-action lil-pause" id="lil-pause" title="Pause / resume selected characters"><i class="bi bi-pause-fill"></i></button>
             <button type="button" class="lil-action lil-stop" id="lil-stop" title="Stop selected characters"><i class="bi bi-stop-fill"></i></button>
             <button type="button" class="lil-action lil-manual" id="lil-kill" title="Stop selected characters and close their game"><i class="bi bi-x-octagon"></i></button>
             <button type="button" class="lil-action lil-manual" id="lil-manual" title="Manual play: take over the selected character"><i class="bi bi-joystick"></i></button>
         </div>
     </div>
-</nav>
+</header>
 {{end}}
 
 {{define "lilith_scripts"}}
-<script src="/assets/js/lilith-shell.js?v=1"></script>
+<script src="/assets/js/lilith-shell.js?v=2"></script>
 <script src="/assets/js/lilith-settings.js?v=1"></script>
 <script src="/assets/js/lilith-charsettings.js?v=1"></script>
 {{end}}

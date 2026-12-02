@@ -1186,7 +1186,7 @@
                 btn.disabled = true;
                 btn.textContent = 'Generating...';
                 status.textContent = 'Starting token generation...';
-                status.style.color = '#0066cc';
+                status.style.color = '#5a0cc0';
 
                 let token = '';
                 let errorMsg = '';
@@ -1230,7 +1230,7 @@
                                 continue;
                             }
                             status.textContent = cleanedLine;
-                            status.style.color = '#0066cc';
+                            status.style.color = '#5a0cc0';
                         }
                     } else {
                         const reader = response.body.getReader();
@@ -1268,7 +1268,7 @@
                                     continue;
                                 }
                                 status.textContent = cleanedLine;
-                                status.style.color = '#0066cc';
+                                status.style.color = '#5a0cc0';
                             }
 
                             if (errorMsg) {
