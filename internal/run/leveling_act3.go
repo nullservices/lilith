@@ -316,6 +316,13 @@ func (a Leveling) findKhalimsEye() error {
 }
 
 func (a Leveling) findKhalimsHeart() error {
+	// The sewers' narrow tunnels pack monsters together; fighting every group
+	// on the way led to repeated chickens. Walk without clearing and fight
+	// only where the route stops (the stairs and the Heart chest).
+	originalClearPathDist := a.ctx.CharacterCfg.Character.ClearPathDist
+	a.ctx.CharacterCfg.Character.ClearPathDist = 0
+	defer func() { a.ctx.CharacterCfg.Character.ClearPathDist = originalClearPathDist }()
+
 	err := action.WayPoint(area.KurastBazaar)
 	if err != nil {
 		return err
