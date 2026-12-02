@@ -69,13 +69,40 @@ func OpenPortal() error {
 			ctx.Logger.Debug("Opening town portal with the tome hotkey", "attempt", attempt)
 			ctx.HID.PressKeyBinding(kb)
 			utils.PingSleep(utils.Medium, 250) // Medium operation: Wait for tome activation
-			ctx.HID.Click(game.RightButton, 300, 300)
+			// The binding can put the tome on either hand: cast with the
+			// button of the hand that now holds it.
+			ctx.RefreshGameData()
+			button := game.RightButton
+			if ctx.Data.PlayerUnit.LeftSkill == skill.TomeOfTownPortal && ctx.Data.PlayerUnit.RightSkill != skill.TomeOfTownPortal {
+				button = game.LeftButton
+			}
+			ctx.HID.Click(button, 300, 300)
 		} else {
 			ctx.Logger.Debug("Opening town portal from the inventory", "attempt", attempt, "item", tpItem.Name, "hotkeyBound", hasKB)
-			ctx.HID.PressKeyBinding(ctx.Data.KeyBindings.Inventory)
-			utils.PingSleep(utils.Medium, 250)
-			screenPos := ui.GetScreenCoordsForItem(tpItem)
-			ctx.HID.Click(game.RightButton, screenPos.X, screenPos.Y)
+			// Open the inventory only when it is closed: pressing the key
+			// while it is open closes it, and the click then lands in the
+			// world instead of on the tome.
+			ctx.RefreshGameData()
+			if !ctx.Data.OpenMenus.Inventory {
+				ctx.HID.PressKeyBinding(ctx.Data.KeyBindings.Inventory)
+				openBy := time.Now().Add(1 * time.Second)
+				for time.Now().Before(openBy) {
+					utils.PingSleep(utils.Light, 100)
+					ctx.RefreshGameData()
+					if ctx.Data.OpenMenus.Inventory {
+						break
+					}
+				}
+			}
+			if ctx.Data.OpenMenus.Inventory {
+				if t, ok := ctx.Data.Inventory.FindByID(tpItem.UnitID); ok {
+					tpItem = t
+				}
+				screenPos := ui.GetScreenCoordsForItem(tpItem)
+				ctx.HID.Click(game.RightButton, screenPos.X, screenPos.Y)
+			} else {
+				ctx.Logger.Debug("Inventory did not open for the town portal", "attempt", attempt)
+			}
 			CloseAllMenus()
 		}
 

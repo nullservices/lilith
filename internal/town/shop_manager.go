@@ -423,7 +423,7 @@ func buyFullStack(i data.Item, currentKeysInInventory int) bool {
 	// - If >0 keys: this fills the current stack.
 	goldBefore := ctx.Data.PlayerUnit.TotalPlayerGold()
 	ctx.HID.ClickWithModifier(game.RightButton, screenPos.X, screenPos.Y, game.ShiftKey)
-	utils.PingSleep(utils.Light, 200) // Light operation: Wait for first purchase
+	utils.PingSleep(utils.Medium, 600) // the gold read lags the purchase
 	ctx.RefreshGameData()
 	if shouldAbortVendorPurchase(ctx, i, goldBefore) {
 		return false
