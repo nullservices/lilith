@@ -143,7 +143,9 @@ func (pf *PathFinder) nearClickHazard(p, dest data.Position, inTown bool) bool {
 		return dx*dx+dy*dy <= r*r
 	}
 	for _, o := range pf.data.Objects {
-		if o.IsPortal() && within(o.Position, p, radius) && !within(o.Position, dest, radius+1) {
+		// Only a walk to the portal itself may click near it; a walk to an
+		// item lying next to a portal must not step onto the portal.
+		if o.IsPortal() && within(o.Position, p, radius) && !within(o.Position, dest, 2) {
 			return true
 		}
 	}
