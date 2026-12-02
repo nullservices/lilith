@@ -130,8 +130,12 @@ func (a Leveling) act4() error {
 
 	if !a.ctx.Data.Quests[quest.Act4TheFallenAngel].Completed() {
 		err := NewQuests().killIzualQuest() // No immediate 'return' here
-		a.ctx.Logger.Debug("After Izual attempt, Izual quest completed status: %v", a.ctx.Data.Quests[quest.Act4TheFallenAngel].Completed())
-		if err != nil {
+		a.ctx.RefreshGameData()
+		izualDone := a.ctx.Data.Quests[quest.Act4TheFallenAngel].Completed()
+		a.ctx.Logger.Debug("After Izual attempt", "questCompleted", izualDone)
+		// Izual can die while the search is still timing out; the quest
+		// result is what counts, not the search's error.
+		if err != nil && !izualDone {
 			return err
 		}
 	}
@@ -171,12 +175,16 @@ func (a Leveling) act4() error {
 		return nil
 	}
 
-	a.ctx.Logger.Debug("Current Izual quest completed status: %v", a.ctx.Data.Quests[quest.Act4TheFallenAngel].Completed())
+	a.ctx.Logger.Debug("Current Izual quest status", "completed", a.ctx.Data.Quests[quest.Act4TheFallenAngel].Completed())
 
 	if !a.ctx.Data.Quests[quest.Act4TheFallenAngel].Completed() {
 		err := NewQuests().killIzualQuest() // No immediate 'return' here
-		a.ctx.Logger.Debug("After Izual attempt, Izual quest completed status: %v", a.ctx.Data.Quests[quest.Act4TheFallenAngel].Completed())
-		if err != nil {
+		a.ctx.RefreshGameData()
+		izualDone := a.ctx.Data.Quests[quest.Act4TheFallenAngel].Completed()
+		a.ctx.Logger.Debug("After Izual attempt", "questCompleted", izualDone)
+		// Izual can die while the search is still timing out; the quest
+		// result is what counts, not the search's error.
+		if err != nil && !izualDone {
 			return err
 		}
 	}

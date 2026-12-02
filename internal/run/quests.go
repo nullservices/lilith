@@ -675,10 +675,16 @@ func (a Quests) killIzualQuest() error {
 		return err
 	}
 
-	// Engage and kill Izual
+	// Engage and kill Izual. The kill can report "not found" after Izual is
+	// already dead (the search times out on a corpse); the quest status
+	// decides, so the reward from Tyrael is still collected.
 	err = a.ctx.Char.KillIzual()
 	if err != nil {
-		return err
+		a.ctx.RefreshGameData()
+		if !a.ctx.Data.Quests[quest.Act4TheFallenAngel].Completed() {
+			return err
+		}
+		a.ctx.Logger.Debug("Izual kill reported an error but the quest is complete; continuing", "error", err)
 	}
 
 	action.ItemPickup(30)
