@@ -49,6 +49,17 @@ func TestSoloPlayBuildFor(t *testing.T) {
 			t.Errorf("class %q should have a BiS wishlist", c)
 		}
 	}
+	// Every leveling class id (what a fresh character on soloplay carries)
+	// must resolve to a wishlist so gear-gap farming works for all classes.
+	levelingIDs := []string{
+		"paladin", "sorceress_leveling", "necromancer", "assassin",
+		"druid_leveling", "amazon_leveling", "barb_leveling", "warlock_leveling",
+	}
+	for _, c := range levelingIDs {
+		if len(soloPlayBuildFor(c).wishlist) == 0 {
+			t.Errorf("leveling class %q should have a BiS wishlist for SoloPlay", c)
+		}
+	}
 }
 
 func TestScoreFarmTargetDirectsByNeed(t *testing.T) {

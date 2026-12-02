@@ -125,6 +125,7 @@ var (
 	necroWishlist      = casterWishlist([]string{"Spirit", "Heart of the Oak"}, []string{"Spirit"})
 	trapsinWishlist    = casterWishlist([]string{"Spirit"}, []string{"Spirit"})
 	fohWishlist        = casterWishlist([]string{"Insight", "Heart of the Oak"}, []string{"Ancients' Pledge", "Spirit", "Herald of Zakarum"})
+	warlockWishlist    = casterWishlist([]string{"Spirit", "Heart of the Oak"}, []string{"Spirit"})
 
 	javazonWishlist = meleeWishlist(
 		[]string{"Harlequin Crest"}, []string{"Titan's Revenge"}, []string{"Spirit"},
@@ -160,6 +161,8 @@ func soloPlayBuildFor(class string) soloPlayBuild {
 		return wl("Trap Assassin", trapsinWishlist)
 	case "javazon", "amazon_leveling":
 		return wl("Javazon", javazonWishlist)
+	case "abyss_warlock", "blades_warlock", "warlock", "warlock_leveling":
+		return wl("Warlock", warlockWishlist)
 	case "berserker", "whirlwind_barb", "warcry_barb", "barb", "barb_leveling":
 		return wl("Barbarian", barbWishlist)
 	default:
