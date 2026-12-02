@@ -129,17 +129,17 @@
 [name] == smallcharm 		&& [quality] == magic # [coldmindam] >= 15 && [coldmaxdam] >= 29
 [name] == smallcharm		&& [quality] == magic # [poisonmaxdam] >= 385 //451
 
-[name] == smallcharm 		&& [quality] == magic # [coldresist]+[fireresist]+[lightresist]+[poisonresist] >= 20
-[name] == smallcharm 		&& [quality] == magic # [maxdamage] >= 4 && [tohit] >= 20
+//[name] == smallcharm 		&& [quality] == magic # [coldresist]+[fireresist]+[lightresist]+[poisonresist] >= 20 // below High Rune value; see high-value.nip
+//[name] == smallcharm 		&& [quality] == magic # [maxdamage] >= 4 && [tohit] >= 20 // below High Rune value; see high-value.nip
 
-[name] == smallcharm 		&& [quality] == magic # [maxhp] >= 20
+//[name] == smallcharm 		&& [quality] == magic # [maxhp] >= 20 // below High Rune value; see high-value.nip
 //[name] == smallcharm		&& [quality] == magic # [maxhp] >= 20 && [maxmana] >= 17
 //[name] == smallcharm		&& [quality] == magic # [maxhp] >= 20 && [fireresist] >= 11
 //[name] == smallcharm		&& [quality] == magic # [maxhp] >= 20 && [coldresist] >= 11
 //[name] == smallcharm		&& [quality] == magic # [maxhp] >= 20 && [lightresist] >= 11
 //[name] == smallcharm		&& [quality] == magic # [maxhp] >= 20 && [poisonresist] >= 11
 [name] == smallcharm		&& [quality] == magic # [maxhp] >= 19 && [coldresist]+[fireresist]+[lightresist]+[poisonresist] >= 20
-[name] == smallcharm 		&& [quality] == magic # [maxhp] >= 15 && [tohit] >= 15 && [maxdamage] >= 3
+//[name] == smallcharm 		&& [quality] == magic # [maxhp] >= 15 && [tohit] >= 15 && [maxdamage] >= 3 // below High Rune value; see high-value.nip
 //[name] == smallcharm 		&& [quality] == magic # [maxhp] == 15 && [tohit] >= 20 && [maxdamage] >= 3
 //[name] == smallcharm 		&& [quality] == magic # [maxhp] == 20 && [tohit] >= 20 && [maxdamage] >= 3
 //[name] == smallcharm 		&& [quality] == magic # [maxhp] >= 20 && [tohit] >= 36
@@ -147,7 +147,7 @@
 [name] == smallcharm 		&& [quality] == magic # [maxhp] >= 20 && [lightmaxdam] >= 71
 [name] == smallcharm 		&& [quality] == magic # [maxhp] >= 20 && [coldmindam] >= 10 && [coldmaxdam] >= 20
 
-[name] == smallcharm 		&& [quality] == magic # [itemmagicbonus] >= 7
+//[name] == smallcharm 		&& [quality] == magic # [itemmagicbonus] >= 7 // below High Rune value; see high-value.nip
 //[name] == smallcharm 		&& [quality] == magic # [itemmagicbonus] >= 7 && [fireresist] >= 11
 //[name] == smallcharm 		&& [quality] == magic # [itemmagicbonus] >= 7 && [coldresist] >= 11
 //[name] == smallcharm 		&& [quality] == magic # [itemmagicbonus] >= 7 && [lightresist] >= 11

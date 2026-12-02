@@ -1,0 +1,40 @@
+// High-value items: things worth roughly a High Rune or more in online trade,
+// for any class or build. Kept (stashed) even when the character can't use them.
+
+// ---------- unique charms ----------
+[name] == smallcharm && [quality] == unique // Annihilus
+[name] == largecharm && [quality] == unique // Hellfire Torch (any class)
+[name] == grandcharm && [quality] == unique // Gheed's Fortune
+
+// ---------- grand charms: skillers with life or FHR, and the big damage GCs ----------
+[name] == grandcharm && [quality] == magic # ([fireskilltab]+[coldskilltab]+[lightningskilltab]+[palicombatskilltab]+[offensiveaurasskilltab]+[defensiveaurasskilltab]+[poisonandboneskilltab]+[cursesskilltab]+[necromancersummoningskilltab]+[warcriesskilltab]+[barbcombatskilltab]+[masteriesskilltab]+[elementalskilltab]+[shapeshiftingskilltab]+[druidsummoningskilltab]+[trapsskilltab]+[shadowdisciplinesskilltab]+[martialartsskilltab]+[javelinandspearskilltab]+[passiveandmagicskilltab]+[bowandcrossbowskilltab] >= 1) && [maxhp] >= 35 // skiller + life
+[name] == grandcharm && [quality] == magic # ([fireskilltab]+[coldskilltab]+[lightningskilltab]+[palicombatskilltab]+[offensiveaurasskilltab]+[defensiveaurasskilltab]+[poisonandboneskilltab]+[cursesskilltab]+[necromancersummoningskilltab]+[warcriesskilltab]+[barbcombatskilltab]+[masteriesskilltab]+[elementalskilltab]+[shapeshiftingskilltab]+[druidsummoningskilltab]+[trapsskilltab]+[shadowdisciplinesskilltab]+[martialartsskilltab]+[javelinandspearskilltab]+[passiveandmagicskilltab]+[bowandcrossbowskilltab] >= 1) && [fhr] >= 12 // skiller + 12 FHR
+[name] == grandcharm && [quality] == magic # [maxdamage] >= 10 && [tohit] >= 70 && [maxhp] >= 35 // 10/76/45 style damage GC
+
+// ---------- small charms ----------
+[name] == smallcharm && [quality] == magic # [maxhp] >= 20 && [fireresist] >= 5 && [coldresist] >= 5 && [lightresist] >= 5 && [poisonresist] >= 5 // 20 life / 5 all res
+[name] == smallcharm && [quality] == magic # [maxdamage] >= 3 && [tohit] >= 20 && [maxhp] >= 20 // 3/20/20
+[name] == smallcharm && [quality] == magic # [itemmagicbonus] >= 7 && [maxhp] >= 15 // MF + life
+[name] == smallcharm && [quality] == magic # [fhr] >= 5 && [fireresist] >= 5 && [coldresist] >= 5 && [lightresist] >= 5 && [poisonresist] >= 5 // 5 FHR / 5 all res
+
+// ---------- jewels ----------
+[name] == jewel && [quality] == magic # [enhanceddamage] >= 40 && [ias] >= 15 // 40/15
+[name] == jewel && [quality] == magic # [ias] >= 15 && [fireresist] >= 15 && [coldresist] >= 15 && [lightresist] >= 15 && [poisonresist] >= 15 // 15 IAS / 15 all res
+[name] == jewel && [quality] == rare # [fhr] >= 7 && [fireresist]+[coldresist]+[lightresist]+[poisonresist] >= 60 // FHR + resists
+[name] == jewel && [quality] == rare # [enhanceddamage] >= 30 && [ias] >= 15 && ([strength] >= 5 || [dexterity] >= 5 || [maxdamage] >= 15) // IAS/ED rare jewel
+
+// ---------- rare jewelry and circlets ----------
+[type] == amulet && [quality] == rare # [itemaddclassskills] >= 2 && [fcr] >= 10 // 2/10 amulet
+[type] == circlet && [quality] == rare # [itemaddclassskills] >= 2 && [fcr] >= 20 // 2/20 circlet
+[type] == circlet && [quality] == rare # [itemaddclassskills] >= 2 && [frw] >= 30 // 2/30 FRW circlet
+[type] == ring && [quality] == rare # [fcr] >= 10 && [strength] >= 10 && [dexterity] >= 10 // FCR + str/dex ring
+[type] == ring && [quality] == rare # [fcr] >= 10 && [maxhp] >= 30 && [fireresist]+[coldresist]+[lightresist]+[poisonresist] >= 30 // FCR + life + res ring
+[type] == ring && [quality] == rare # [lifeleech] >= 5 && [manaleech] >= 5 && [strength]+[dexterity] >= 20 // dual-leech ring
+
+// ---------- rare armor pieces ----------
+[type] == gloves && [quality] == rare # [ias] >= 20 && ([javelinandspearskilltab] >= 2 || [bowandcrossbowskilltab] >= 2 || [passiveandmagicskilltab] >= 2 || [martialartsskilltab] >= 2) // 2/20 gloves
+[type] == boots && [quality] == rare # [frw] >= 30 && [fhr] >= 10 && [fireresist]+[coldresist]+[lightresist]+[poisonresist] >= 60 // tri-res FRW/FHR boots
+
+// ---------- magic skill items ----------
+[type] == circlet && [quality] == magic # [itemaddclassskills] >= 2 && [frw] >= 30 // 2/30 magic circlet
+[type] == gloves && [quality] == magic # [ias] >= 20 && ([javelinandspearskilltab] >= 3 || [bowandcrossbowskilltab] >= 3 || [passiveandmagicskilltab] >= 3) // 3/20 gloves
