@@ -743,6 +743,17 @@ func MoveTo(toFunc func() (data.Position, bool), options ...step.MoveOption) err
 			adjustMinDist = false
 		}
 
+		// A found but empty path means the target is where we already stand;
+		// indexing it below would panic (path[-1]).
+		if len(path) == 0 {
+			if utils.IsSamePosition(to, targetPosition) {
+				return nil
+			}
+			previousTargetPosition = data.Position{} // recompute toward the next target
+			utils.Sleep(100)
+			continue
+		}
+
 		//We're not done yet, split the path into smaller segments
 		nextPosition := targetPosition
 		pathStep := 0
