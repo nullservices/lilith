@@ -155,7 +155,15 @@ outer:
 			if HasTPsAvailable() {
 				consecutiveNoFitTownTrips++
 				if consecutiveNoFitTownTrips > 1 {
-					// Prevent endless TP-town-TP loops when an item can never fit.
+					// A town trip did not make room for these items: skip them for
+					// the rest of the game. Without this, the next pickup check
+					// started over and went to town again, forever.
+					for _, i := range itemsToPickup {
+						if itemNeedsInventorySpace(i) && !itemFitsInventory(i) && !IsBlacklisted(i) {
+							ctx.CurrentGame.BlacklistedItems = append(ctx.CurrentGame.BlacklistedItems, i)
+							ctx.Logger.Info("Skipping item that does not fit even after a town trip", "item", string(i.Name))
+						}
+					}
 					ctx.Logger.Warn("No fitting items after a town cleanup; stopping pickup cycle to avoid loops.")
 					return nil
 				}
