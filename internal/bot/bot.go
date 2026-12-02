@@ -33,6 +33,10 @@ type Bot struct {
 	lastActivityTime      time.Time
 	lastKnownPosition     data.Position
 	lastPositionCheckTime time.Time
+	// healthErr is the chicken/death the health check stopped the bot for;
+	// the run it cut short is recorded with that reason.
+	healthErrMu sync.Mutex
+	healthErr   error
 	MuleManager
 }
 
@@ -90,6 +94,10 @@ func (b *Bot) getActivityData() (time.Time, data.Position, time.Time) {
 }
 
 func (b *Bot) Run(ctx context.Context, firstRun bool, runs []run.Run) error {
+	b.healthErrMu.Lock()
+	b.healthErr = nil // per game
+	b.healthErrMu.Unlock()
+
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	g, ctx := errgroup.WithContext(ctx)
@@ -174,6 +182,9 @@ func (b *Bot) Run(ctx context.Context, firstRun bool, runs []run.Run) error {
 				err = b.ctx.HealthManager.HandleHealthAndMana()
 				if err != nil {
 					b.ctx.Logger.Info("HealthManager: Detected critical error (chicken/death), stopping bot.", "error", err.Error())
+					b.healthErrMu.Lock()
+					b.healthErr = err
+					b.healthErrMu.Unlock()
 					cancel()
 					b.Stop()
 					return err
@@ -458,6 +469,13 @@ func (b *Bot) Run(ctx context.Context, firstRun bool, runs []run.Run) error {
 
 				var runFinishReason event.FinishReason
 				if err != nil {
+					// The health check stops the run from outside on a chicken
+					// or death; use its reason instead of the run's own error.
+					b.healthErrMu.Lock()
+					if b.healthErr != nil {
+						err = b.healthErr
+					}
+					b.healthErrMu.Unlock()
 					switch {
 					case errors.Is(err, health.ErrChicken):
 						runFinishReason = event.FinishedChicken

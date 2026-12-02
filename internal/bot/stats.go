@@ -53,8 +53,19 @@ func (h *StatsHandler) Handle(_ context.Context, e event.Event) error {
 
 	case event.GameFinishedEvent:
 		if len(h.stats.Games) > 0 {
-			h.stats.Games[len(h.stats.Games)-1].FinishedAt = evt.OccurredAt()
-			h.stats.Games[len(h.stats.Games)-1].Reason = evt.Reason
+			g := &h.stats.Games[len(h.stats.Games)-1]
+			g.FinishedAt = evt.OccurredAt()
+			g.Reason = evt.Reason
+			// A chicken or death is detected by the health check, which stops
+			// the run from outside: the run itself ends as a generic error.
+			// Attribute the game's reason to the run it cut short, so the
+			// dashboard counters (which count runs) include it.
+			switch evt.Reason {
+			case event.FinishedChicken, event.FinishedMercChicken, event.FinishedDied:
+				if n := len(g.Runs); n > 0 && g.Runs[n-1].Reason != evt.Reason {
+					g.Runs[n-1].Reason = evt.Reason
+				}
+			}
 		}
 
 	case event.RunStartedEvent:
