@@ -61,7 +61,19 @@ func ReturnTown() error {
 		}
 		return err
 	}
-	portal, found := ctx.Data.Objects.FindOne(object.TownPortal)
+	// Take the nearest town portal: an older one from an earlier trip can
+	// still stand across the area (behind the monsters that caused this
+	// trip), while the new one is at the character's feet.
+	var portal data.Object
+	found := false
+	for _, o := range ctx.Data.Objects {
+		if o.Name != object.TownPortal {
+			continue
+		}
+		if !found || ctx.PathFinder.DistanceFromMe(o.Position) < ctx.PathFinder.DistanceFromMe(portal.Position) {
+			portal, found = o, true
+		}
+	}
 	if !found {
 		// If portal not found, check if we died
 		if errCheck := checkPlayerDeathForTP(ctx); errCheck != nil {
@@ -71,7 +83,9 @@ func ReturnTown() error {
 	}
 
 	if err := step.MoveTo(portal.Position, step.WithIgnoreMonsters()); err != nil {
-		return err
+		// Monsters can block the last steps; the interaction below walks
+		// and clicks on its own, so try it instead of ending the game.
+		ctx.Logger.Debug("Walk to the town portal failed, trying to click it anyway", "error", err)
 	}
 
 	initialInteractionErr := InteractObject(portal, func() bool {
