@@ -300,6 +300,15 @@ func (a Leveling) act2() error {
 	}
 
 	if a.ctx.Data.Quests[quest.Act2TheSummoner].Completed() && a.ctx.Data.Quests[quest.Act2TheSevenTombs].NotStarted() {
+		// Strong enough for Duriel: combine the staff and go straight to the
+		// true tomb. Clearing all seven tombs first could not finish within
+		// the game time limit for a walking character, so every game started
+		// the tomb farm over and Duriel was never reached.
+		if lvl, _ := a.ctx.Data.PlayerUnit.FindStat(stat.Level, 0); lvl.Value >= 24 && a.ctx.CharacterCfg.Character.Class != "necromancer" {
+			a.ctx.Logger.Info("Summoner done: combining the Horadric Staff and going to Duriel", "level", lvl.Value)
+			a.prepareStaff()
+			return a.duriel()
+		}
 		err := NewTalRashaTombs().Run(nil)
 		if err != nil {
 			return err
