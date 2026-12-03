@@ -350,8 +350,10 @@ func (s PaladinLeveling) KillAndariel() error {
 		numOfAttacks := 5
 		if s.Data.PlayerUnit.Skills[skill.BlessedHammer].Level > 0 {
 			step.PrimaryAttack(andariel.UnitID, numOfAttacks, false, step.Distance(2, 7), step.EnsureAura(skill.Concentration))
-			s.Logger.Debug("Performing random movement to reposition.")
-			s.PathFinder.RandomMovement()
+			// Reposition toward open ground NEAR Andariel for the hammer spiral.
+			// A random step here can wander out of her chamber and lose her,
+			// burning the whole kill timeout ("Andariel not found").
+			moveToOpenHammerSpot(s.Context, andariel.Position)
 			time.Sleep(time.Millisecond * 250)
 		} else {
 			if s.Data.PlayerUnit.Skills[skill.Zeal].Level > 0 {
@@ -390,8 +392,9 @@ func (s PaladinLeveling) KillDuriel() error {
 		numOfAttacks := 5
 		if s.Data.PlayerUnit.Skills[skill.BlessedHammer].Level > 0 {
 			step.PrimaryAttack(duriel.UnitID, numOfAttacks, false, step.Distance(2, 7), step.EnsureAura(skill.Concentration))
-			s.Logger.Debug("Performing random movement to reposition.")
-			s.PathFinder.RandomMovement()
+			// Reposition on open ground near the boss for the hammer spiral; a
+			// random step can wander off and lose the target (kill timeout).
+			moveToOpenHammerSpot(s.Context, duriel.Position)
 			time.Sleep(time.Millisecond * 250)
 		} else {
 			if s.Data.PlayerUnit.Skills[skill.Zeal].Level > 0 {
@@ -453,8 +456,9 @@ func (s PaladinLeveling) KillMephisto() error {
 		numOfAttacks := 5
 		if s.Data.PlayerUnit.Skills[skill.BlessedHammer].Level > 0 {
 			step.PrimaryAttack(mephisto.UnitID, numOfAttacks, false, step.Distance(2, 7), step.EnsureAura(skill.Concentration))
-			s.Logger.Debug("Performing random movement to reposition.")
-			s.PathFinder.RandomMovement()
+			// Reposition on open ground near the boss for the hammer spiral; a
+			// random step can wander off and lose the target (kill timeout).
+			moveToOpenHammerSpot(s.Context, mephisto.Position)
 			time.Sleep(time.Millisecond * 250)
 		} else {
 			if s.Data.PlayerUnit.Skills[skill.Zeal].Level > 0 {
@@ -496,8 +500,9 @@ func (s PaladinLeveling) KillIzual() error {
 		numOfAttacks := 5
 		if s.Data.PlayerUnit.Skills[skill.BlessedHammer].Level > 0 {
 			step.PrimaryAttack(izual.UnitID, numOfAttacks, false, step.Distance(2, 7), step.EnsureAura(skill.Concentration))
-			s.Logger.Debug("Performing random movement to reposition.")
-			s.PathFinder.RandomMovement()
+			// Reposition on open ground near the boss for the hammer spiral; a
+			// random step can wander off and lose the target (kill timeout).
+			moveToOpenHammerSpot(s.Context, izual.Position)
 			time.Sleep(time.Millisecond * 250)
 		} else {
 			if s.Data.PlayerUnit.Skills[skill.Zeal].Level > 0 {
@@ -606,8 +611,9 @@ func (s PaladinLeveling) KillBaal() error {
 		numOfAttacks := 5
 		if s.Data.PlayerUnit.Skills[skill.BlessedHammer].Level > 0 {
 			step.PrimaryAttack(baal.UnitID, numOfAttacks, false, step.Distance(2, 7), step.EnsureAura(skill.Concentration))
-			s.Logger.Debug("Performing random movement to reposition.")
-			s.PathFinder.RandomMovement()
+			// Reposition on open ground near the boss for the hammer spiral; a
+			// random step can wander off and lose the target (kill timeout).
+			moveToOpenHammerSpot(s.Context, baal.Position)
 			time.Sleep(time.Millisecond * 250)
 		} else {
 			if s.Data.PlayerUnit.Skills[skill.Zeal].Level > 0 {
