@@ -246,6 +246,10 @@ func New(logger *slog.Logger, manager *bot.SupervisorManager, scheduler *bot.Sch
 			switch run {
 			case string(config.SoloPlayRun):
 				return "SoloPlay"
+			case string(config.NightmareMFRun):
+				return "Nightmare MF"
+			case string(config.HellMFRun):
+				return "Hell MF"
 			case string(config.OrgansRun):
 				return "Uber (Organs)"
 			case string(config.PandemoniumRun):

@@ -63,13 +63,55 @@ func BuildRuns(cfg *config.CharacterCfg, runs []string) (builtRuns []Run) {
 		}
 	}
 
-	for _, run := range runs {
+	for _, run := range expandMetaRuns(runs) {
 		if runInterface := BuildRun(run); runInterface != nil {
 			builtRuns = append(builtRuns, runInterface)
 		}
 	}
 
 	return builtRuns
+}
+
+// mfNightmareSpots / mfHellSpots are the curated magic-find circuits, ordered
+// by act to minimise waypoint travel. The difficulty is set by the character
+// config; these lists just pick the spots worth running at each difficulty.
+var (
+	mfNightmareSpots = []string{
+		string(config.CountessRun),   // Act 1 - runes
+		string(config.AndarielRun),   // Act 1 - quick boss, good uniques
+		string(config.MephistoRun),   // Act 3 - the staple MF boss
+		string(config.EldritchRun),   // Act 5 - fast pack right outside town
+		string(config.PindleskinRun), // Act 5 - super fast, repeatable
+	}
+	mfHellSpots = []string{
+		string(config.CountessRun),       // Act 1 - runes
+		string(config.AndarielRun),       // Act 1 - quick boss
+		string(config.PitRun),            // Act 1 - level 85, top unique pool
+		string(config.AncientTunnelsRun), // Act 2 - level 85, safe density
+		string(config.MephistoRun),       // Act 3 - the staple MF boss
+		string(config.TravincalRun),      // Act 3 - gold + high runes
+		string(config.EldritchRun),       // Act 5 - fast pack
+		string(config.PindleskinRun),     // Act 5 - super fast
+		string(config.NihlathakRun),      // Act 5 - keys + gear
+	}
+)
+
+// expandMetaRuns replaces the magic-find meta-routes (nightmare_mf / hell_mf)
+// with their spot lists so each spot runs as a first-class run with the
+// standard town routines and error handling, rather than a bespoke loop.
+func expandMetaRuns(runs []string) []string {
+	out := make([]string, 0, len(runs))
+	for _, r := range runs {
+		switch r {
+		case string(config.NightmareMFRun):
+			out = append(out, mfNightmareSpots...)
+		case string(config.HellMFRun):
+			out = append(out, mfHellSpots...)
+		default:
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 func BuildRun(run string) Run {

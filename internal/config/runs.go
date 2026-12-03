@@ -4,6 +4,8 @@ type Run string
 
 const (
 	SoloPlayRun         Run = "soloplay"
+	NightmareMFRun      Run = "nightmare_mf"
+	HellMFRun           Run = "hell_mf"
 	CountessRun         Run = "countess"
 	AndarielRun         Run = "andariel"
 	AncientTunnelsRun   Run = "ancient_tunnels"
@@ -84,6 +86,8 @@ type LevelingRunInfo struct {
 
 var AvailableRuns = map[Run]interface{}{
 	SoloPlayRun:         nil,
+	NightmareMFRun:      nil,
+	HellMFRun:           nil,
 	CountessRun:         nil,
 	AndarielRun:         nil,
 	AncientTunnelsRun:   nil,
