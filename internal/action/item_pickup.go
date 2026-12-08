@@ -151,6 +151,19 @@ outer:
 			}
 		}
 
+		// Nothing fit. Before a town trip or giving up, try to make room by
+		// dropping surplus inventory potions for the most valuable wanted item.
+		if itemToPickup.UnitID == 0 {
+			for _, i := range itemsToPickup {
+				if itemNeedsInventorySpace(i) && !itemFitsInventory(i) && !IsBlacklisted(i) {
+					if freeInventorySpaceByDroppingPotions(i) {
+						itemToPickup = i
+					}
+					break
+				}
+			}
+		}
+
 		if itemToPickup.UnitID == 0 {
 			if debugPickit {
 				ctx.Logger.Debug("No fitting items found for pickup after filtering.")
@@ -720,6 +733,60 @@ func IsBlacklisted(itm data.Item) bool {
 		}
 	}
 	return false
+}
+
+// freeInventorySpaceByDroppingPotions drops surplus Healing/Mana potions from
+// the inventory grid to make room for a genuinely wanted non-potion item when
+// the pack is full and a town trip is not possible (the "Inventory is full and
+// NO Town Portals" dead end). It keeps a small reserve so the belt can still be
+// refilled, respects locked cells, and never drops rejuvenations. Returns
+// whether the target item now fits.
+func freeInventorySpaceByDroppingPotions(target data.Item) bool {
+	ctx := context.Get()
+	if itemFitsInventory(target) {
+		return true
+	}
+	if target.IsPotion() { // never sacrifice potions to make room for a potion
+		return false
+	}
+	ctx.RefreshInventory()
+
+	lock := ctx.CharacterCfg.Inventory.InventoryLock
+	unlocked := func(p data.Position) bool {
+		return p.Y >= 0 && p.Y < len(lock) && p.X >= 0 && p.X < len(lock[p.Y]) && lock[p.Y][p.X] != 0
+	}
+
+	var droppable []data.Item
+	for _, it := range ctx.Data.Inventory.ByLocation(item.LocationInventory) {
+		if it.IsRejuvPotion() { // rejuvs are valuable; keep them
+			continue
+		}
+		if (it.IsHealingPotion() || it.IsManaPotion()) && unlocked(it.Position) {
+			droppable = append(droppable, it)
+		}
+	}
+
+	const reserve = 2 // leave a couple of potions for belt refills
+	if len(droppable) <= reserve {
+		return false
+	}
+	for i, it := range droppable {
+		if itemFitsInventory(target) {
+			break
+		}
+		if len(droppable)-i <= reserve {
+			break
+		}
+		ctx.Logger.Info("Dropping surplus potion to free inventory space",
+			"potion", string(it.Name), "for", string(target.Name))
+		blacklistItem(it)
+		if err := DropInventoryItem(it); err != nil {
+			ctx.Logger.Debug("Failed to drop potion while freeing space", "error", err)
+			continue
+		}
+		ctx.RefreshInventory()
+	}
+	return itemFitsInventory(target)
 }
 
 // dropStrayAmmo drops arrows or bolts that ended up in the inventory: the
