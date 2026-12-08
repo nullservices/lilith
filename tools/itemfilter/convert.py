@@ -29,6 +29,12 @@ except ImportError:
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ALIASES_GO = os.path.join(ROOT, "third_party", "d2go", "pkg", "nip", "aliases.go")
+ITEMS_GO = os.path.join(ROOT, "third_party", "d2go", "pkg", "data", "item", "items.go")
+
+# Compound operators d2-manager supports that NIP cannot express (NIP has no
+# "N of M matched" count operator). Entries using these are emitted commented
+# out for the user to translate by hand rather than silently converted wrong.
+UNSUPPORTED = {"at_least", "any_of", "all_of", "item_addskill_tab"}
 
 # d2-manager stat keys whose underscore-stripped form is NOT the NIP alias.
 STAT_SPECIAL = {
@@ -58,6 +64,22 @@ def load_nip_aliases():
     return set(re.findall(r'"([a-z0-9_]+)":', txt))
 
 
+def load_item_codes():
+    """Map every base-item code (Code/NormalCode/UberCode/UltraCode) to the
+    normalized base name, so rares/magic/bases codes resolve to NIP [name]."""
+    codes = {}
+    try:
+        txt = open(ITEMS_GO, encoding="utf-8").read()
+    except OSError:
+        return codes
+    for m in re.finditer(r'\{Name:\s*"([^"]+)",(.*)$', txt, re.M):
+        name, rest = m.group(1), m.group(2)
+        norm = nip_name(name)
+        for c in re.findall(r'(?:Code|NormalCode|UberCode|UltraCode):\s*"([a-z0-9]{2,4})"', rest):
+            codes.setdefault(c, norm)
+    return codes
+
+
 def nip_name(s):
     return re.sub(r"[^a-z0-9]", "", s.lower())
 
@@ -76,6 +98,15 @@ def stat_clause(entry, aliases, warnings):
             continue
         if not isinstance(val, dict) or "min" not in val:
             continue
+        # d2-manager allows a threshold on a sum of stats, e.g.
+        # "coldresist+fireresist+lightresist: {min: 60}" -> NIP arithmetic.
+        if "+" in key:
+            comps = [map_stat(k, aliases) for k in key.split("+")]
+            if any(c is None for c in comps):
+                warnings.add(key)
+                continue
+            parts.append("(" + " + ".join(f"[{c}]" for c in comps) + f") >= {val['min']}")
+            continue
         alias = map_stat(key, aliases)
         if alias is None:
             warnings.add(key)
@@ -84,8 +115,20 @@ def stat_clause(entry, aliases, warnings):
     return parts
 
 
-def convert(doc, aliases):
-    lines, warnings, skipped = [], set(), {}
+def socket_clause(entry):
+    """item_numsockets (int, or a list of allowed counts) -> NIP [sockets]."""
+    ns = entry.get("item_numsockets")
+    if ns is None:
+        return []
+    if isinstance(ns, list):
+        opts = " || ".join(f"[sockets] == {int(n)}" for n in ns)
+        return [f"({opts})"]
+    return [f"[sockets] == {int(ns)}"]
+
+
+def convert(doc, aliases, item_codes):
+    lines, warnings, skipped, deferred = [], set(), {}, {}
+    type_quality = {"rares": "rare", "magic": "magic", "bases": "normal"}
     for cat, entries in (doc or {}).items():
         if not isinstance(entries, list):
             continue
@@ -104,7 +147,24 @@ def convert(doc, aliases):
                     lines.append(f"[type] == {nip_name(q)}gem")
             continue
         if cat in BY_TYPE:
-            skipped[cat] = len(entries)
+            tq = type_quality[cat]
+            lines.append(f"// {cat} (match by base type)")
+            for e in entries:
+                label = e.get("name", "")
+                compound = [k for k in e if k in UNSUPPORTED]
+                if compound:
+                    deferred[cat] = deferred.get(cat, 0) + 1
+                    lines.append(f"// TODO [{', '.join(compound)} not expressible in NIP]: {label}")
+                    continue
+                allc = stat_clause(e, aliases, warnings) + socket_clause(e)
+                for c in e.get("codes", []):
+                    bn = item_codes.get(c)
+                    if not bn:
+                        warnings.add(f"basecode:{c}")
+                        continue
+                    sel = f"[name] == {bn} && [quality] == {tq}"
+                    rule = sel + ("  # " + " && ".join(allc) if allc else "")
+                    lines.append(f"{rule}   // {label}")
             continue
         if cat not in QUALITY:
             continue
@@ -118,7 +178,7 @@ def convert(doc, aliases):
             clauses = stat_clause(e, aliases, warnings)
             rule = sel + ("  # " + " && ".join(clauses) if clauses else "")
             lines.append(f"{rule}   // {name}")
-    return lines, warnings, skipped
+    return lines, warnings, deferred
 
 
 def main():
@@ -131,7 +191,7 @@ def main():
     aliases = load_nip_aliases()
     if aliases is None:
         print("warning: could not read NIP aliases.go; stat names not validated")
-    lines, warnings, skipped = convert(doc, aliases)
+    lines, warnings, deferred = convert(doc, aliases, load_item_codes())
 
     header = ("// Generated from a d2-manager itemfilter by tools/itemfilter/convert.py.\n"
               "// Drop it into a character's pickit folder (e.g. config/<char>/pickit/).\n")
@@ -145,8 +205,9 @@ def main():
     if warnings:
         print(f"\n[!] {len(warnings)} stat key(s) had no NIP alias (dropped): "
               f"{sorted(warnings)}", file=sys.stderr)
-    if skipped:
-        print(f"[i] skipped base-type categories (need a base-code table): {skipped}",
+    if deferred:
+        print(f"[i] {sum(deferred.values())} compound rule(s) left as // TODO "
+              f"(at_least/any_of/all_of have no NIP equivalent): {deferred}",
               file=sys.stderr)
 
 
