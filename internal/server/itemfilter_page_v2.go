@@ -1,6 +1,6 @@
 package server
 
-// itemFilterEditorHTMLv2 is the structured drill-down menu:
+// itemFilterEditorHTMLv2 is the structured loot-filter drill-down menu:
 // category tabs, searchable per-category item lists from lilith's pickit
 // catalog, per-item enable toggle + stat-threshold conditions. It round-trips
 // the filter as JSON through /api/itemfilter (Go handles YAML<->JSON).
@@ -33,11 +33,14 @@ button{cursor:pointer}button.primary{background:var(--gold);color:#201a0c;border
 .cond{display:flex;gap:8px;align-items:center;margin:4px 0}.cond select{flex:1;max-width:320px}.cond input{width:90px}
 .cond .rm{color:var(--err);cursor:pointer;border:none;background:none;font-size:16px}
 .add{color:var(--gold);cursor:pointer;background:none;border:1px dashed var(--line);border-radius:6px;padding:4px 10px;font-size:12px}
+.grphd{margin:16px 0 4px;color:var(--gold);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);padding-bottom:4px}
+.grphd .gn{color:var(--sub);font-weight:400;text-transform:none}
+.item .tier{color:var(--sub);font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 7px}
 </style></head>
 <body>
 <header>
   <h1>Item Filter</h1>
-  <span class="muted">loot drill-down</span>
+  <span class="muted">Per-character loot filter</span>
   <span style="flex:1"></span>
   <input id="sup" placeholder="character" style="width:160px">
   <button id="load">Load</button>
@@ -46,7 +49,8 @@ button{cursor:pointer}button.primary{background:var(--gold);color:#201a0c;border
 </header>
 <div class="tabs" id="tabs"></div>
 <div class="bar">
-  <input id="search" placeholder="Search items..." style="flex:1;max-width:360px">
+  <input id="search" placeholder="Search items..." style="flex:1;max-width:320px">
+  <select id="groupby"><option value="type">Group: Item type</option><option value="tier">Group: Tier</option><option value="none">Group: None</option></select>
   <label class="muted"><input type="checkbox" id="enabledOnly"> enabled only</label>
   <span id="count" class="muted"></span>
 </div>
@@ -71,6 +75,12 @@ if(preSel)$("sup").value=preSel;
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
 function sect(){return CATS[state.active].sect;}
+function tierLabel(l){l=l||0;if(!l)return "Other";if(l>=58)return "Elite";if(l>=30)return "Exceptional";return "Normal";}
+function groupKey(gb,it){return gb==="tier"?tierLabel(it.itemLevel):(it.type||"other");}
+function sortGroups(gb,keys){
+ if(gb==="tier"){var o=["Normal","Exceptional","Elite","Other"];return keys.sort(function(a,b){return o.indexOf(a)-o.indexOf(b);});}
+ return keys.sort();
+}
 
 function renderTabs(){
  $("tabs").innerHTML=CATS.map(function(c,i){
@@ -98,7 +108,18 @@ function renderList(){
    return true;
   });
   $("count").textContent=rows.length+" of "+items.length;
-  $("list").innerHTML=rows.map(function(it){return itemRow(it,s);}).join("") || "<div class=\"muted\" style=\"padding:20px 0\">No items.</div>";
+  var gb=$("groupby").value, html="";
+  if(gb==="none"){
+   html=rows.map(function(it){return itemRow(it,s);}).join("");
+  }else{
+   var groups={};
+   rows.forEach(function(it){var k=groupKey(gb,it);(groups[k]=groups[k]||[]).push(it);});
+   sortGroups(gb,Object.keys(groups)).forEach(function(k){
+    html+="<div class=\"grphd\">"+esc(k)+" <span class=\"gn\">("+groups[k].length+")</span></div>";
+    html+=groups[k].map(function(it){return itemRow(it,s);}).join("");
+   });
+  }
+  $("list").innerHTML=html || "<div class=\"muted\" style=\"padding:20px 0\">No items.</div>";
   wire(items,s);
  });
 }
@@ -107,7 +128,9 @@ function itemRow(it,s){
  var on=!!state.filter[s][it.name];
  var h="<div class=\"item\" data-nm=\""+esc(it.name)+"\"><div class=\"hd\">"+
   "<label class=\"sw\"><input type=\"checkbox\" class=\"tg\" "+(on?"checked":"")+"><span></span></label>"+
-  "<div class=\"nm\">"+esc(it.name)+"</div><div class=\"ty\">"+esc(it.type||"")+"</div></div>";
+  "<div class=\"nm\">"+esc(it.name)+"</div>"+
+  (it.itemLevel?"<span class=\"tier\">"+esc(tierLabel(it.itemLevel))+" "+it.itemLevel+"</span>":"")+
+  "<div class=\"ty\">"+esc(it.type||"")+"</div></div>";
  if(on)h+=condBlock(it,s);
  return h+"</div>";
 }
@@ -182,7 +205,7 @@ function save(){
 }
 
 $("load").onclick=loadChar;$("save").onclick=save;
-$("search").oninput=renderList;$("enabledOnly").onchange=renderList;
+$("search").oninput=renderList;$("enabledOnly").onchange=renderList;$("groupby").onchange=renderList;
 renderTabs();
 if($("sup").value)loadChar(); else renderList();
 </script>

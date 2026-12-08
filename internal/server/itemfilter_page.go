@@ -2,7 +2,7 @@ package server
 
 import "net/http"
 
-// itemFilterEditorPage serves the item-filter menu: a
+// itemFilterEditorPage serves the structured item-filter menu: a
 // per-character category drill-down (uniques/sets/rares/magic/runes/gems/bases)
 // that compiles and applies the filter through /api/itemfilter. Self-contained
 // so it needs no embedded template. The page markup is itemFilterEditorHTMLv2.
