@@ -103,6 +103,7 @@ func (w warlockCore) canDash() bool {
 func (w warlockCore) killBossWith(bossNPC npc.ID, timeout time.Duration, attack func(id data.UnitID)) error {
 	w.Logger.Info(fmt.Sprintf("Starting kill sequence for %v...", bossNPC))
 	start := time.Now()
+	lastSeen := time.Now()
 	for {
 		context.Get().PauseIfNotPriority()
 		if time.Since(start) > timeout {
@@ -113,9 +114,15 @@ func (w warlockCore) killBossWith(bossNPC npc.ID, timeout time.Duration, attack 
 		}
 		boss, found := w.Data.Monsters.FindOne(bossNPC, data.MonsterTypeUnique)
 		if !found {
+			// Give up after a short grace instead of idling the whole timeout
+			// when the boss never comes into range.
+			if time.Since(lastSeen) > 30*time.Second {
+				return fmt.Errorf("%v timeout", bossNPC)
+			}
 			time.Sleep(time.Second)
 			continue
 		}
+		lastSeen = time.Now()
 		if boss.Stats[stat.Life] <= 0 {
 			w.Logger.Info(fmt.Sprintf("%v has been defeated.", bossNPC))
 			return nil

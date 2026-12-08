@@ -207,6 +207,9 @@ func drillExits(grid *Grid, exitPositions []data.Position) {
 }
 
 func (g *Grid) RelativePosition(p data.Position) data.Position {
+	if g == nil {
+		return p
+	}
 	return data.Position{
 		X: p.X - g.OffsetX,
 		Y: p.Y - g.OffsetY,
@@ -214,6 +217,12 @@ func (g *Grid) RelativePosition(p data.Position) data.Position {
 }
 
 func (g *Grid) IsWalkable(p data.Position) bool {
+	// Some areas (e.g. Duriel's Lair) can have no generated grid; treat a
+	// missing grid as non-walkable instead of nil-panicking in callers like
+	// LineOfSight during item pickup.
+	if g == nil {
+		return false
+	}
 	p = g.RelativePosition(p)
 	if p.X < 0 || p.X >= g.Width || p.Y < 0 || p.Y >= g.Height {
 		return false

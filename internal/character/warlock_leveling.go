@@ -310,6 +310,7 @@ func (s WarlockLeveling) SkillPoints() []skill.ID {
 func (s WarlockLeveling) killBoss(bossNPC npc.ID, timeout time.Duration) error {
 	s.Logger.Info(fmt.Sprintf("Starting kill sequence for %v...", bossNPC))
 	startTime := time.Now()
+	lastSeen := time.Now()
 	for {
 		context.Get().PauseIfNotPriority()
 
@@ -325,9 +326,18 @@ func (s WarlockLeveling) killBoss(bossNPC npc.ID, timeout time.Duration) error {
 
 		boss, found := s.Data.Monsters.FindOne(bossNPC, data.MonsterTypeUnique)
 		if !found {
+			// Don't idle for the whole timeout when the boss never comes into
+			// range (approach fell short, or we were knocked/warped away). Give
+			// up after a short grace so the game restarts instead of burning
+			// minutes doing nothing.
+			if time.Since(lastSeen) > 30*time.Second {
+				s.Logger.Error(fmt.Sprintf("%v not found after 30s in range; giving up.", bossNPC))
+				return fmt.Errorf("%v timeout", bossNPC)
+			}
 			time.Sleep(time.Second)
 			continue
 		}
+		lastSeen = time.Now()
 
 		if boss.Stats[stat.Life] <= 0 {
 			s.Logger.Info(fmt.Sprintf("%v has been defeated.", bossNPC))
