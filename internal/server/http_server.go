@@ -990,6 +990,7 @@ func (s *HttpServer) Listen(port int) error {
 
 	// Pickit Editor routes
 	http.HandleFunc("/pickit-editor", s.pickitEditorPage)
+	http.HandleFunc("/itemfilter-editor", s.itemFilterEditorPage)
 	http.HandleFunc("/sequence-editor", s.sequenceEditorPage)
 	http.HandleFunc("/api/pickit/items", s.pickitAPI.handleGetItems)
 	http.HandleFunc("/api/pickit/items/search", s.pickitAPI.handleSearchItems)
