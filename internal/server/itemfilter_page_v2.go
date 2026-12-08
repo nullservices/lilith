@@ -42,8 +42,8 @@ button{cursor:pointer}button.primary{background:var(--gold);color:#201a0c;border
   <h1>Item Filter</h1>
   <span class="muted">Per-character loot filter</span>
   <span style="flex:1"></span>
-  <input id="sup" placeholder="character" style="width:160px">
-  <button id="load">Load</button>
+  <label class="muted">Character</label>
+  <select id="sup" style="min-width:160px;max-width:220px"></select>
   <button class="primary" id="save">Compile &amp; Apply</button>
   <a href="/" style="margin-left:8px">&larr; Dashboard</a>
 </header>
@@ -71,7 +71,15 @@ var META={name:1,codes:1,quality:1,min_tier:1,max_tier:1,silent:1,notify:1};
 var state={active:0,filter:{},catalog:{}};
 var params=new URLSearchParams(location.search);
 var preSel=params.get("supervisor")||(function(){try{return localStorage.getItem("lilith.selected")||"";}catch(e){return "";}})();
-if(preSel)$("sup").value=preSel;
+function populateChars(){
+ fetch("/initial-data?skipAutoStartPrompt=true").then(function(r){return r.json();}).then(function(d){
+  var names=(d&&d.supervisors)||(d&&d.Status?Object.keys(d.Status):[])||[];
+  $("sup").innerHTML=names.map(function(n){return "<option"+(n===preSel?" selected":"")+">"+esc(n)+"</option>";}).join("");
+  if(!$("sup").value&&names.length)$("sup").value=names[0];
+  renderTabs();
+  if($("sup").value)loadChar(); else renderList();
+ }).catch(function(){renderTabs();renderList();});
+}
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
 function sect(){return CATS[state.active].sect;}
@@ -204,9 +212,8 @@ function save(){
  }).catch(function(e){$("report").innerHTML="<div class=\"e\">"+esc(e)+"</div>";});
 }
 
-$("load").onclick=loadChar;$("save").onclick=save;
+$("sup").onchange=loadChar;$("save").onclick=save;
 $("search").oninput=renderList;$("enabledOnly").onchange=renderList;$("groupby").onchange=renderList;
-renderTabs();
-if($("sup").value)loadChar(); else renderList();
+populateChars();
 </script>
 </body></html>`
