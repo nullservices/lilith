@@ -33,9 +33,17 @@ button{cursor:pointer}button.primary{background:var(--gold);color:#201a0c;border
 .cond{display:flex;gap:8px;align-items:center;margin:4px 0}.cond select{flex:1;max-width:320px}.cond input{width:90px}
 .cond .rm{color:var(--err);cursor:pointer;border:none;background:none;font-size:16px}
 .add{color:var(--gold);cursor:pointer;background:none;border:1px dashed var(--line);border-radius:6px;padding:4px 10px;font-size:12px}
-.grphd{margin:16px 0 4px;color:var(--gold);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);padding-bottom:4px}
-.grphd .gn{color:var(--sub);font-weight:400;text-transform:none}
-.item .tier{color:var(--sub);font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+details.sec{margin:1px 0}
+details.sec>summary{cursor:pointer;list-style:none;user-select:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .gn{color:var(--sub);font-weight:400;text-transform:none}
+details.sec>summary:before{content:"\25B8";display:inline-block;width:14px;color:var(--sub);font-size:11px}
+details.sec[open]>summary:before{content:"\25BE"}
+details.tier>summary{margin:14px 0 2px;color:var(--gold);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);padding:5px 0}
+details.slot{margin-left:14px}
+details.slot>summary{margin:6px 0 2px;color:var(--txt);font-size:12.5px}
+details.slot>.item{margin-left:8px}
+.item .ilvl{color:var(--sub);font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 7px}
 </style></head>
 <body>
 <header>
@@ -50,7 +58,8 @@ button{cursor:pointer}button.primary{background:var(--gold);color:#201a0c;border
 <div class="tabs" id="tabs"></div>
 <div class="bar">
   <input id="search" placeholder="Search items..." style="flex:1;max-width:320px">
-  <select id="groupby"><option value="type">Group: Item type</option><option value="tier">Group: Tier</option><option value="none">Group: None</option></select>
+  <button id="expand" title="Expand all">Expand</button>
+  <button id="collapse" title="Collapse all">Collapse</button>
   <label class="muted"><input type="checkbox" id="enabledOnly"> enabled only</label>
   <span id="count" class="muted"></span>
 </div>
@@ -83,11 +92,24 @@ function populateChars(){
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
 function sect(){return CATS[state.active].sect;}
+var closed={};
 function tierLabel(l){l=l||0;if(!l)return "Other";if(l>=58)return "Elite";if(l>=30)return "Exceptional";return "Normal";}
-function groupKey(gb,it){return gb==="tier"?tierLabel(it.itemLevel):(it.type||"other");}
-function sortGroups(gb,keys){
- if(gb==="tier"){var o=["Normal","Exceptional","Elite","Other"];return keys.sort(function(a,b){return o.indexOf(a)-o.indexOf(b);});}
- return keys.sort();
+function tierOrder(keys){var o=["Normal","Exceptional","Elite","Other"];return keys.sort(function(a,b){return o.indexOf(a)-o.indexOf(b);});}
+function bindSecs(){
+ [].forEach.call($("list").querySelectorAll("details.sec"),function(d){
+  d.ontoggle=function(){var k=d.dataset.k;if(d.open)delete closed[k];else closed[k]=1;};
+ });
+}
+function setAll(open){
+ var s=sect();
+ catalog(function(items){
+  items.forEach(function(it){
+   var t=tierLabel(it.itemLevel),sl=(it.type||"other");
+   if(open){delete closed["tier:"+t];delete closed["slot:"+t+"/"+sl];}
+   else{closed["tier:"+t]=1;closed["slot:"+t+"/"+sl]=1;}
+  });
+  renderList();
+ });
 }
 
 function renderTabs(){
@@ -116,19 +138,27 @@ function renderList(){
    return true;
   });
   $("count").textContent=rows.length+" of "+items.length;
-  var gb=$("groupby").value, html="";
-  if(gb==="none"){
-   html=rows.map(function(it){return itemRow(it,s);}).join("");
-  }else{
-   var groups={};
-   rows.forEach(function(it){var k=groupKey(gb,it);(groups[k]=groups[k]||[]).push(it);});
-   sortGroups(gb,Object.keys(groups)).forEach(function(k){
-    html+="<div class=\"grphd\">"+esc(k)+" <span class=\"gn\">("+groups[k].length+")</span></div>";
-    html+=groups[k].map(function(it){return itemRow(it,s);}).join("");
+  // Tier > Slot > Item tree.
+  var tiers={};
+  rows.forEach(function(it){
+   var t=tierLabel(it.itemLevel), sl=(it.type||"other");
+   tiers[t]=tiers[t]||{}; tiers[t][sl]=tiers[t][sl]||[]; tiers[t][sl].push(it);
+  });
+  var html="";
+  tierOrder(Object.keys(tiers)).forEach(function(t){
+   var tk="tier:"+t, tc=0, slots=tiers[t];
+   Object.keys(slots).forEach(function(sl){tc+=slots[sl].length;});
+   html+="<details class=\"sec tier\" data-k=\""+tk+"\""+(closed[tk]?"":" open")+"><summary>"+esc(t)+" <span class=\"gn\">("+tc+")</span></summary>";
+   Object.keys(slots).sort().forEach(function(sl){
+    var sk="slot:"+t+"/"+sl;
+    html+="<details class=\"sec slot\" data-k=\""+sk+"\""+(closed[sk]?"":" open")+"><summary>"+esc(sl)+" <span class=\"gn\">("+slots[sl].length+")</span></summary>";
+    html+=slots[sl].map(function(it){return itemRow(it,s);}).join("");
+    html+="</details>";
    });
-  }
+   html+="</details>";
+  });
   $("list").innerHTML=html || "<div class=\"muted\" style=\"padding:20px 0\">No items.</div>";
-  wire(items,s);
+  bindSecs(); wire(items,s);
  });
 }
 
@@ -137,8 +167,7 @@ function itemRow(it,s){
  var h="<div class=\"item\" data-nm=\""+esc(it.name)+"\"><div class=\"hd\">"+
   "<label class=\"sw\"><input type=\"checkbox\" class=\"tg\" "+(on?"checked":"")+"><span></span></label>"+
   "<div class=\"nm\">"+esc(it.name)+"</div>"+
-  (it.itemLevel?"<span class=\"tier\">"+esc(tierLabel(it.itemLevel))+" "+it.itemLevel+"</span>":"")+
-  "<div class=\"ty\">"+esc(it.type||"")+"</div></div>";
+  (it.itemLevel?"<span class=\"ilvl\">ilvl "+it.itemLevel+"</span>":"")+"</div>";
  if(on)h+=condBlock(it,s);
  return h+"</div>";
 }
@@ -213,7 +242,8 @@ function save(){
 }
 
 $("sup").onchange=loadChar;$("save").onclick=save;
-$("search").oninput=renderList;$("enabledOnly").onchange=renderList;$("groupby").onchange=renderList;
+$("search").oninput=renderList;$("enabledOnly").onchange=renderList;
+$("expand").onclick=function(){setAll(true);};$("collapse").onclick=function(){setAll(false);};
 populateChars();
 </script>
 </body></html>`
