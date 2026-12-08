@@ -42,7 +42,6 @@ button{cursor:pointer}button.primary{background:var(--gold);color:#201a0c;border
   <input id="sup" placeholder="character" style="width:160px">
   <button id="load">Load</button>
   <button class="primary" id="save">Compile &amp; Apply</button>
-  <a href="/pickit-editor" title="Advanced NIP editor (search / simulate / import)" style="margin-left:8px">Advanced</a>
   <a href="/" style="margin-left:8px">&larr; Dashboard</a>
 </header>
 <div class="tabs" id="tabs"></div>
