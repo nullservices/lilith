@@ -341,6 +341,10 @@ func Compile(f Filter) Result {
 		case cat == "runes":
 			res.Lines = append(res.Lines, "// runes")
 			for _, e := range entries {
+				if name, _ := e["name"].(string); name != "" && e["min_tier"] == nil {
+					res.Lines = append(res.Lines, fmt.Sprintf("[name] == %s", nipName(name)))
+					continue
+				}
 				lo, hi := 1, 33
 				if n, ok := num(e["min_tier"]); ok {
 					lo = n
@@ -355,6 +359,9 @@ func Compile(f Filter) Result {
 		case cat == "gems":
 			res.Lines = append(res.Lines, "// gems")
 			for _, e := range entries {
+				if name, _ := e["name"].(string); name != "" {
+					res.Lines = append(res.Lines, fmt.Sprintf("[name] == %s", nipName(name)))
+				}
 				if qs, ok := e["quality"].([]any); ok {
 					for _, q := range qs {
 						if s, ok := q.(string); ok {
@@ -381,6 +388,16 @@ func Compile(f Filter) Result {
 			q := typeQuality[cat]
 			res.Lines = append(res.Lines, "// "+cat+" (match by base type)")
 			for _, e := range entries {
+				// A base can be named directly (UI selects by base name) or by
+				// one or more base codes (lilith format). Either resolves to
+				// [name] == <base> && [quality] == rare|magic|normal.
+				if name, _ := e["name"].(string); name != "" {
+					line, todo := ruleFor(fmt.Sprintf("[name] == %s && [quality] == %s", nipName(name), q), e, warn)
+					if todo {
+						res.TODO[cat]++
+					}
+					res.Lines = append(res.Lines, line)
+				}
 				codes, _ := e["codes"].([]any)
 				for _, c := range codes {
 					cs, _ := c.(string)

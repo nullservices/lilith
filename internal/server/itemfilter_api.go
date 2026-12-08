@@ -8,6 +8,8 @@ import (
 
 	"d2rm.local/lilith/internal/config"
 	"d2rm.local/lilith/internal/itemfilter"
+
+	"gopkg.in/yaml.v3"
 )
 
 // itemFilterYamlPath / compiledNipPath locate a character's lilith-style
@@ -26,11 +28,12 @@ func itemFilterNipPath(folder string) string {
 func (s *HttpServer) itemFilterAPI(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
 		var body struct {
-			Supervisor string `json:"supervisor"`
-			Yaml       string `json:"yaml"`
+			Supervisor string          `json:"supervisor"`
+			Yaml       string          `json:"yaml"`
+			Filter     itemfilter.Filter `json:"filter"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.Supervisor == "" {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Missing supervisor/yaml"})
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Missing supervisor"})
 			return
 		}
 		cfg, ok := config.GetCharacter(body.Supervisor)
@@ -39,15 +42,26 @@ func (s *HttpServer) itemFilterAPI(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// Validate + compile first; do not touch files if the YAML is bad.
-		nipText, res, err := itemfilter.CompileToNIP([]byte(body.Yaml))
+		// The UI sends a structured filter (JSON); raw yaml is also accepted.
+		yamlBytes := []byte(body.Yaml)
+		if body.Filter != nil {
+			b, err := yaml.Marshal(body.Filter)
+			if err != nil {
+				writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad filter: " + err.Error()})
+				return
+			}
+			yamlBytes = b
+		}
+
+		// Validate + compile first; do not touch files if it is bad.
+		nipText, res, err := itemfilter.CompileToNIP(yamlBytes)
 		if err != nil {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid filter: " + err.Error()})
 			return
 		}
 
 		folder := cfg.ConfigFolderName
-		if err := os.WriteFile(itemFilterYamlPath(folder), []byte(body.Yaml), 0o644); err != nil {
+		if err := os.WriteFile(itemFilterYamlPath(folder), yamlBytes, 0o644); err != nil {
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 			return
 		}
@@ -92,8 +106,13 @@ func (s *HttpServer) itemFilterAPI(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var yamlText string
+	var filter itemfilter.Filter
 	if b, err := os.ReadFile(itemFilterYamlPath(cfg.ConfigFolderName)); err == nil {
 		yamlText = string(b)
+		filter, _ = itemfilter.Parse(b)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"supervisor": sup, "yaml": yamlText})
+	if filter == nil {
+		filter = itemfilter.Filter{}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"supervisor": sup, "yaml": yamlText, "filter": filter})
 }
