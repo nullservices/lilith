@@ -151,6 +151,7 @@
     renderHero();
     loadBuild();
     loadNextRuns();
+    loadReadiness();
     loadItems();
     loadHistory();
     loadInstall();
@@ -281,6 +282,22 @@
       const plat = {battlenet: 'Battle.net', steam: 'Steam'}[g.platform] || 'Game';
       $('lil-hero-install').textContent = g.version ? `${plat} · ${g.version}` : plat;
     }).catch(() => {});
+  }
+
+  // ---------- readiness ----------
+  function loadReadiness() {
+    const el = $('lil-readiness');
+    if (!el || !selected) { if (el) el.innerHTML = ''; return; }
+    fetch('/api/build-readiness?supervisor=' + encodeURIComponent(selected)).then(r => r.json()).then(d => {
+      const issues = d.issues || [];
+      if (!issues.length) {
+        el.innerHTML = '<span style="color:var(--lil-gf,#5c9)">✓ Ready to run</span>';
+        return;
+      }
+      el.innerHTML = issues.map(i =>
+        `<div style="color:${i.level === 'error' ? '#e06' : '#da3'}">${i.level === 'error' ? '✗' : '⚠'} ${esc(i.msg)}</div>`
+      ).join('');
+    }).catch(() => { el.innerHTML = ''; });
   }
 
   // ---------- build ----------
