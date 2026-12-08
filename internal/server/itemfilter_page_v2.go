@@ -42,6 +42,7 @@ button{cursor:pointer}button.primary{background:var(--gold);color:#201a0c;border
   <input id="sup" placeholder="character" style="width:160px">
   <button id="load">Load</button>
   <button class="primary" id="save">Compile &amp; Apply</button>
+  <a href="/pickit-editor" title="Advanced NIP editor (search / simulate / import)" style="margin-left:8px">Advanced</a>
   <a href="/" style="margin-left:8px">&larr; Dashboard</a>
 </header>
 <div class="tabs" id="tabs"></div>
@@ -66,7 +67,8 @@ var CATS=[
 var META={name:1,codes:1,quality:1,min_tier:1,max_tier:1,silent:1,notify:1};
 var state={active:0,filter:{},catalog:{}};
 var params=new URLSearchParams(location.search);
-if(params.get("supervisor"))$("sup").value=params.get("supervisor");
+var preSel=params.get("supervisor")||(function(){try{return localStorage.getItem("lilith.selected")||"";}catch(e){return "";}})();
+if(preSel)$("sup").value=preSel;
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
 function sect(){return CATS[state.active].sect;}

@@ -42,7 +42,7 @@
     else if (path === '/supervisorsettings') current = 'settings';
     else if (['/all-drops', '/drops'].includes(path)) current = 'drops';
     else if (path.startsWith('/armory')) current = 'armory';
-    else if (path.startsWith('/pickit')) current = 'pickit';
+    else if (path.startsWith('/pickit') || path.startsWith('/itemfilter')) current = 'pickit';
     else if (path.startsWith('/sequence')) current = 'sequence';
     else if (path.startsWith('/runewords')) current = 'runewords';
     else if (path.startsWith('/drop-manager')) current = 'drop-manager';
