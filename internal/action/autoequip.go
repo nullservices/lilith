@@ -91,10 +91,9 @@ func AutoEquip() error {
 			item.LocationInventory,
 			item.LocationEquipped,
 			item.LocationMercenary,
-		}
-
-		if ctx.CharacterCfg.Game.Leveling.AutoEquipFromSharedStash {
-			locations = append(locations, item.LocationSharedStash)
+			// Every character pulls upgrades from the shared stash when one is
+			// available (so gear stashed by one character equips on another).
+			item.LocationSharedStash,
 		}
 
 		allItems := ctx.Data.Inventory.ByLocation(locations...)
@@ -494,6 +493,13 @@ func evaluateItems(items []data.Item, target item.LocationType, scoreFunc func(d
 	for _, itm := range items {
 		// Exclude Keys from being equipped
 		if itm.Name == item.Key {
+			continue
+		}
+
+		// Skip items that already failed to equip this game (e.g. a shield that
+		// won't go on over a two-hander), so we don't re-attempt them every
+		// town visit. Resets next game.
+		if IsBlacklisted(itm) {
 			continue
 		}
 
@@ -1227,6 +1233,11 @@ func equip(itm data.Item, bodyloc item.LocationType, target item.LocationType) e
 		ctx.Logger.Debug(fmt.Sprintf("Equip attempt %d failed, retrying...", attempt+1))
 		utils.Sleep(500)
 	}
+	// It won't equip (e.g. a shield while a two-hander occupies the slot, or an
+	// unmet requirement). Blacklist it for the rest of the game so AutoEquip
+	// stops re-selecting and re-attempting it every town visit; the per-game
+	// blacklist resets on the next game, which re-evaluates it fresh.
+	ctx.CurrentGame.BlacklistedItems = append(ctx.CurrentGame.BlacklistedItems, itm)
 	return fmt.Errorf("verification failed after all attempts to equip %s", itm.IdentifiedName)
 }
 

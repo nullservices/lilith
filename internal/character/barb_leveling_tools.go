@@ -80,9 +80,8 @@ func (s BarbLeveling) isChangeNeeded(bossNPC npc.ID) bool {
 		item.LocationInventory,
 		item.LocationEquipped,
 	}
-	if ctx.CharacterCfg.Game.Leveling.AutoEquipFromSharedStash {
-		locations = append(locations, item.LocationSharedStash)
-	}
+	// Every character pulls from the shared stash (see AutoEquip).
+	locations = append(locations, item.LocationSharedStash)
 	locations = append(locations, item.LocationStash)
 	allItems := s.Data.Inventory.ByLocation(locations...)
 
@@ -242,9 +241,8 @@ func (s BarbLeveling) equipBossEquipment(bossNPC npc.ID) {
 			item.LocationInventory,
 			item.LocationEquipped,
 		}
-		if ctx.CharacterCfg.Game.Leveling.AutoEquipFromSharedStash {
-			locations = append(locations, item.LocationSharedStash)
-		}
+		// Every character pulls from the shared stash (see AutoEquip).
+		locations = append(locations, item.LocationSharedStash)
 		return s.Data.Inventory.ByLocation(locations...)
 	}
 
