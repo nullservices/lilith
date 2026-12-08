@@ -36,6 +36,7 @@ func (s *HttpServer) registerPanelAPI() {
 	http.HandleFunc("/api/supervisors/next-runs", s.nextRunsAPI)
 	http.HandleFunc("/api/supervisors/build", s.buildAPI)
 	http.HandleFunc("/api/build-readiness", s.buildReadinessAPI)
+	http.HandleFunc("/api/itemfilter", s.itemFilterAPI)
 	http.HandleFunc("/api/terror-zones/toggle", s.terrorZonesToggleAPI)
 	http.HandleFunc("/api/launch-region", s.launchRegionAPI)
 	http.HandleFunc("/api/window/preview", s.windowPreviewAPI)
