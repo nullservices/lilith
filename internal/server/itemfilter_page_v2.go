@@ -44,6 +44,7 @@ details.slot{margin-left:14px}
 details.slot>summary{margin:6px 0 2px;color:var(--txt);font-size:12.5px}
 details.slot>.item{margin-left:8px}
 .item .ilvl{color:var(--sub);font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+.gtg{accent-color:var(--gold);width:15px;height:15px;margin:0 7px 0 2px;vertical-align:-2px;cursor:pointer}
 </style></head>
 <body>
 <header>
@@ -100,6 +101,19 @@ function bindSecs(){
   d.ontoggle=function(){var k=d.dataset.k;if(d.open)delete closed[k];else closed[k]=1;};
  });
 }
+function bindGroupToggles(s){
+ [].forEach.call($("list").querySelectorAll(".gtg"),function(cb){
+  var mem=state.members[cb.dataset.k]||[], en=0;
+  mem.forEach(function(nm){if(state.filter[s][nm])en++;});
+  cb.checked=en>0&&en===mem.length; cb.indeterminate=en>0&&en<mem.length;
+  cb.onclick=function(e){e.stopPropagation();};
+  cb.onchange=function(){
+   var on=cb.checked;
+   mem.forEach(function(nm){if(on){state.filter[s][nm]=state.filter[s][nm]||{stats:{}};}else{delete state.filter[s][nm];}});
+   renderList();renderTabs();
+  };
+ });
+}
 function setAll(open){
  var s=sect();
  catalog(function(items){
@@ -144,21 +158,23 @@ function renderList(){
    var t=tierLabel(it.itemLevel), sl=(it.type||"other");
    tiers[t]=tiers[t]||{}; tiers[t][sl]=tiers[t][sl]||[]; tiers[t][sl].push(it);
   });
-  var html="";
+  var html=""; state.members={};
   tierOrder(Object.keys(tiers)).forEach(function(t){
-   var tk="tier:"+t, tc=0, slots=tiers[t];
-   Object.keys(slots).forEach(function(sl){tc+=slots[sl].length;});
-   html+="<details class=\"sec tier\" data-k=\""+tk+"\""+(closed[tk]?"":" open")+"><summary>"+esc(t)+" <span class=\"gn\">("+tc+")</span></summary>";
-   Object.keys(slots).sort().forEach(function(sl){
-    var sk="slot:"+t+"/"+sl;
-    html+="<details class=\"sec slot\" data-k=\""+sk+"\""+(closed[sk]?"":" open")+"><summary>"+esc(sl)+" <span class=\"gn\">("+slots[sl].length+")</span></summary>";
+   var tk="tier:"+t, slots=tiers[t], tnames=[], slotKeys=Object.keys(slots).sort(), tc=0;
+   slotKeys.forEach(function(sl){tc+=slots[sl].length;});
+   html+="<details class=\"sec tier\" data-k=\""+tk+"\""+(closed[tk]?"":" open")+"><summary><input type=\"checkbox\" class=\"gtg\" data-k=\""+tk+"\">"+esc(t)+" <span class=\"gn\">("+tc+")</span></summary>";
+   slotKeys.forEach(function(sl){
+    var sk="slot:"+t+"/"+sl, snames=slots[sl].map(function(it){return it.name;});
+    state.members[sk]=snames; tnames=tnames.concat(snames);
+    html+="<details class=\"sec slot\" data-k=\""+sk+"\""+(closed[sk]?"":" open")+"><summary><input type=\"checkbox\" class=\"gtg\" data-k=\""+sk+"\">"+esc(sl)+" <span class=\"gn\">("+snames.length+")</span></summary>";
     html+=slots[sl].map(function(it){return itemRow(it,s);}).join("");
     html+="</details>";
    });
+   state.members[tk]=tnames;
    html+="</details>";
   });
   $("list").innerHTML=html || "<div class=\"muted\" style=\"padding:20px 0\">No items.</div>";
-  bindSecs(); wire(items,s);
+  bindSecs(); bindGroupToggles(s); wire(items,s);
  });
 }
 
