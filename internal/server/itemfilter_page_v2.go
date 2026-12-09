@@ -58,7 +58,7 @@ details.slot>.item{margin-left:8px}
   <a href="/" style="margin-left:8px">&larr; Dashboard</a>
 </header>
 <div class="tabs" id="tabs"></div>
-<div class="bar">
+<div class="bar" id="controls">
   <input id="search" placeholder="Search items..." style="flex:1;max-width:320px">
   <button id="expand" title="Expand all">Expand</button>
   <button id="collapse" title="Collapse all">Collapse</button>
@@ -79,6 +79,49 @@ var CATS=[
  {ui:"Bases",cat:"Bases",sect:"bases"}
 ];
 var META={name:1,codes:1,quality:1,min_tier:1,max_tier:1,silent:1,notify:1};
+// Constructs the simple toggle editor cannot round-trip. If a loaded filter
+// contains any of these (e.g. the full loot filter), the editor shows it
+// read-only so Apply can never gut it.
+var COMPLEX={codes:1,types:1,any_of:1,all_of:1,at_least:1,ethereal:1,tier:1,
+ item_singleskill:1,item_nonclassskill:1,all_stats:1,item_aura:1,
+ item_skillongethit:1,item_skillonattack:1,item_numsockets:1,
+ item_addskill_tab:1,item_addclassskills:1};
+var ROMETA={name:1,quality:1,silent:1,notify:1,min_tier:1,max_tier:1,codes:1,types:1,ethereal:1,item_numsockets:1};
+function describe(e){
+ var p=[];
+ if(e.codes)p.push("base "+e.codes.join("/"));
+ if(e.types)p.push("type "+e.types.join("/"));
+ if(e.ethereal===true)p.push("eth"); else if(e.ethereal===false)p.push("non-eth");
+ if(e.tier)p.push("tier "+(Array.isArray(e.tier)?e.tier.join("/"):e.tier));
+ if(e.item_numsockets!==undefined)p.push("sockets "+JSON.stringify(e.item_numsockets));
+ if(e.min_tier!==undefined)p.push("rune≥"+e.min_tier);
+ Object.keys(e).forEach(function(k){
+  if(ROMETA[k])return; var v=e[k];
+  if(v&&typeof v==="object"&&("min" in v))p.push(k.replace(/^item_/,"").replace(/_/g," ")+"≥"+v.min);
+  else if(k==="at_least"&&v)p.push(v.count+" of "+((v.of||[]).length)+" mods");
+  else if(k==="any_of"&&v)p.push("any of "+v.length);
+  else if(k==="all_of"&&v)p.push("all of "+v.length);
+  else if(k==="item_singleskill"||k==="item_nonclassskill")p.push("+skill");
+  else if(k==="item_addskill_tab")p.push("+skill tab");
+  else if(k==="item_addclassskills")p.push("+class skills");
+  else if(k==="all_stats")p.push("all stats≥"+(v&&v.min));
+ });
+ return p.join(" · ");
+}
+var RO_CATS=["runes","gems","uniques","sets","rares","magic","bases","potions","quest"];
+function renderReadOnly(f){
+ var html="";
+ RO_CATS.forEach(function(c){
+  var arr=f[c]; if(!arr||!arr.length)return;
+  html+="<details class=\"sec\" open><summary>"+c+" <span class=\"muted\">("+arr.length+")</span></summary>";
+  arr.forEach(function(e){
+   var nm=e.name||(e.codes&&("base "+e.codes.join("/")))||(e.types&&("type "+e.types.join("/")))||"rule";
+   html+="<div class=\"item\"><span class=\"nm\">"+esc(nm)+"</span><span class=\"ty\">"+esc(describe(e))+"</span></div>";
+  });
+  html+="</details>";
+ });
+ $("list").innerHTML=html||"<div class=\"muted\">Empty filter.</div>";
+}
 var state={active:0,filter:{},catalog:{}};
 var params=new URLSearchParams(location.search);
 var preSel=params.get("supervisor")||(function(){try{return localStorage.getItem("lilith.selected")||"";}catch(e){return "";}})();
@@ -220,8 +263,25 @@ function loadChar(){
  var sup=$("sup").value.trim(); if(!sup)return;
  fetch("/api/itemfilter?supervisor="+encodeURIComponent(sup)).then(function(r){return r.json();}).then(function(d){
   if(d.error){$("report").innerHTML="<div class=\"e\">"+esc(d.error)+"</div>";return;}
-  state.filter={};
   var f=d.filter||{};
+  $("authoritative").checked=!!d.authoritative;
+  // Detect the full loot filter (constructs the toggle editor cannot
+  // round-trip). If present, show read-only so Apply cannot gut it.
+  state.complex=false;
+  Object.keys(f).forEach(function(s){(f[s]||[]).forEach(function(e){
+   if(!e.name)state.complex=true;
+   Object.keys(e).forEach(function(k){if(COMPLEX[k])state.complex=true;});
+  });});
+  if(state.complex){
+   var total=0; Object.keys(f).forEach(function(s){total+=(f[s]||[]).length;});
+   $("tabs").style.display="none"; $("controls").style.display="none";
+   $("save").disabled=true; $("save").style.opacity="0.5"; $("save").title="Read-only: this is the full loot filter";
+   $("report").innerHTML="<div class=\"muted\">This character uses the full loot filter &mdash; <b>"+total+"</b> rules"+(d.usingDefault?" (bundled default)":"")+". The visual editor can't represent its advanced rules yet, so it's shown read-only and <b>Apply is disabled</b> so it can't overwrite the filter. The loot is already active in-game.</div>";
+   renderReadOnly(f);
+   return;
+  }
+  $("tabs").style.display=""; $("controls").style.display=""; $("save").disabled=false; $("save").style.opacity="";
+  state.filter={};
   Object.keys(f).forEach(function(s){
    state.filter[s]={};
    (f[s]||[]).forEach(function(e){
@@ -231,7 +291,6 @@ function loadChar(){
     state.filter[s][e.name]={stats:stats};
    });
   });
-  $("authoritative").checked=!!d.authoritative;
   $("report").innerHTML="<div class=\"muted\">Loaded "+esc(sup)+". Toggle items, then Compile &amp; Apply.</div>";
   renderTabs();renderList();
  }).catch(function(e){$("report").innerHTML="<div class=\"e\">"+esc(e)+"</div>";});
@@ -239,6 +298,7 @@ function loadChar(){
 
 function save(){
  var sup=$("sup").value.trim(); if(!sup){$("report").innerHTML="<div class=\"e\">Enter a character.</div>";return;}
+ if(state.complex){$("report").innerHTML="<div class=\"w\">This character's full loot filter is read-only here &mdash; editing it in this view would drop its advanced rules. The loot is already active.</div>";return;}
  var filter={};
  Object.keys(state.filter).forEach(function(s){
   var arr=[];
