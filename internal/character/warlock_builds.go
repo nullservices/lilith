@@ -335,8 +335,20 @@ func (s AbyssWarlock) kite(target data.Monster) bool {
 // chicken floor): dump a Defiler for life and retreat well beyond normal kite
 // range so a boss's burst/poison (e.g. Andariel) can't ride health down to a
 // chicken. Reports whether it acted.
+// emergencyEscapePct is the HP% at which the in-place escape triggers. It is
+// kept just ABOVE the town-chicken threshold so the Warlock heals in place
+// first, instead of the generic "Town chicken" TP-to-town interrupting a boss
+// kill (which blows the boss timeout).
+func (s AbyssWarlock) emergencyEscapePct() int {
+	t := abyssEmergencyPct
+	if tc := s.Data.CharacterCfg.Health.TownChickenAt; tc > 0 && tc+5 > t {
+		t = tc + 5
+	}
+	return t
+}
+
 func (s AbyssWarlock) tryEmergencyEscape(target data.Monster) bool {
-	if s.lifePct() > abyssEmergencyPct {
+	if s.lifePct() > s.emergencyEscapePct() {
 		return false
 	}
 	s.consumeDefiler() // sacrifice a summon for life if one is up
@@ -362,6 +374,12 @@ func (s AbyssWarlock) reposition(target data.Monster) {
 }
 
 func (s AbyssWarlock) attackBoss(id data.UnitID) {
+	// Bosses (Andariel etc.) run through killBossWith -> attackBoss, not
+	// KillMonsterSequence, so the emergency escape must be checked here too or
+	// it never fires in a boss fight.
+	if m, ok := s.Data.Monsters.FindByID(id); ok && s.tryEmergencyEscape(m) {
+		return // escaped to heal in place; re-engage next tick
+	}
 	s.castOn(id)
 }
 
