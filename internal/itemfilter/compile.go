@@ -36,6 +36,144 @@ func nipName(s string) string { return nonAlnum.ReplaceAllString(strings.ToLower
 var metaKeys = map[string]bool{
 	"name": true, "codes": true, "quality": true, "min_tier": true,
 	"max_tier": true, "silent": true, "notify": true, "ethereal": true,
+	"types": true, "tier": true, "unidentified": true,
+}
+
+// tierAlias maps a lilith tier name to the NIP [class] value.
+var tierAlias = map[string]string{
+	"normal": "normal", "exceptional": "exceptional", "elite": "elite",
+}
+
+// singleSkillByID / nonClassSkillByID map a D2 skill id to its NIP alias
+// (built from the nip stat-alias table, where single-skill aliases are
+// {107, skillID} and non-class-skill aliases are {97, skillID}).
+var singleSkillByID = skillReverse(107)
+var nonClassSkillByID = skillReverse(97)
+
+func skillReverse(statID int) map[int]string {
+	m := map[int]string{}
+	for name, v := range nip.StatAliases {
+		if len(v) >= 2 && v[0] == statID {
+			if _, ok := m[v[1]]; !ok {
+				m[v[1]] = name
+			}
+		}
+	}
+	return m
+}
+
+// skillExpr handles item_singleskill / item_nonclassskill, which are either a
+// single {skill: id, level: {min}} map or a list of them (any-of).
+func skillExpr(val any, byID map[int]string, warn *[]string) (string, error) {
+	entries := []any{val}
+	if lst, ok := val.([]any); ok {
+		entries = lst
+	}
+	var subs []string
+	for _, e := range entries {
+		m, ok := asMap(e)
+		if !ok {
+			return "", unmapped{"skill node"}
+		}
+		id, _ := num(m["skill"])
+		name := byID[id]
+		if name == "" {
+			*warn = append(*warn, fmt.Sprintf("skillid:%d", id))
+			return "", unmapped{fmt.Sprintf("skill id %d", id)}
+		}
+		lvl := 1
+		if l, ok := minOf(m["level"]); ok {
+			lvl = l
+		}
+		subs = append(subs, fmt.Sprintf("[%s] >= %d", name, lvl))
+	}
+	if len(subs) == 0 {
+		return "", unmapped{"empty skill node"}
+	}
+	if len(subs) == 1 {
+		return subs[0], nil
+	}
+	return "(" + strings.Join(subs, " || ") + ")", nil
+}
+
+// tierValues returns the NIP [class] values for a tier: entry (scalar or list).
+func tierValues(v any) []string {
+	var out []string
+	add := func(s string) {
+		if a, ok := tierAlias[strings.ToLower(s)]; ok {
+			out = append(out, a)
+		}
+	}
+	switch t := v.(type) {
+	case string:
+		add(t)
+	case []any:
+		for _, e := range t {
+			if s, ok := e.(string); ok {
+				add(s)
+			}
+		}
+	}
+	return out
+}
+
+// baseSelectors returns the item-matching prefixes for an entry: base names
+// from codes, item types from types, or (when neither is present, e.g. a
+// menu-built rule) the entry name. Name is treated as a label whenever
+// codes/types are given.
+func baseSelectors(e map[string]any, warn *[]string) []string {
+	var out []string
+	codes, _ := e["codes"].([]any)
+	types, _ := e["types"].([]any)
+	for _, c := range codes {
+		cs, _ := c.(string)
+		if bn := codeToName[cs]; bn != "" {
+			out = append(out, "[name] == "+bn)
+		} else {
+			*warn = append(*warn, "basecode:"+cs)
+		}
+	}
+	for _, t := range types {
+		if ts, ok := t.(string); ok {
+			out = append(out, "[type] == "+nipName(ts))
+		}
+	}
+	if len(out) == 0 {
+		if name, _ := e["name"].(string); name != "" {
+			out = append(out, "[name] == "+nipName(name))
+		}
+	}
+	return out
+}
+
+// entrySelectors expands an entry into one or more NIP stage-1 selectors,
+// combining the base match with quality, ethereal flag and tier/class.
+func entrySelectors(q string, e map[string]any, warn *[]string) []string {
+	bases := baseSelectors(e, warn)
+	suf := ""
+	if q != "" {
+		suf += " && [quality] == " + q
+	}
+	if eth, ok := e["ethereal"].(bool); ok {
+		if eth {
+			suf += " && [flag] == ethereal"
+		} else {
+			suf += " && [flag] != ethereal"
+		}
+	}
+	tiers := tierValues(e["tier"])
+	var out []string
+	for _, b := range bases {
+		s := b + suf
+		if len(tiers) == 0 {
+			out = append(out, s)
+			continue
+		}
+		for _, t := range tiers {
+			out = append(out, s+" && [class] == "+t)
+		}
+	}
+	return out
 }
 
 var statSpecial = map[string]string{"all_resist": "allres"}
@@ -221,6 +359,43 @@ func nodeExpr(node map[string]any, warn *[]string) (string, error) {
 				return "", err
 			}
 			terms = append(terms, l)
+		case "item_singleskill":
+			s, err := skillExpr(val, singleSkillByID, warn)
+			if err != nil {
+				return "", err
+			}
+			terms = append(terms, s)
+		case "item_nonclassskill":
+			s, err := skillExpr(val, nonClassSkillByID, warn)
+			if err != nil {
+				return "", err
+			}
+			terms = append(terms, s)
+		case "all_stats":
+			mn, ok := minOf(val)
+			if !ok {
+				return "", unmapped{"all_stats"}
+			}
+			terms = append(terms, fmt.Sprintf("([strength] >= %d && [dexterity] >= %d && [vitality] >= %d && [energy] >= %d)", mn, mn, mn, mn))
+		case "item_skillongethit":
+			// A chance-to-cast-when-struck proc. The exact skill/level/chance is
+			// encoded per-proc and not addressable in NIP, so match on presence
+			// of an on-get-hit proc.
+			terms = append(terms, "[itemskillongethit] >= 1")
+		case "item_skillonattack":
+			// Chance-to-cast-on-attack proc; match on presence (see above).
+			terms = append(terms, "[itemskillonattack] >= 1")
+		case "item_aura":
+			// "+N to a given aura when equipped". The aura skill is in the stat
+			// layer and not addressable in NIP; match on aura level (the item is
+			// also pinned by base+quality, so this only refines).
+			lvl := 1
+			if m, ok := asMap(val); ok {
+				if l, ok := minOf(m["level"]); ok {
+					lvl = l
+				}
+			}
+			terms = append(terms, fmt.Sprintf("[itemaura] >= %d", lvl))
 		case "item_addskill_tab":
 			entries := []any{val}
 			if lst, ok := val.([]any); ok {
@@ -370,47 +545,44 @@ func Compile(f Filter) Result {
 					}
 				}
 			}
-		case quality[cat] != "":
-			q := quality[cat]
+		case cat == "potions" || cat == "quest":
+			// Code-matched consumables / quest items (uber keys, essences,
+			// token, organs, full potions). No quality constraint.
 			res.Lines = append(res.Lines, "// "+cat)
 			for _, e := range entries {
 				name, _ := e["name"].(string)
-				if name == "" {
+				for _, b := range baseSelectors(e, warn) {
+					res.Lines = append(res.Lines, fmt.Sprintf("%s   // %s", b, name))
+				}
+			}
+		case quality[cat] != "" || typeQuality[cat] != "":
+			// uniques/sets match by base name + [quality]==unique|set; rares/
+			// magic/bases match by base name or item type + the matching
+			// quality. Selectors (name/codes/types + ethereal + tier) expand
+			// into one or more NIP prefixes, each carrying the same stat expr.
+			q := quality[cat]
+			if q == "" {
+				q = typeQuality[cat]
+			}
+			res.Lines = append(res.Lines, "// "+cat)
+			for _, e := range entries {
+				sels := entrySelectors(q, e, warn)
+				if len(sels) == 0 {
 					continue
 				}
-				line, todo := ruleFor(fmt.Sprintf("[name] == %s && [quality] == %s", nipName(name), q), e, warn)
-				if todo {
+				name, _ := e["name"].(string)
+				expr, err := nodeExpr(e, warn)
+				if err != nil {
+					res.Lines = append(res.Lines, fmt.Sprintf("// TODO [%s has no NIP equivalent]: %v", err.Error(), name))
 					res.TODO[cat]++
+					continue
 				}
-				res.Lines = append(res.Lines, line)
-			}
-		case typeQuality[cat] != "":
-			q := typeQuality[cat]
-			res.Lines = append(res.Lines, "// "+cat+" (match by base type)")
-			for _, e := range entries {
-				// A base can be named directly (UI selects by base name) or by
-				// one or more base codes (lilith format). Either resolves to
-				// [name] == <base> && [quality] == rare|magic|normal.
-				if name, _ := e["name"].(string); name != "" {
-					line, todo := ruleFor(fmt.Sprintf("[name] == %s && [quality] == %s", nipName(name), q), e, warn)
-					if todo {
-						res.TODO[cat]++
+				for _, sel := range sels {
+					rule := sel
+					if expr != "" {
+						rule += "  # " + expr
 					}
-					res.Lines = append(res.Lines, line)
-				}
-				codes, _ := e["codes"].([]any)
-				for _, c := range codes {
-					cs, _ := c.(string)
-					bn := codeToName[cs]
-					if bn == "" {
-						res.Warnings = append(res.Warnings, "basecode:"+cs)
-						continue
-					}
-					line, todo := ruleFor(fmt.Sprintf("[name] == %s && [quality] == %s", bn, q), e, warn)
-					if todo {
-						res.TODO[cat]++
-					}
-					res.Lines = append(res.Lines, line)
+					res.Lines = append(res.Lines, fmt.Sprintf("%s   // %s", rule, name))
 				}
 			}
 		}

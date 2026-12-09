@@ -1,0 +1,3522 @@
+runes:
+  - name: High Runes (Um+)
+    min_tier: 22
+
+  - name: Low Runes (El-Pul)
+    min_tier: 1
+    max_tier: 21
+    silent: true
+
+gems:
+  - name: Gems
+    quality: [chipped, flawed, normal, flawless, perfect]
+    silent: true
+
+uniques:
+
+#   - name: Axe of Fechmar
+#     codes: [lax]
+#     item_maxdamage_percent: {min: 70, max: 90}
+#   - name: Bladebone
+#     codes: [2ax]
+#     item_maxdamage_percent: {min: 30, max: 50}
+#   - name: Brainhew
+#     codes: [gax]
+#     item_maxdamage_percent: {min: 50, max: 80}
+#     manadrainmindam: {min: 10, max: 13}
+#   - name: Deathspade
+#     codes: [axe]
+#     item_maxdamage_percent: {min: 60, max: 70}
+#   - name: Goreshovel
+#     codes: [bax]
+#     item_maxdamage_percent: {min: 40, max: 50}
+#   - name: Humongous
+#     codes: [gix]
+#     item_maxdamage_percent: {min: 80, max: 120}
+#     strength: {min: 20, max: 30}
+#   - name: Rakescar
+#     codes: [wax]
+#     item_maxdamage_percent: {min: 75, max: 150}
+#   - name: Skull Splitter
+#     codes: [mpi]
+#     item_maxdamage_percent: {min: 60, max: 100}
+#     lightmaxdam: {min: 12, max: 15}
+#     tohit: {min: 50, max: 100}
+#   - name: The Chieftain
+#     codes: [btx]
+#     all_resist: {min: 10, max: 20}
+#   - name: The Gnasher
+#     codes: [hax]
+#     item_maxdamage_percent: {min: 60, max: 70}
+#   - name: Bladebuckle
+#     codes: [hbl]
+#     item_armor_percent: {min: 80, max: 100}
+#   - name: Goldwrap
+#     codes: [tbl]
+#     item_armor_percent: {min: 40, max: 60}
+#     item_goldbonus: {min: 50, max: 80}
+#   - name: Lenymo
+#     codes: [lbl]
+#   - name: Nightsmoke
+#     codes: [mbl]
+#     item_armor_percent: {min: 30, max: 50}
+#   - name: Snakecord
+#     codes: [vbl]
+#     item_armor_percent: {min: 20, max: 30}
+#   - name: Goblin Toe
+#     codes: [tbt]
+#     item_armor_percent: {min: 50, max: 60}
+#   - name: Gorefoot
+#     codes: [vbt]
+#     item_armor_percent: {min: 20, max: 30}
+#   - name: Hotspur
+#     codes: [lbt]
+#     item_armor_percent: {min: 10, max: 20}
+#   - name: Tearhaunch
+#     codes: [hbt]
+#     item_armor_percent: {min: 60, max: 80}
+#   - name: Treads of Cthon
+#     codes: [mbt]
+#     item_armor_percent: {min: 30, max: 40}
+#   - name: Blastbark
+#     codes: [lwb]
+#     item_maxdamage_percent: {min: 70, max: 130}
+#   - name: Hellclap
+#     codes: [swb]
+#     firemaxdam: {min: 30, max: 50}
+#     item_maxdamage_percent: {min: 70, max: 90}
+#     tohit: {min: 50, max: 75}
+#   - name: Pluckeye
+#     codes: [sbw]
+#   - name: Raven Claw
+#     codes: [lbw]
+#     item_maxdamage_percent: {min: 60, max: 70}
+#   - name: Rogue's Bow
+#     codes: [cbw]
+#     item_maxdamage_percent: {min: 40, max: 60}
+#   - name: Stormstrike
+#     codes: [sbb]
+#     item_maxdamage_percent: {min: 70, max: 90}
+#   - name: Witherstring
+#     codes: [hbw]
+#     item_maxdamage_percent: {min: 40, max: 50}
+#   - name: Wizendraw
+#     codes: [lbb]
+#     item_maxdamage_percent: {min: 70, max: 80}
+#     passive_cold_pierce: {min: 20, max: 35}
+#     tohit: {min: 50, max: 100}
+#   - name: Felloak
+#     codes: [clb]
+#     item_maxdamage_percent: {min: 70, max: 80}
+#   - name: Stoutnail
+#     codes: [spc]
+#     item_attackertakesdamage: {min: 3, max: 10}
+#   - name: Bloodfist
+#     codes: [vgl]
+#     item_armor_percent: {min: 10, max: 20}
+#   - name: Chance Guards
+#     codes: [mgl]
+#     item_armor_percent: {min: 20, max: 30}
+#     item_magicbonus: {min: 25, max: 40}
+#   - name: Frostburn
+#     codes: [hgl]
+#     item_armor_percent: {min: 10, max: 20}
+#   - name: Magefist
+#     codes: [tgl]
+#     item_armor_percent: {min: 20, max: 30}
+#   - name: The Hand of Broc
+#     codes: [lgl]
+#     item_armor_percent: {min: 10, max: 20}
+#   - name: Bonesnap
+#     codes: [mau]
+#     item_maxdamage_percent: {min: 200, max: 300}
+#   - name: Ironstone
+#     codes: [whm]
+#     item_maxdamage_percent: {min: 100, max: 150}
+#     tohit: {min: 100, max: 150}
+#   - name: Steeldriver
+#     codes: [gma]
+#     item_maxdamage_percent: {min: 150, max: 250}
+#   - name: Biggin's Bonnet
+#     codes: [cap]
+#   - name: Coif of Glory
+#     codes: [hlm]
+#   - name: Duskdeep
+#     codes: [fhl]
+#     armorclass: {min: 10, max: 20}
+#     item_armor_percent: {min: 30, max: 50}
+#   - name: Howltusk
+#     codes: [ghm]
+#   - name: Tarnhelm
+#     codes: [skp]
+#     item_magicbonus: {min: 25, max: 50}
+#   - name: The Face of Horror
+#     codes: [msk]
+#   - name: Undead Crown
+#     codes: [crn]
+#     item_armor_percent: {min: 30, max: 60}
+#     item_undead_tohit: {min: 50, max: 100}
+#   - name: Wormskull
+#     codes: [bhm]
+#   - name: Gull
+#     codes: [dgr]
+#   - name: Spectral Shard
+#     codes: [bld]
+#   - name: The Diggler
+#     codes: [dir]
+#   - name: The Jade Tan Do
+#     codes: [kri]
+#     tohit: {min: 100, max: 150}
+#   - name: Bloodrise
+#     codes: [mst]
+#   - name: Crushflange
+#     codes: [mac]
+#     item_maxdamage_percent: {min: 50, max: 60}
+#   - name: The General's Tan Do Li Ga
+#     codes: [fla]
+#     item_maxdamage_percent: {min: 50, max: 60}
+#   - name: Dimoak's Hew
+#     codes: [bar]
+#   - name: Soul Harvest
+#     codes: [scy]
+#     item_maxdamage_percent: {min: 50, max: 90}
+#   - name: Steelgoad
+#     codes: [vou]
+#     item_maxdamage_percent: {min: 60, max: 80}
+#   - name: The Battlebranch
+#     codes: [pax]
+#     item_maxdamage_percent: {min: 50, max: 70}
+#     tohit: {min: 50, max: 100}
+#   - name: The Grim Reaper
+#     codes: [wsc]
+#   - name: Woestave
+#     codes: [hal]
+#     item_maxdamage_percent: {min: 20, max: 40}
+#   - name: Knell Striker
+#     codes: [scp]
+#     item_maxdamage_percent: {min: 70, max: 80}
+#   - name: Rusthandle
+#     codes: [gsc]
+#     item_maxdamage_percent: {min: 50, max: 60}
+#     item_undeaddamage_percent: {min: 50, max: 60}
+#   - name: Stormeye
+#     codes: [wsp]
+#     item_maxdamage_percent: {min: 80, max: 120}
+#   - name: Bverrit Keep
+#     codes: [tow]
+#     item_armor_percent: {min: 80, max: 120}
+#   - name: Pelta Lunata
+#     codes: [buc]
+#     item_armor_percent: {min: 30, max: 40}
+#   - name: Steelclash
+#     codes: [kit]
+#     item_armor_percent: {min: 60, max: 100}
+#   - name: Stormguild
+#     codes: [lrg]
+#     item_armor_percent: {min: 50, max: 60}
+#   - name: Swordback Hold
+#     codes: [spk]
+#     item_armor_percent: {min: 30, max: 60}
+#   - name: The Ward
+#     codes: [gts]
+#     all_resist: {min: 30, max: 50}
+#   - name: Umbral Disk
+#     codes: [sml]
+#     item_armor_percent: {min: 40, max: 50}
+#   - name: Wall of the Eyeless
+#     codes: [bsh]
+#     item_armor_percent: {min: 30, max: 40}
+#   - name: Bloodthief
+#     codes: [brn]
+#     item_maxdamage_percent: {min: 50, max: 70}
+#     lifedrainmindam: {min: 8, max: 12}
+#   - name: Lance of Yaggai
+#     codes: [spt]
+#   - name: Razortine
+#     codes: [tri]
+#     item_maxdamage_percent: {min: 30, max: 50}
+#   - name: The Dragon Chang
+#     codes: [spr]
+#   - name: The Tannr Gorerod
+#     codes: [pik]
+#     item_maxdamage_percent: {min: 80, max: 100}
+#   - name: Bane Ash
+#     codes: [sst]
+#   - name: Serpent Lord
+#     codes: [lst]
+#     item_maxdamage_percent: {min: 30, max: 40}
+#   - name: Spire of Lazarus
+#     codes: [cst]
+#   - name: The Iron Jang Bong
+#     codes: [wst]
+#   - name: The Salamander
+#     codes: [bst]
+#   - name: Blacktongue
+#     codes: [bsw]
+#     item_maxdamage_percent: {min: 50, max: 60}
+#   - name: Blood Crescent
+#     codes: [scm]
+#     item_maxdamage_percent: {min: 60, max: 80}
+#   - name: Culwen's Point
+#     codes: [wsd]
+#     item_maxdamage_percent: {min: 70, max: 80}
+#   - name: Gleamscythe
+#     codes: [flc]
+#     item_maxdamage_percent: {min: 60, max: 100}
+#   - name: Griswold's Edge
+#     codes: [bsd]
+#     firemaxdam: {min: 15, max: 25}
+#     firemindam: {min: 10, max: 12}
+#     item_maxdamage_percent: {min: 80, max: 120}
+#   - name: Hellplague
+#     codes: [lsd]
+#     item_maxdamage_percent: {min: 70, max: 80}
+#   - name: Kinemil's Awl
+#     codes: [gis]
+#     firemaxdam: {min: 20, max: 40}
+#     item_maxdamage_percent: {min: 80, max: 100}
+#     tohit: {min: 100, max: 150}
+#   - name: Ripsaw
+#     codes: [flb]
+#     item_maxdamage_percent: {min: 80, max: 100}
+#   - name: Rixot's Keen
+#     codes: [ssd]
+#   - name: Shadowfang
+#     codes: [2hs]
+#   - name: Skewer of Krintiz
+#     codes: [sbr]
+#   - name: Soulflay
+#     codes: [clm]
+#     item_maxdamage_percent: {min: 70, max: 100}
+#     manadrainmindam: {min: 4, max: 10}
+#   - name: The Patriarch
+#     codes: [gsd]
+#     item_maxdamage_percent: {min: 100, max: 120}
+#   - name: Blinkbat's Form
+#     codes: [lea]
+#   - name: Boneflesh
+#     codes: [plt]
+#     item_armor_percent: {min: 100, max: 120}
+#   - name: Darkglow
+#     codes: [rng]
+#     item_armor_percent: {min: 70, max: 100}
+#   - name: Goldskin
+#     codes: [ful]
+#     item_armor_percent: {min: 120, max: 150}
+#   - name: Greyform
+#     codes: [qui]
+#   - name: Hawkmail
+#     codes: [scl]
+#     item_armor_percent: {min: 80, max: 100}
+#   - name: Heavenly Garb
+#     codes: [ltp]
+#   - name: Iceblink
+#     codes: [spl]
+#     item_armor_percent: {min: 70, max: 80}
+#   - name: Rattlecage
+#     codes: [gth]
+#   - name: Rockfleece
+#     codes: [fld]
+#     item_armor_percent: {min: 100, max: 130}
+#   - name: Silks of the Victor
+#     codes: [aar]
+#     item_armor_percent: {min: 100, max: 120}
+#   - name: Sparking Mail
+#     codes: [chn]
+#     item_armor_percent: {min: 75, max: 85}
+#     item_attackertakeslightdamage: {min: 10, max: 14}
+#   - name: The Centurion
+#     codes: [hla]
+#   - name: Twitchthroe
+#     codes: [stu]
+#   - name: Venom Ward
+#     codes: [brs]
+#     item_armor_percent: {min: 60, max: 100}
+#   - name: Gravenspine
+#     codes: [bwn]
+#     maxmana: {min: 25, max: 50}
+#   - name: Maelstrom
+#     codes: [ywn]
+#   - name: Torch of Iro
+#     codes: [wnd]
+#   - name: Ume's Lament
+#     codes: [gwn]
+#   - name: Doomslinger
+#     codes: [rxb]
+#     item_maxdamage_percent: {min: 60, max: 100}
+#   - name: Hellcast
+#     codes: [hxb]
+#     item_maxdamage_percent: {min: 70, max: 80}
+#   - name: Ichorsting
+#     codes: [mxb]
+#   - name: Leadcrow
+#     codes: [lxb]
+#   - name: Lycander's Aim
+#     codes: [am7]
+#     item_maxdamage_percent: {min: 150, max: 200}
+#     manadrainmindam: {min: 5, max: 8}
+# 
+  - name: Titan's Revenge
+    codes: [ama]
+    item_maxdamage_percent: {min: 150, max: 200}
+    lifedrainmindam: {min: 5, max: 9}
+    unidentified: true
+
+  - name: Herald of Zakarum
+    codes: [pa9]
+    item_armor_percent: {min: 150, max: 200}
+
+#   - name: Lycander's Flank
+#     codes: [am9]
+#     item_maxdamage_percent: {min: 150, max: 200}
+#     lifedrainmindam: {min: 5, max: 9}
+# 
+#   - name: Boneslayer Blade
+#     codes: [9ga]
+#     item_maxdamage_percent: {min: 180, max: 220}
+#     item_skillongethit: {skill_proc: 101, level: {min: 12, max: 20}}
+# 
+#   - name: Butcher's Pupil
+#     codes: [9ax]
+#     item_maxdamage_percent: {min: 150, max: 200}
+# 
+#   - name: Coldkill
+#     codes: [9ha]
+#     item_maxdamage_percent: {min: 150, max: 190}
+# 
+#   - name: Guardian Naga
+#     codes: [9wa]
+#     item_maxdamage_percent: {min: 150, max: 180}
+# 
+#   - name: Islestrike
+#     codes: [92a]
+#     item_maxdamage_percent: {min: 170, max: 190}
+# 
+#   - name: Pompeii's Wrath
+#     codes: [9mp]
+#     item_maxdamage_percent: {min: 140, max: 170}
+# 
+#   - name: Spellsteel
+#     codes: [9ba]
+#     magic_damage_reduction: {min: 12, max: 15}
+# 
+#   - name: Stormrider
+#     codes: [9bt]
+#     item_skillonhit: {skill_proc: 38, level: {min: 13, max: 20}}
+# 
+#   - name: The Minotaur
+#     codes: [9gi]
+#     item_maxdamage_percent: {min: 140, max: 200}
+#     strength: {min: 15, max: 20}
+# 
+#   - name: Warlord's Trust
+#     codes: [9la]
+# 
+#   - name: Gloom's Trap
+#     codes: [zmb]
+#     item_armor_percent: {min: 120, max: 150}
+# 
+  - name: Razortail
+    codes: [zvb]
+    item_armor_percent: {min: 120, max: 150}
+
+  - name: Snowclash
+    codes: [ztb]
+    item_armor_percent: {min: 130, max: 170}
+    item_skillongethit: {skill_proc: 59, level: {min: 7, max: 19}}
+
+#   - name: String of Ears
+#     codes: [zlb]
+#     damageresist: {min: 10, max: 15}
+#     item_armor_percent: {min: 150, max: 180}
+#     lifedrainmindam: {min: 6, max: 8}
+#     magic_damage_reduction: {min: 10, max: 15}
+# 
+  - name: Thundergod's Vigor
+    codes: [zhb]
+    item_armor_percent: {min: 160, max: 200}
+
+  - name: Gore Rider
+    codes: [xhb]
+    item_armor_percent: {min: 160, max: 200}
+
+#   - name: Infernostride
+#     codes: [xlb]
+#     item_armor_percent: {min: 120, max: 150}
+#     item_goldbonus: {min: 40, max: 70}
+# 
+#   - name: Silkweave
+#     codes: [xmb]
+#     item_armor_percent: {min: 150, max: 190}
+# 
+  - name: War Traveler
+    codes: [xtb]
+    item_armor_percent: {min: 150, max: 190}
+    item_attackertakesdamage: {min: 5, max: 10}
+    item_magicbonus: {min: 30, max: 50}
+    unidentified: true
+
+#   - name: Waterwalk
+#     codes: [xvb]
+#     item_armor_percent: {min: 180, max: 210}
+#     maxhp: {min: 45, max: 65}
+# 
+#   - name: Cliffkiller
+#     codes: [8l8]
+#     item_maxdamage_percent: {min: 190, max: 230}
+# 
+#   - name: Endlesshail
+#     codes: [8cb]
+#     item_maxdamage_percent: {min: 180, max: 220}
+# 
+#   - name: Goldstrike Arch
+#     codes: [8lw]
+#     item_demondamage_percent: {min: 100, max: 200}
+#     item_maxdamage_percent: {min: 200, max: 250}
+#     item_tohit_percent: {min: 100, max: 150}
+#     item_undeaddamage_percent: {min: 100, max: 200}
+# 
+#   - name: Kuko Shakaku
+#     codes: [8lb]
+#     item_maxdamage_percent: {min: 150, max: 180}
+# 
+#   - name: Magewrath
+#     codes: [8sw]
+#     item_maxdamage_percent: {min: 120, max: 150}
+#     magic_damage_reduction: {min: 9, max: 13}
+#     tohit: {min: 200, max: 250}
+# 
+#   - name: Riphook
+#     codes: [8hb]
+#     item_maxdamage_percent: {min: 180, max: 220}
+#     lifedrainmindam: {min: 7, max: 10}
+# 
+#   - name: Skystrike
+#     codes: [8sb]
+#     item_maxdamage_percent: {min: 150, max: 200}
+# 
+#   - name: Witchwild String
+#     codes: [8s8]
+#     item_maxdamage_percent: {min: 150, max: 170}
+# 
+#   - name: Kira's Guardian
+#     codes: [ci2]
+#     all_resist: {min: 50, max: 70}
+#     armorclass: {min: 50, max: 120}
+# 
+#   - name: Dark Clan Crusher
+#     codes: [9cl]
+#     item_tohit_percent: {min: 20, max: 25}
+# 
+#   - name: Fleshrender
+#     codes: [9sp]
+#     item_maxdamage_percent: {min: 130, max: 200}
+# 
+#   - name: Ghoulhide
+#     codes: [xmg]
+#     item_armor_percent: {min: 150, max: 190}
+#     manadrainmindam: {min: 4, max: 5}
+# 
+#   - name: Gravepalm
+#     codes: [xvg]
+#     item_armor_percent: {min: 140, max: 180}
+#     item_undead_tohit: {min: 100, max: 200}
+#     item_undeaddamage_percent: {min: 100, max: 200}
+# 
+#   - name: Hellmouth
+#     codes: [xhg]
+#     item_armor_percent: {min: 150, max: 200}
+# 
+#   - name: Lava Gout
+#     codes: [xtg]
+#     item_armor_percent: {min: 150, max: 200}
+# 
+#   - name: Venom Grip
+#     codes: [xlg]
+#     armorclass: {min: 15, max: 25}
+#     item_armor_percent: {min: 130, max: 160}
+# 
+#   - name: Measured Wrath
+#     codes: [wa6]
+#     all_resist: {min: 20, max: 30}
+#     item_armor_percent: {min: 130, max: 180}
+#     item_healafterkill: {min: 3, max: 5}
+#     vitality: {min: 10, max: 20}
+#     item_singleskill: [{skill: 376, level: {min: 1, max: 3}}, {skill: 394, level: {min: 1, max: 3}}, {skill: 398, level: {min: 1, max: 3}}]
+# 
+#   - name: Bartuc's Cut-Throat
+#     codes: [9tw]
+#     item_maxdamage_percent: {min: 150, max: 200}
+#     lifedrainmindam: {min: 5, max: 9}
+# 
+#   - name: Bloodtree Stump
+#     codes: [9m9]
+#     item_maxdamage_percent: {min: 180, max: 220}
+# 
+#   - name: Earthshaker
+#     codes: [9wh]
+# 
+#   - name: The Gavel of Pain
+#     codes: [9gm]
+#     item_maxdamage_percent: {min: 130, max: 160}
+# 
+  - name: Homunculus
+    codes: [nea]
+    item_armor_percent: {min: 150, max: 200}
+
+#   - name: Blackhorn's Face
+#     codes: [xsk]
+#     item_armor_percent: {min: 180, max: 220}
+# 
+#   - name: Crown of Thieves
+#     codes: [xrn]
+#     item_armor_percent: {min: 160, max: 200}
+#     item_goldbonus: {min: 80, max: 100}
+#     lifedrainmindam: {min: 9, max: 12}
+# 
+#   - name: Darksight Helm
+#     codes: [xhl]
+#     fireresist: {min: 20, max: 40}
+# 
+#   - name: Hellwarden's Will
+#     codes: [xsk]
+#     item_armor_percent: {min: 150, max: 215}
+#     item_manaafterkill: {min: 4, max: 6}
+#     passive_fire_pierce: {min: 5, max: 8}
+#     passive_mag_pierce: {min: 5, max: 8}
+# 
+#   - name: Peasant Crown
+#     codes: [xap]
+#     hpregen: {min: 6, max: 12}
+# 
+#   - name: Rockstopper
+#     codes: [xkp]
+#     coldresist: {min: 20, max: 40}
+#     fireresist: {min: 20, max: 50}
+#     item_armor_percent: {min: 160, max: 220}
+#     lightresist: {min: 20, max: 40}
+# 
+#   - name: Stealskull
+#     codes: [xlm]
+#     item_armor_percent: {min: 200, max: 240}
+#     item_magicbonus: {min: 30, max: 50}
+# 
+#   - name: Valkyrie Wing
+#     codes: [xhm]
+#     item_armor_percent: {min: 150, max: 200}
+#     item_manaafterkill: {min: 2, max: 4}
+# 
+#   - name: Vampire Gaze
+#     codes: [xh9]
+#     damageresist: {min: 15, max: 20}
+#     lifedrainmindam: {min: 6, max: 8}
+#     magic_damage_reduction: {min: 10, max: 15}
+#     manadrainmindam: {min: 6, max: 8}
+# 
+#   - name: Blackbog's Sharp
+#     codes: [9kr]
+# 
+#   - name: Heart Carver
+#     codes: [9di]
+#     item_maxdamage_percent: {min: 190, max: 240}
+# 
+#   - name: Spineripper
+#     codes: [9dg]
+#     item_maxdamage_percent: {min: 200, max: 240}
+# 
+#   - name: Stormspike
+#     codes: [9bl]
+# 
+#   - name: Baezil's Vortex
+#     codes: [9fl]
+#     item_maxdamage_percent: {min: 160, max: 200}
+# 
+#   - name: Moonfall
+#     codes: [9mt]
+#     item_maxdamage_percent: {min: 120, max: 150}
+#     magic_damage_reduction: {min: 9, max: 12}
+# 
+#   - name: Sureshrill Frost
+#     codes: [9ma]
+#     item_maxdamage_percent: {min: 150, max: 180}
+# 
+  - name: The Oculus
+    codes: [oba]
+
+  - name: Jalal's Mane
+    codes: [dra]
+    item_armor_percent: {min: 150, max: 200}
+
+#   - name: Arreat's Face
+#     codes: [baa]
+#     item_armor_percent: {min: 150, max: 200}
+#     lifedrainmindam: {min: 3, max: 6}
+# 
+#   - name: Athena's Wrath
+#     codes: [9s8]
+#     item_maxdamage_percent: {min: 150, max: 180}
+# 
+#   - name: Blackleach Blade
+#     codes: [9vo]
+#     item_maxdamage_percent: {min: 100, max: 140}
+# 
+#   - name: Grim's Burning Dead
+#     codes: [9wc]
+#     item_maxdamage_percent: {min: 140, max: 180}
+#     tohit: {min: 200, max: 250}
+# 
+#   - name: Husoldal Evo
+#     codes: [9h9]
+#     item_maxdamage_percent: {min: 160, max: 200}
+#     tohit: {min: 200, max: 250}
+# 
+#   - name: Pierre Tombale Couant
+#     codes: [9pa]
+#     item_maxdamage_percent: {min: 160, max: 220}
+#     tohit: {min: 100, max: 200}
+# 
+#   - name: The Meat Scraper
+#     codes: [9b7]
+#     item_maxdamage_percent: {min: 150, max: 200}
+# 
+#   - name: Hand of Blessed Light
+#     codes: [9ws]
+#     item_maxdamage_percent: {min: 130, max: 160}
+# 
+#   - name: The Fetid Sprinkler
+#     codes: [9qs]
+#     item_maxdamage_percent: {min: 160, max: 190}
+#     tohit: {min: 150, max: 200}
+# 
+#   - name: Zakarum's Hand
+#     codes: [9sc]
+#     item_maxdamage_percent: {min: 180, max: 220}
+# 
+#   - name: Gerke's Sanctuary
+#     codes: [xow]
+#     all_resist: {min: 20, max: 30}
+#     item_armor_percent: {min: 180, max: 240}
+#     magic_damage_reduction: {min: 14, max: 18}
+#     normal_damage_reduction: {min: 11, max: 16}
+# 
+#   - name: Lance Guard
+#     codes: [xpk]
+#     item_armor_percent: {min: 70, max: 120}
+# 
+#   - name: Lidless Wall
+#     codes: [xsh]
+#     item_armor_percent: {min: 80, max: 130}
+#     item_manaafterkill: {min: 3, max: 5}
+# 
+#   - name: Moser's Blessed Circle
+#     codes: [xml]
+#     item_armor_percent: {min: 180, max: 220}
+# 
+#   - name: Radament's Sphere
+#     codes: [xts]
+#     item_armor_percent: {min: 160, max: 200}
+# 
+#   - name: Stormchaser
+#     codes: [xrg]
+#     item_armor_percent: {min: 160, max: 220}
+# 
+#   - name: Tiamat's Rebuke
+#     codes: [xit]
+#     all_resist: {min: 25, max: 35}
+#     item_armor_percent: {min: 140, max: 200}
+# 
+#   - name: Visceratuant
+#     codes: [xuc]
+#     item_armor_percent: {min: 100, max: 150}
+# 
+#   - name: Hone Sundan
+#     codes: [9st]
+#     item_maxdamage_percent: {min: 160, max: 200}
+# 
+#   - name: Kelpie Snare
+#     codes: [9tr]
+#     item_maxdamage_percent: {min: 140, max: 180}
+# 
+#   - name: Soulfeast Tine
+#     codes: [9br]
+#     item_maxdamage_percent: {min: 150, max: 190}
+#     tohit: {min: 150, max: 250}
+# 
+#   - name: Spire of Honor
+#     codes: [9p9]
+#     item_maxdamage_percent: {min: 150, max: 200}
+# 
+#   - name: The Impaler
+#     codes: [9sr]
+#     item_maxdamage_percent: {min: 140, max: 170}
+# 
+#   - name: Chromatic Ire
+#     codes: [8cs]
+#     all_resist: {min: 20, max: 40}
+#     item_maxhp_percent: {min: 20, max: 25}
+# 
+#   - name: Razorswitch
+#     codes: [8ss]
+# 
+#   - name: Ribcracker
+#     codes: [8ls]
+#     item_maxdamage_percent: {min: 200, max: 300}
+# 
+#   - name: Skull Collector
+#     codes: [8ws]
+# 
+#   - name: Warpspear
+#     codes: [8bs]
+# 
+#   - name: Bing Sz Wang
+#     codes: [9cm]
+#     item_maxdamage_percent: {min: 130, max: 160}
+# 
+#   - name: Blade of Ali Baba
+#     codes: [9fc]
+#     dexterity: {min: 5, max: 15}
+#     item_maxdamage_percent: {min: 60, max: 120}
+# 
+#   - name: Bloodletter
+#     codes: [9ss]
+# 
+#   - name: Cloudcrack
+#     codes: [9b9]
+#     item_maxdamage_percent: {min: 150, max: 200}
+# 
+#   - name: Coldsteel Eye
+#     codes: [9sm]
+#     item_maxdamage_percent: {min: 200, max: 250}
+# 
+#   - name: Crainte Vomir
+#     codes: [92h]
+#     item_maxdamage_percent: {min: 160, max: 200}
+# 
+#   - name: Ginther's Rift
+#     codes: [9cr]
+#     item_maxdamage_percent: {min: 100, max: 150}
+#     magic_damage_reduction: {min: 7, max: 12}
+# 
+#   - name: Headstriker
+#     codes: [9bs]
+# 
+#   - name: Hexfire
+#     codes: [9sb]
+#     item_maxdamage_percent: {min: 140, max: 160}
+# 
+#   - name: Plague Bearer
+#     codes: [9ls]
+# 
+#   - name: Swordguard
+#     codes: [9gd]
+#     all_resist: {min: 10, max: 20}
+#     item_maxdamage_percent: {min: 170, max: 180}
+# 
+#   - name: The Atlantean
+#     codes: [9wd]
+#     item_maxdamage_percent: {min: 200, max: 250}
+# 
+#   - name: The Vile Husk
+#     codes: [9gs]
+#     item_maxdamage_percent: {min: 150, max: 200}
+# 
+#   - name: Todesfaelle Flamme
+#     codes: [9fb]
+#     item_maxdamage_percent: {min: 120, max: 160}
+# 
+#   - name: The Scalper
+#     codes: [9ta]
+#     item_maxdamage_percent: {min: 150, max: 200}
+#     lifedrainmindam: {min: 4, max: 6}
+# 
+#   - name: Deathbit
+#     codes: [9tk]
+#     item_maxdamage_percent: {min: 130, max: 180}
+#     lifedrainmindam: {min: 7, max: 9}
+#     manadrainmindam: {min: 4, max: 6}
+#     tohit: {min: 200, max: 450}
+# 
+#   - name: Atma's Wail
+#     codes: [xth]
+#     item_armor_percent: {min: 120, max: 160}
+# 
+#   - name: Black Hades
+#     codes: [xul]
+#     item_armor_percent: {min: 140, max: 200}
+#     item_demon_tohit: {min: 200, max: 250}
+#     item_demondamage_percent: {min: 30, max: 60}
+# 
+#   - name: Corpsemourn
+#     codes: [xar]
+#     item_armor_percent: {min: 150, max: 180}
+# 
+#   - name: Crow Caw
+#     codes: [xcl]
+#     item_armor_percent: {min: 150, max: 180}
+# 
+  - name: Duriel's Shell
+    codes: [xrs]
+    item_armor_percent: {min: 160, max: 200}
+
+#   - name: Guardian Angel
+#     codes: [xlt]
+#     item_armor_percent: {min: 180, max: 200}
+# 
+#   - name: Iron Pelt
+#     codes: [xtu]
+#     item_armor_percent: {min: 50, max: 100}
+#     magic_damage_reduction: {min: 10, max: 16}
+#     normal_damage_reduction: {min: 15, max: 20}
+# 
+#   - name: Que-Hegan's Wisdom
+#     codes: [xtp]
+#     item_armor_percent: {min: 140, max: 160}
+#     magic_damage_reduction: {min: 6, max: 10}
+# 
+#   - name: Shaftstop
+#     codes: [xhn]
+#     item_armor_percent: {min: 180, max: 220}
+# 
+#   - name: Skin of the Flayed One
+#     codes: [xla]
+#     hpregen: {min: 15, max: 25}
+#     item_armor_percent: {min: 150, max: 190}
+#     lifedrainmindam: {min: 5, max: 7}
+# 
+  - name: Skin of the Vipermagi
+    codes: [xea]
+    all_resist: {min: 20, max: 35}
+    magic_damage_reduction: {min: 9, max: 13}
+    unidentified: true
+
+#   - name: Skullder's Ire
+#     codes: [xpl]
+#     item_armor_percent: {min: 160, max: 200}
+# 
+#   - name: Spirit Forge
+#     codes: [xng]
+#     item_armor_percent: {min: 120, max: 160}
+# 
+#   - name: The Spirit Shroud
+#     codes: [xui]
+#     magic_damage_reduction: {min: 7, max: 11}
+# 
+#   - name: Toothrow
+#     codes: [xld]
+#     armorclass: {min: 40, max: 60}
+#     item_armor_percent: {min: 160, max: 220}
+#     item_attackertakesdamage: {min: 20, max: 40}
+# 
+#   - name: Arm of King Leoric
+#     codes: [9bw]
+# 
+#   - name: Blackhand Key
+#     codes: [9gw]
+# 
+#   - name: Carin Shard
+#     codes: [9yw]
+# 
+#   - name: Suicide Branch
+#     codes: [9wn]
+# 
+#   - name: Buriza-Do Kyanon
+#     codes: [8hx]
+#     armorclass: {min: 75, max: 150}
+#     item_maxdamage_percent: {min: 150, max: 200}
+# 
+#   - name: Demon Machine
+#     codes: [8rx]
+# 
+#   - name: Langer Briser
+#     codes: [8lx]
+#     item_magicbonus: {min: 30, max: 60}
+#     item_maxdamage_percent: {min: 170, max: 200}
+# 
+#   - name: Pus Spitter
+#     codes: [8mx]
+#     item_maxdamage_percent: {min: 150, max: 220}
+# 
+  - name: Blood Raven's Charge
+    codes: [amb]
+    item_maxdamage_percent: {min: 180, max: 230}
+    item_tohit_percent: {min: 200, max: 300}
+    item_addskill_tab: {tab: 0, level: {min: 2, max: 4}}
+
+  - name: Thunderstroke
+    codes: [amf]
+    item_maxdamage_percent: {min: 150, max: 200}
+    item_addskill_tab: {tab: 2, level: {min: 2, max: 4}}
+
+  - name: Alma Negra
+    codes: [pac]
+    item_armor_percent: {min: 180, max: 210}
+    item_maxdamage_percent: {min: 40, max: 75}
+    item_tohit_percent: {min: 40, max: 75}
+    magic_damage_reduction: {min: 5, max: 9}
+
+  - name: Dragonscale
+    codes: [pae]
+    item_absorbfire_percent: {min: 10, max: 20}
+    item_armor_percent: {min: 170, max: 200}
+    strength: {min: 15, max: 25}
+
+  - name: Stoneraven
+    codes: [amd]
+    all_resist: {min: 30, max: 50}
+    armorclass: {min: 400, max: 600}
+    item_maxdamage_percent: {min: 230, max: 280}
+    item_addskill_tab: {tab: 2, level: {min: 1, max: 3}}
+
+  - name: Cranebeak
+    codes: [7mp]
+    item_magicbonus: {min: 20, max: 50}
+    item_maxdamage_percent: {min: 240, max: 300}
+
+  - name: Death Cleaver
+    codes: [7wa]
+    item_healafterkill: {min: 6, max: 9}
+    item_maxdamage_percent: {min: 230, max: 280}
+
+  - name: Ethereal Edge
+    codes: [7ba]
+    item_absorbfire: {min: 10, max: 12}
+    item_demondamage_percent: {min: 150, max: 200}
+    item_healafterdemonkill: {min: 5, max: 10}
+    item_maxdamage_percent: {min: 150, max: 180}
+    tohit: {min: 270, max: 350}
+
+  - name: Executioner's Justice
+    codes: [7gi]
+    item_maxdamage_percent: {min: 240, max: 290}
+
+  - name: Hellslayer
+    codes: [7bt]
+
+  - name: Messerschmidt's Reaver
+    codes: [7ga]
+
+  - name: Razor's Edge
+    codes: [7ha]
+    item_maxdamage_percent: {min: 175, max: 225}
+
+  - name: Rune Master
+    codes: [72a]
+    item_maxdamage_percent: {min: 220, max: 270}
+    item_numsockets: {min: 3, max: 5}
+
+  - name: Arachnid Mesh
+    codes: [ulc]
+    item_armor_percent: {min: 90, max: 120}
+
+  - name: Gheed's Wager
+    codes: [utc]
+    all_resist: {min: 5, max: 15}
+    item_armor_percent: {min: 90, max: 150}
+    item_fastercastrate: {min: 10, max: 20}
+    item_fastergethitrate: {min: 10, max: 20}
+    item_fastermovevelocity: {min: 10, max: 20}
+    item_goldbonus: {min: 44, max: 75}
+    passive_mag_pierce: {min: 3, max: 7}
+
+  - name: Nosferatu's Coil
+    codes: [uvc]
+    lifedrainmindam: {min: 5, max: 7}
+
+  - name: Verdungo's Hearty Cord
+    codes: [umc]
+    damageresist: {min: 10, max: 15}
+    hpregen: {min: 10, max: 13}
+    item_armor_percent: {min: 90, max: 140}
+    maxstamina: {min: 100, max: 120}
+    vitality: {min: 30, max: 40}
+
+  - name: Marrowwalk
+    codes: [umb]
+    item_armor_percent: {min: 170, max: 200}
+    strength: {min: 10, max: 20}
+    item_singleskill: {skill: 69, level: {min: 1, max: 2}}
+
+  - name: Sandstorm Trek
+    codes: [uvb]
+    item_armor_percent: {min: 140, max: 170}
+    poisonresist: {min: 40, max: 70}
+    strength: {min: 10, max: 15}
+    vitality: {min: 10, max: 15}
+
+  - name: Shadow Dancer
+    codes: [uhb]
+    dexterity: {min: 15, max: 25}
+    item_armor_percent: {min: 70, max: 100}
+    item_addskill_tab: {tab: 19, level: {min: 1, max: 2}}
+
+  - name: Wraithstep
+    codes: [utb]
+    armorclass: {min: 40, max: 60}
+    dexterity: {min: 10, max: 15}
+    energy: {min: 10, max: 15}
+
+  - name: Eaglehorn
+    codes: [6l7]
+
+  - name: Widowmaker
+    codes: [6sw]
+    item_maxdamage_percent: {min: 150, max: 200}
+    item_nonclassskill: {skill: 22, level: {min: 3, max: 5}}
+
+  - name: Windforce
+    codes: [6lw]
+    manadrainmindam: {min: 6, max: 8}
+
+  - name: Griffon's Eye
+    codes: [ci3]
+    armorclass: {min: 100, max: 200}
+    passive_ltng_mastery: {min: 10, max: 15}
+    passive_ltng_pierce: {min: 15, max: 20}
+    unidentified: true
+
+  - name: Demon Limb
+    codes: [7sp]
+    fireresist: {min: 15, max: 20}
+    item_maxdamage_percent: {min: 180, max: 230}
+    lifedrainmindam: {min: 7, max: 13}
+
+  - name: Nord's Tenderizer
+    codes: [7cl]
+    item_absorbcold_percent: {min: 5, max: 15}
+    item_freeze: {min: 2, max: 4}
+    item_maxdamage_percent: {min: 270, max: 330}
+    item_tohit_percent: {min: 150, max: 180}
+
+  - name: Dracul's Grasp
+    codes: [uvg]
+    item_armor_percent: {min: 90, max: 120}
+    item_healafterkill: {min: 5, max: 10}
+    lifedrainmindam: {min: 7, max: 10}
+    strength: {min: 10, max: 15}
+
+  - name: Soul Drainer
+    codes: [umg]
+    item_armor_percent: {min: 90, max: 120}
+    lifedrainmindam: {min: 4, max: 7}
+    manadrainmindam: {min: 4, max: 7}
+
+  - name: Steelrend
+    codes: [uhg]
+    armorclass: {min: 170, max: 210}
+    item_maxdamage_percent: {min: 30, max: 60}
+    strength: {min: 15, max: 20}
+
+  - name: Ars Al'Diabolos
+    codes: [waf]
+    fireresist: {min: 20, max: 30}
+    item_armor_percent: {min: 170, max: 200}
+    item_lightradius: {min: 5, max: 10}
+    item_manaafterkill: {min: 5, max: 10}
+    passive_fire_mastery: {min: 15, max: 25}
+    item_singleskill: {skill: 401, level: {min: 3, max: 5}}
+
+  - name: Ars Dul'Mephistos
+    codes: [wac]
+    item_armor_percent: {min: 140, max: 170}
+    item_fastercastrate: {min: 20, max: 30}
+    item_magicbonus: {min: 10, max: 25}
+    item_maxdamage_percent: {min: 70, max: 115}
+    item_tohit_percent: {min: 50, max: 70}
+    passive_mag_pierce: {min: 10, max: 20}
+
+  - name: Ars Tor'Baalos
+    codes: [wae]
+    damageresist: {min: 5, max: 10}
+    item_armor_percent: {min: 120, max: 150}
+    item_singleskill: [{skill: 374, level: {min: 2, max: 3}}, {skill: 380, level: {min: 2, max: 4}}, {skill: 379, level: {min: 2, max: 3}}, {skill: 381, level: {min: 2, max: 3}}]
+
+  - name: Firelizard's Talons
+    codes: [7lw]
+    fireresist: {min: 40, max: 70}
+    item_maxdamage_percent: {min: 200, max: 270}
+    item_addskill_tab: {tab: 20, level: {min: 1, max: 3}}
+    item_singleskill: [{skill: 262, level: {min: 1, max: 2}}, {skill: 272, level: {min: 1, max: 2}}]
+
+  - name: Jade Talon
+    codes: [7wb]
+    all_resist: {min: 40, max: 50}
+    item_maxdamage_percent: {min: 190, max: 240}
+    manadrainmindam: {min: 10, max: 15}
+    item_addskill_tab: [{tab: 19, level: {min: 1, max: 2}}, {tab: 20, level: {min: 1, max: 2}}]
+
+  - name: Shadow Killer
+    codes: [7cs]
+    item_manaafterkill: {min: 10, max: 15}
+    item_maxdamage_percent: {min: 170, max: 220}
+
+  - name: Earth Shifter
+    codes: [7gm]
+    item_maxdamage_percent: {min: 250, max: 300}
+    lightresist: {min: 75, max: 75}
+
+  - name: Schaefer's Hammer
+    codes: [7wh]
+    item_maxdamage_percent: {min: 100, max: 130}
+    lightresist: {min: 75, max: 75}
+
+  - name: Stone Crusher
+    codes: [7wh]
+    item_maxdamage_percent: {min: 280, max: 320}
+    item_normaldamage: {min: 10, max: 30}
+    strength: {min: 20, max: 30}
+
+  - name: The Cranium Basher
+    codes: [7gm]
+    all_resist: {min: 25, max: 25}
+    item_maxdamage_percent: {min: 200, max: 240}
+
+  - name: Windhammer
+    codes: [7m7]
+    item_maxdamage_percent: {min: 180, max: 230}
+
+  - name: Boneflame
+    codes: [nee]
+    all_resist: {min: 20, max: 30}
+    item_armor_percent: {min: 120, max: 150}
+
+  - name: Darkforce Spawn
+    codes: [nef]
+    item_armor_percent: {min: 140, max: 180}
+    item_addskill_tab: [{tab: 6, level: {min: 1, max: 3}}, {tab: 7, level: {min: 1, max: 3}}, {tab: 8, level: {min: 1, max: 3}}]
+
+  - name: Andariel's Visage
+    codes: [usk]
+    item_armor_percent: {min: 100, max: 150}
+    lifedrainmindam: {min: 8, max: 10}
+    strength: {min: 25, max: 30}
+
+  - name: Crown of Ages
+    codes: [urn]
+    all_resist: {min: 20, max: 30}
+    armorclass: {min: 100, max: 150}
+    damageresist: {min: 10, max: 15}
+    item_numsockets: {min: 1, max: 2}
+
+  - name: Giant Skull
+    codes: [uh9]
+    armorclass: {min: 250, max: 320}
+    item_numsockets: {min: 1, max: 2}
+    strength: {min: 25, max: 35}
+
+  - name: Harlequin Crest
+    codes: [uap]
+
+  - name: Nightwing's Veil
+    codes: [uhm]
+    dexterity: {min: 10, max: 20}
+    item_absorbcold: {min: 5, max: 9}
+    item_armor_percent: {min: 90, max: 120}
+    passive_cold_mastery: {min: 8, max: 15}
+
+  - name: Steel Shade
+    codes: [ulm]
+    hpregen: {min: 10, max: 18}
+    item_absorbfire: {min: 5, max: 11}
+    item_armor_percent: {min: 100, max: 130}
+    manadrainmindam: {min: 4, max: 8}
+
+  - name: Veil of Steel
+    codes: [uhm]
+
+  - name: Demon's Arch
+    codes: [7s7]
+    item_maxdamage_percent: {min: 160, max: 210}
+    lifedrainmindam: {min: 6, max: 12}
+
+  - name: Gargoyle's Bite
+    codes: [7ts]
+    item_maxdamage_percent: {min: 180, max: 230}
+    lifedrainmindam: {min: 9, max: 15}
+
+  - name: Wraith Flight
+    codes: [7gl]
+    item_maxdamage_percent: {min: 150, max: 190}
+    lifedrainmindam: {min: 9, max: 13}
+
+  - name: Bloodpact Shard
+    codes: [7di]
+    item_magicbonus: {min: 20, max: 35}
+    item_maxhp_percent: {min: 10, max: 15}
+    item_singleskill: [{skill: 378, level: {min: 2, max: 3}}, {skill: 380, level: {min: 2, max: 3}}, {skill: 382, level: {min: 1, max: 3}}]
+
+  - name: Fleshripper
+    codes: [7kr]
+    item_maxdamage_percent: {min: 200, max: 300}
+
+  - name: Ghostflame
+    codes: [7bl]
+    item_maxdamage_percent: {min: 190, max: 240}
+    manadrainmindam: {min: 10, max: 15}
+
+  - name: Wizardspike
+    codes: [7dg]
+
+  - name: Baranar's Star
+    codes: [7mt]
+
+  - name: Horizon's Tornado
+    codes: [7fl]
+    item_maxdamage_percent: {min: 230, max: 280}
+    item_slow: {min: 20, max: 20}
+
+  - name: Stormlash
+    codes: [7fl]
+    item_absorblight: {min: 3, max: 9}
+    item_maxdamage_percent: {min: 240, max: 300}
+
+  - name: Death's Fathom
+    codes: [obf]
+    fireresist: {min: 25, max: 40}
+    lightresist: {min: 25, max: 40}
+    passive_cold_mastery: {min: 15, max: 30}
+
+  - name: Eschuta's Temper
+    codes: [obc]
+    energy: {min: 20, max: 30}
+    passive_fire_mastery: {min: 10, max: 20}
+    passive_ltng_mastery: {min: 10, max: 20}
+
+  - name: Cerebus' Bite
+    codes: [drb]
+    item_armor_percent: {min: 130, max: 140}
+    item_tohit_percent: {min: 60, max: 120}
+    lifedrainmindam: {min: 7, max: 10}
+    item_addskill_tab: {tab: 16, level: {min: 2, max: 4}}
+    item_singleskill: {skill: 232, level: {min: 1, max: 2}}
+
+  - name: Ravenlore
+    codes: [dre]
+    all_resist: {min: 15, max: 25}
+    energy: {min: 20, max: 30}
+    item_armor_percent: {min: 120, max: 150}
+    passive_fire_pierce: {min: 10, max: 20}
+
+  - name: Spirit Keeper
+    codes: [drd]
+    fireresist: {min: 30, max: 40}
+    item_absorbcold_percent: {min: 15, max: 25}
+    item_absorblight: {min: 9, max: 14}
+    item_armor_percent: {min: 170, max: 190}
+
+  - name: Demonhorn's Edge
+    codes: [bad]
+    item_armor_percent: {min: 120, max: 160}
+    item_attackertakesdamage: {min: 55, max: 77}
+    lifedrainmindam: {min: 3, max: 6}
+    item_addskill_tab: [{tab: 12, level: {min: 1, max: 3}}, {tab: 13, level: {min: 1, max: 3}}, {tab: 14, level: {min: 1, max: 3}}]
+
+  - name: Halaberd's Reign
+    codes: [bae]
+    hpregen: {min: 15, max: 23}
+    item_armor_percent: {min: 140, max: 170}
+    item_singleskill: [{skill: 149, level: {min: 1, max: 2}}, {skill: 155, level: {min: 1, max: 2}}]
+
+  - name: Wolfhowl
+    codes: [bac]
+    dexterity: {min: 8, max: 15}
+    item_armor_percent: {min: 120, max: 150}
+    strength: {min: 8, max: 15}
+    vitality: {min: 8, max: 15}
+    item_addskill_tab: {tab: 14, level: {min: 2, max: 3}}
+    item_nonclassskill: [{skill: 223, level: {min: 3, max: 6}}, {skill: 224, level: {min: 3, max: 6}}, {skill: 232, level: {min: 3, max: 6}}]
+
+  - name: Bonehew
+    codes: [7o7]
+    item_maxdamage_percent: {min: 270, max: 320}
+
+  - name: Stormspire
+    codes: [7wc]
+    item_maxdamage_percent: {min: 150, max: 250}
+
+  - name: The Reaper's Toll
+    codes: [7s8]
+    item_maxdamage_percent: {min: 190, max: 240}
+    lifedrainmindam: {min: 11, max: 15}
+
+  - name: Tomb Reaver
+    codes: [7pa]
+    all_resist: {min: 30, max: 50}
+    item_healafterkill: {min: 10, max: 14}
+    item_magicbonus: {min: 50, max: 80}
+    item_maxdamage_percent: {min: 200, max: 280}
+    item_numsockets: {min: 1, max: 3}
+    item_undead_tohit: {min: 250, max: 350}
+    item_undeaddamage_percent: {min: 150, max: 230}
+
+  - name: Astreon's Iron Ward
+    codes: [7ws]
+    item_maxdamage_percent: {min: 240, max: 290}
+    item_normaldamage: {min: 40, max: 85}
+    item_tohit_percent: {min: 150, max: 200}
+    normal_damage_reduction: {min: 4, max: 7}
+    item_addskill_tab: {tab: 9, level: {min: 2, max: 4}}
+
+  - name: Heaven's Light
+    codes: [7sc]
+    item_healafterdemonkill: {min: 15, max: 20}
+    item_maxdamage_percent: {min: 250, max: 300}
+    item_numsockets: {min: 1, max: 2}
+
+  - name: The Redeemer
+    codes: [7sc]
+    item_demondamage_percent: {min: 200, max: 250}
+    item_maxdamage_percent: {min: 250, max: 300}
+    item_normaldamage: {min: 60, max: 120}
+    item_singleskill: [{skill: 124, level: {min: 2, max: 4}}, {skill: 101, level: {min: 2, max: 4}}]
+
+  - name: Blackoak Shield
+    codes: [uml]
+    item_armor_percent: {min: 160, max: 200}
+
+  - name: Head Hunter's Glory
+    codes: [ush]
+    armorclass: {min: 320, max: 420}
+    armorclass_vs_missile: {min: 300, max: 350}
+    fireresist: {min: 20, max: 30}
+    item_healafterkill: {min: 5, max: 7}
+    item_numsockets: {min: 1, max: 3}
+    poisonresist: {min: 30, max: 40}
+
+  - name: Medusa's Gaze
+    codes: [uow]
+    coldresist: {min: 40, max: 80}
+    item_armor_percent: {min: 150, max: 180}
+    lifedrainmindam: {min: 5, max: 9}
+
+  - name: Spike Thorn
+    codes: [upk]
+    damageresist: {min: 15, max: 20}
+    item_armor_percent: {min: 120, max: 150}
+
+  - name: Spirit Ward
+    codes: [uts]
+    all_resist: {min: 30, max: 40}
+    item_absorbcold: {min: 6, max: 11}
+    item_armor_percent: {min: 130, max: 180}
+    toblock: {min: 20, max: 30}
+
+  - name: Stormshield
+    codes: [uit]
+    unidentified: true
+
+  - name: Arioc's Needle
+    codes: [7sr]
+    item_allskills: {min: 2, max: 4}
+    item_maxdamage_percent: {min: 180, max: 230}
+
+  - name: Steel Pillar
+    codes: [7p7]
+    item_armor_percent: {min: 50, max: 80}
+    item_maxdamage_percent: {min: 210, max: 260}
+
+  - name: Viperfork
+    codes: [7br]
+    item_maxdamage_percent: {min: 190, max: 240}
+    poisonresist: {min: 30, max: 50}
+    tohit: {min: 200, max: 250}
+
+  - name: Mang Song's Lesson
+    codes: [6ws]
+    passive_cold_pierce: {min: 7, max: 15}
+    passive_fire_pierce: {min: 7, max: 15}
+    passive_ltng_pierce: {min: 7, max: 15}
+
+  - name: Ondal's Wisdom
+    codes: [6cs]
+    armorclass: {min: 450, max: 550}
+    energy: {min: 40, max: 50}
+    item_allskills: {min: 2, max: 4}
+    magic_damage_reduction: {min: 5, max: 8}
+
+  - name: Azurewrath
+    codes: [7cr]
+    all_stats: {min: 5, max: 10}
+    item_maxdamage_percent: {min: 230, max: 270}
+    item_aura: {skill: 119, level: {min: 10, max: 13}}
+
+  - name: Bloodmoon
+    codes: [7sb]
+    item_healafterkill: {min: 7, max: 13}
+    item_maxdamage_percent: {min: 210, max: 260}
+    lifedrainmindam: {min: 10, max: 15}
+
+  - name: Djinn Slayer
+    codes: [7sm]
+    item_absorblight: {min: 3, max: 7}
+    item_demon_tohit: {min: 200, max: 300}
+    item_demondamage_percent: {min: 100, max: 150}
+    item_maxdamage_percent: {min: 190, max: 240}
+    item_numsockets: {min: 1, max: 2}
+    manadrainmindam: {min: 3, max: 6}
+
+  - name: Doombringer
+    codes: [7b7]
+    item_maxdamage_percent: {min: 180, max: 250}
+    lifedrainmindam: {min: 5, max: 7}
+
+  - name: Dreadfang
+    codes: [72h]
+    item_maxdamage_percent: {min: 133, max: 166}
+    manadrainmindam: {min: 3, max: 6}
+
+  - name: Flamebellow
+    codes: [7gs]
+    item_absorbfire_percent: {min: 20, max: 30}
+    item_maxdamage_percent: {min: 170, max: 240}
+    strength: {min: 10, max: 20}
+    vitality: {min: 5, max: 10}
+    item_nonclassskill: {skill: 41, level: {min: 12, max: 18}}
+
+  - name: Frostwind
+    codes: [7ls]
+    item_absorbcold_percent: {min: 7, max: 15}
+    item_maxdamage_percent: {min: 180, max: 230}
+    item_nonclassskill: {skill: 230, level: {min: 7, max: 14}}
+
+  - name: Lightsabre
+    codes: [7cr]
+    item_maxdamage_percent: {min: 150, max: 200}
+    manadrainmindam: {min: 5, max: 7}
+
+  - name: The Grandfather
+    codes: [7gd]
+    item_maxdamage_percent: {min: 150, max: 250}
+
+#   - name: Gimmershred
+#     codes: [7ta]
+#     item_maxdamage_percent: {min: 160, max: 210}
+# 
+#   - name: Lacerator
+#     codes: [7b8]
+#     item_maxdamage_percent: {min: 150, max: 210}
+# 
+  - name: Warshrike
+    codes: [7bk]
+    item_maxdamage_percent: {min: 200, max: 250}
+
+  - name: Arkaine's Valor
+    codes: [upl]
+    item_allskills: {min: 1, max: 2}
+    item_armor_percent: {min: 150, max: 180}
+    normal_damage_reduction: {min: 10, max: 15}
+
+  - name: Leviathan
+    codes: [uld]
+    armorclass: {min: 100, max: 150}
+    damageresist: {min: 15, max: 25}
+    item_armor_percent: {min: 170, max: 200}
+    strength: {min: 40, max: 50}
+
+  - name: Ormus' Robes
+    codes: [uui]
+    armorclass: {min: 10, max: 20}
+    manarecoverybonus: {min: 10, max: 15}
+    passive_cold_mastery: {min: 10, max: 15}
+    passive_fire_mastery: {min: 10, max: 15}
+    passive_ltng_mastery: {min: 10, max: 15}
+    any_of:
+      - item_singleskill: {skill: 44, level: 3}
+      - item_singleskill: {skill: 47, level: 3}
+      - item_singleskill: {skill: 48, level: 3}
+      - item_singleskill: {skill: 49, level: 3}
+      - item_singleskill: {skill: 51, level: 3}
+      - item_singleskill: {skill: 53, level: 3}
+      - item_singleskill: {skill: 56, level: 3}
+      - item_singleskill: {skill: 59, level: 3}
+    unidentified: true
+
+  - name: Steel Carapace
+    codes: [uul]
+    coldresist: {min: 40, max: 60}
+    item_armor_percent: {min: 190, max: 220}
+    manarecoverybonus: {min: 10, max: 15}
+    normal_damage_reduction: {min: 9, max: 14}
+
+  - name: Templar's Might
+    codes: [uar]
+    armorclass_vs_missile: {min: 250, max: 300}
+    item_armor_percent: {min: 170, max: 220}
+    maxstamina: {min: 40, max: 50}
+    strength: {min: 10, max: 15}
+    vitality: {min: 10, max: 15}
+    item_addskill_tab: {tab: 10, level: {min: 1, max: 2}}
+
+  - name: The Gladiator's Bane
+    codes: [utu]
+    item_armor_percent: {min: 150, max: 200}
+    magic_damage_reduction: {min: 15, max: 20}
+    normal_damage_reduction: {min: 15, max: 20}
+
+  - name: Tyrael's Might
+    codes: [uar]
+    all_resist: {min: 20, max: 30}
+    item_armor_percent: {min: 120, max: 150}
+    item_demondamage_percent: {min: 50, max: 100}
+    strength: {min: 20, max: 30}
+
+  - name: Boneshade
+    codes: [7bw]
+    item_singleskill: [{skill: 67, level: {min: 4, max: 5}}, {skill: 68, level: {min: 4, max: 5}}, {skill: 84, level: {min: 2, max: 3}}, {skill: 93, level: {min: 1, max: 2}}, {skill: 78, level: {min: 2, max: 3}}]
+
+  - name: Death's Web
+    codes: [7gw]
+    item_healafterkill: {min: 7, max: 12}
+    item_manaafterkill: {min: 7, max: 12}
+    passive_pois_pierce: {min: 40, max: 50}
+    item_addskill_tab: {tab: 7, level: {min: 1, max: 2}}
+
+  - name: Gut Siphon
+    codes: [6rx]
+    item_maxdamage_percent: {min: 160, max: 220}
+    lifedrainmindam: {min: 12, max: 18}
+
+  - name: Hellrack
+    codes: [6hx]
+    item_maxdamage_percent: {min: 180, max: 230}
+    item_tohit_percent: {min: 100, max: 150}
+
+  - name: Atma's Scarab
+    codes: [amu]
+    poisonresist: {min: 75, max: 75}
+
+  - name: Crescent Moon
+    codes: [amu]
+    lifedrainmindam: {min: 3, max: 6}
+    manadrainmindam: {min: 11, max: 15}
+
+  - name: Entropy Locket
+    codes: [amu]
+    item_fastercastrate: {min: 5, max: 10}
+    item_maxmana_percent: {min: 10, max: 15}
+    lightresist: {min: 25, max: 40}
+    magic_damage_reduction: {min: 8, max: 12}
+    passive_mag_mastery: {min: 5, max: 10}
+
+  - name: Highlord's Wrath
+    codes: [amu]
+    lightresist: {min: 35, max: 35}
+
+  - name: Mara's Kaleidoscope
+    codes: [amu]
+    all_resist: {min: 20, max: 30}
+    item_allskills: {min: 2, max: 2}
+
+  - name: Metalgrid
+    codes: [amu]
+    all_resist: {min: 25, max: 35}
+    armorclass: {min: 300, max: 350}
+    tohit: {min: 400, max: 450}
+
+  - name: Nokozan Relic
+    codes: [amu]
+    fireresist: {min: 50, max: 50}
+
+  - name: Saracen's Chance
+    codes: [amu]
+    all_resist: {min: 15, max: 25}
+
+  - name: Seraph's Hymn
+    codes: [amu]
+    item_demon_tohit: {min: 150, max: 250}
+    item_demondamage_percent: {min: 25, max: 50}
+    item_undead_tohit: {min: 150, max: 250}
+    item_undeaddamage_percent: {min: 25, max: 50}
+    item_addskill_tab: {tab: 11, level: {min: 1, max: 2}}
+
+  - name: The Cat's Eye
+    codes: [amu]
+    item_fastermovevelocity: {min: 30, max: 30}
+
+  - name: The Eye of Etlich
+    codes: [amu]
+    armorclass_vs_missile: {min: 10, max: 40}
+    coldmaxdam: {min: 3, max: 5}
+    coldmindam: {min: 1, max: 2}
+    item_lightradius: {min: 1, max: 5}
+    lifedrainmindam: {min: 3, max: 7}
+
+  - name: The Mahim-Oak Curio
+    codes: [amu]
+    strength: {min: 10, max: 10}
+
+  - name: The Rising Sun
+    codes: [amu]
+    item_skillongethit: {skill_proc: 56, level: {min: 13, max: 20}}
+
+  - name: Renewed Black Cleft
+    codes: [cs2]
+    magicresist: {min: -65, max: -45}
+
+  - name: Renewed Bone Break
+    codes: [cs2]
+    damageresist: {min: -20, max: -10}
+
+  - name: Renewed Cold Rupture
+    codes: [cs2]
+    coldresist: {min: -90, max: -70}
+
+  - name: Renewed Crack of the Heavens
+    codes: [cs2]
+    lightresist: {min: -90, max: -70}
+
+  - name: Renewed Flame Rift
+    codes: [cs2]
+    fireresist: {min: -90, max: -70}
+
+  - name: Renewed Rotting Fissure
+    codes: [cs2]
+    poisonresist: {min: -90, max: -70}
+
+  - name: Rainbow Facet
+    codes: [jew]
+    passive_ltng_mastery: {min: 3, max: 5}
+    passive_ltng_pierce: {min: 3, max: 5}
+
+  - name: Rainbow Facet
+    codes: [jew]
+    passive_cold_mastery: {min: 3, max: 5}
+    passive_cold_pierce: {min: 3, max: 5}
+
+  - name: Rainbow Facet
+    codes: [jew]
+    passive_fire_mastery: {min: 3, max: 5}
+    passive_fire_pierce: {min: 3, max: 5}
+
+  - name: Rainbow Facet
+    codes: [jew]
+    passive_pois_mastery: {min: 3, max: 5}
+    passive_pois_pierce: {min: 3, max: 5}
+
+  - name: Black Cleft
+    codes: [cm3]
+    magicresist: {min: -65, max: -45}
+
+  - name: Bone Break
+    codes: [cm3]
+    damageresist: {min: -20, max: -10}
+
+  - name: Cold Rupture
+    codes: [cm3]
+    coldresist: {min: -90, max: -70}
+
+  - name: Crack of the Heavens
+    codes: [cm3]
+    lightresist: {min: -90, max: -70}
+
+  - name: Flame Rift
+    codes: [cm3]
+    fireresist: {min: -90, max: -70}
+
+  - name: Gheed's Fortune
+    codes: [cm3]
+    item_goldbonus: {min: 80, max: 160}
+    item_magicbonus: {min: 20, max: 40}
+    item_reducedprices: {min: 10, max: 15}
+
+  - name: Latent Black Cleft
+    codes: [cm3]
+    magicresist: {min: -65, max: -45}
+
+  - name: Latent Bone Break
+    codes: [cm3]
+    damageresist: {min: -20, max: -10}
+
+  - name: Latent Cold Rupture
+    codes: [cm3]
+    coldresist: {min: -90, max: -70}
+
+  - name: Latent Crack of the Heavens
+    codes: [cm3]
+    lightresist: {min: -90, max: -70}
+
+  - name: Latent Flame Rift
+    codes: [cm3]
+    fireresist: {min: -90, max: -70}
+
+  - name: Latent Rotting Fissure
+    codes: [cm3]
+    poisonresist: {min: -90, max: -70}
+
+  - name: Rotting Fissure
+    codes: [cm3]
+    poisonresist: {min: -90, max: -70}
+
+  - name: Hellfire Torch
+    codes: [cm2]
+    all_resist: {min: 10, max: 20}
+    all_stats: {min: 10, max: 20}
+
+  - name: Bul-Kathos' Wedding Band
+    codes: [rin]
+    lifedrainmindam: {min: 3, max: 5}
+
+  - name: Carrion Wind
+    codes: [rin]
+    armorclass_vs_missile: {min: 100, max: 160}
+    lifedrainmindam: {min: 6, max: 9}
+
+  - name: Dwarf Star
+    codes: [rin]
+    magic_damage_reduction: {min: 12, max: 15}
+
+  - name: Manald Heal
+    codes: [rin]
+    hpregen: {min: 5, max: 8}
+    manadrainmindam: {min: 4, max: 7}
+
+  - name: Nagelring
+    codes: [rin]
+    item_magicbonus: {min: 15, max: 30}
+    tohit: {min: 50, max: 75}
+
+  - name: Nature's Peace
+    codes: [rin]
+    normal_damage_reduction: {min: 7, max: 11}
+    poisonresist: {min: 20, max: 30}
+
+  - name: Opalvein
+    codes: [rin]
+    all_resist: {min: 6, max: 8}
+    item_healafterkill: {min: 1, max: 3}
+    item_manaafterkill: {min: 1, max: 3}
+
+  - name: Raven Frost
+    codes: [rin]
+    dexterity: {min: 15, max: 20}
+    tohit: {min: 150, max: 250}
+
+  - name: Sling
+    codes: [rin]
+    energy: {min: 10, max: 15}
+    item_magicbonus: {min: 10, max: 20}
+    passive_mag_pierce: {min: 3, max: 5}
+
+  - name: The Stone of Jordan
+    codes: [rin]
+    item_maxmana_percent: {min: 25, max: 25}
+
+  - name: Wisp Projector
+    codes: [rin]
+    item_absorblight_percent: {min: 10, max: 20}
+    item_magicbonus: {min: 10, max: 20}
+
+  - name: Annihilus
+    codes: [cm1]
+    all_resist: {min: 10, max: 20}
+    all_stats: {min: 10, max: 20}
+    item_addexperience: {min: 5, max: 10}
+
+sets:
+
+#   - name: Aldur's Advance
+#     codes: [xtb]
+#     fireresist: {min: 40, max: 50}
+#   - name: Aldur's Deception
+#     codes: [uul]
+#     lightresist: {min: 40, max: 50}
+#   - name: Aldur's Rhythm
+#     codes: [9mt]
+#     item_numsockets: {min: 2, max: 5}
+#   - name: Aldur's Stony Gaze
+#     codes: [dr8]
+#     coldresist: {min: 40, max: 50}
+#   - name: Angelic Halo
+#     codes: [rin]
+#     maxhp: {min: 20, max: 20}
+#   - name: Angelic Mantle
+#     codes: [rng]
+#   - name: Angelic Sickle
+#     codes: [sbr]
+#   - name: Angelic Wings
+#     codes: [amu]
+#     item_damagetomana: {min: 20, max: 20}
+#   - name: Arcanna's Deathwand
+#     codes: [wst]
+#   - name: Arcanna's Flesh
+#     codes: [ltp]
+#   - name: Arcanna's Head
+#     codes: [skp]
+#   - name: Arcanna's Sign
+#     codes: [amu]
+#     maxmana: {min: 15, max: 15}
+#   - name: Arctic Binding
+#     codes: [vbl]
+#   - name: Arctic Furs
+#     codes: [qui]
+#     item_armor_percent: {min: 275, max: 325}
+#   - name: Arctic Horn
+#     codes: [swb]
+#   - name: Arctic Mitts
+#     codes: [tgl]
+#   - name: Bane's Authority
+#     codes: [vbl]
+#   - name: Bane's Oathmaker
+#     codes: [kri]
+#   - name: Bane's Wraithskin
+#     codes: [hla]
+#   - name: Berserker's Hatchet
+#     codes: [2ax]
+#   - name: Berserker's Hauberk
+#     codes: [spl]
+#   - name: Berserker's Headgear
+#     codes: [hlm]
+#   - name: Bul-Kathos' Sacred Charge
+#     codes: [7gd]
+#   - name: Bul-Kathos' Tribal Guardian
+#     codes: [7wd]
+#   - name: Cathan's Mesh
+#     codes: [chn]
+#   - name: Cathan's Rule
+#     codes: [bst]
+#   - name: Cathan's Seal
+#     codes: [rin]
+#     lifedrainmindam: {min: 6, max: 6}
+#   - name: Cathan's Sigil
+#     codes: [amu]
+#     item_attackertakeslightdamage: {min: 5, max: 5}
+#   - name: Cathan's Visage
+#     codes: [msk]
+#   - name: Civerb's Cudgel
+#     codes: [gsc]
+#   - name: Civerb's Icon
+#     codes: [amu]
+#     manarecoverybonus: {min: 40, max: 40}
+#   - name: Civerb's Ward
+#     codes: [lrg]
+#   - name: Cleglaw's Claw
+#     codes: [sml]
+#   - name: Cleglaw's Pincers
+#     codes: [mgl]
+#   - name: Cleglaw's Tooth
+#     codes: [lsd]
+#   - name: Cow King's Hide
+#     codes: [stu]
+#   - name: Cow King's Hooves
+#     codes: [vbt]
+#     armorclass: {min: 25, max: 35}
+#   - name: Cow King's Horns
+#     codes: [xap]
+#   - name: Death's Guard
+#     codes: [lbl]
+#   - name: Death's Hand
+#     codes: [lgl]
+#   - name: Death's Touch
+#     codes: [wsd]
+#   - name: Griswold's Heart
+#     codes: [xar]
+#   - name: Griswold's Honor
+#     codes: [paf]
+#   - name: Griswold's Redemption
+#     codes: [7ws]
+#     item_maxdamage_percent: {min: 200, max: 240}
+#     item_numsockets: {min: 3, max: 4}
+#   - name: Griswold's Valor
+#     codes: [urn]
+#     item_armor_percent: {min: 50, max: 75}
+#     item_magicbonus: {min: 20, max: 30}
+#   - name: Dangoon's Teaching
+#     codes: [7ma]
+#   - name: Haemosu's Adamant
+#     codes: [xrs]
+#   - name: Ondal's Almighty
+#     codes: [uhm]
+#   - name: Taebaek's Glory
+#     codes: [uts]
+#   - name: Horazon's Countenance
+#     codes: [usk]
+#     magic_damage_reduction: {min: 7, max: 10}
+#     strength: {min: 10, max: 20}
+# 
+#   - name: Horazon's Dominion
+#     codes: [xpl]
+#     coldresist: {min: 15, max: 25}
+#     fireresist: {min: 15, max: 25}
+#     item_armor_percent: {min: 75, max: 100}
+#     lightresist: {min: 15, max: 25}
+#     maxmana: {min: 75, max: 100}
+# 
+#   - name: Horazon's Hold
+#     codes: [xlg]
+#     dexterity: {min: 10, max: 15}
+#     maxhp: {min: 30, max: 40}
+#     tohit: {min: 95, max: 150}
+# 
+  - name: Horazon's Legacy
+    codes: [utb]
+    dexterity: {min: 10, max: 15}
+    magicresist: {min: 20, max: 30}
+    strength: {min: 10, max: 15}
+
+#   - name: Horazon's Secrets
+#     codes: [wad]
+#     maxhp: {min: 30, max: 50}
+#     vitality: {min: 20, max: 30}
+# 
+#   - name: Hsarus' Iron Fist
+#     codes: [buc]
+#   - name: Hsarus' Iron Heel
+#     codes: [mbt]
+#   - name: Hsarus' Iron Stay
+#     codes: [mbl]
+#     coldresist: {min: 20, max: 20}
+#   - name: Hwanin's Blessing
+#     codes: [mbl]
+#     item_preventheal: {min: 1, max: 1}
+#   - name: Hwanin's Justice
+#     codes: [9vo]
+#   - name: Hwanin's Refuge
+#     codes: [xcl]
+#   - name: Hwanin's Splendor
+#     codes: [xrn]
+#   - name: Immortal King's Detail
+#     codes: [zhb]
+# 
+#   - name: Immortal King's Forge
+#     codes: [xhg]
+# 
+#   - name: Immortal King's Pillar
+#     codes: [xhb]
+# 
+  - name: Immortal King's Soul Cage
+    codes: [uar]
+
+#   - name: Immortal King's Stone Crusher
+#     codes: [7m7]
+#     item_crushingblow: {min: 35, max: 40}
+# 
+#   - name: Immortal King's Will
+#     codes: [ba5]
+#     item_magicbonus: {min: 25, max: 40}
+# 
+#   - name: Infernal Cranium
+#     codes: [cap]
+#     item_damagetomana: {min: 20, max: 20}
+#   - name: Infernal Sign
+#     codes: [tbl]
+#     maxhp: {min: 20, max: 20}
+#   - name: Infernal Torch
+#     codes: [gwn]
+#   - name: Iratha's Coil
+#     codes: [crn]
+#     fireresist: {min: 30, max: 30}
+#   - name: Iratha's Collar
+#     codes: [amu]
+#     poisonresist: {min: 30, max: 30}
+#   - name: Iratha's Cord
+#     codes: [tbl]
+#     mindamage: {min: 5, max: 5}
+#   - name: Iratha's Cuff
+#     codes: [tgl]
+#   - name: Isenhart's Case
+#     codes: [brs]
+#   - name: Isenhart's Horns
+#     codes: [fhl]
+#   - name: Isenhart's Lightbrand
+#     codes: [bsd]
+#   - name: Isenhart's Parry
+#     codes: [gts]
+#   - name: M'avina's Caster
+#     codes: [amc]
+#   - name: M'avina's Embrace
+#     codes: [uld]
+#     magic_damage_reduction: {min: 5, max: 12}
+#   - name: M'avina's Icy Clutch
+#     codes: [xtg]
+#     armorclass: {min: 45, max: 50}
+#   - name: M'avina's Tenet
+#     codes: [zvb]
+#   - name: M'avina's True Sight
+#     codes: [ci3]
+#   - name: Sander's Paragon
+#     codes: [cap]
+#     item_magicbonus: {min: 35, max: 35}
+#   - name: Sander's Riprap
+#     codes: [vbt]
+#     tohit: {min: 100, max: 100}
+#   - name: Sander's Superstition
+#     codes: [bwn]
+#   - name: Sander's Taboo
+#     codes: [vgl]
+#     armorclass: {min: 20, max: 25}
+#   - name: Milabrega's Diadem
+#     codes: [crn]
+#     maxhp: {min: 15, max: 15}
+#   - name: Milabrega's Orb
+#     codes: [kit]
+#   - name: Milabrega's Robe
+#     codes: [aar]
+#   - name: Milabrega's Rod
+#     codes: [wsp]
+#   - name: Naj's Circlet
+#     codes: [ci0]
+#   - name: Naj's Light Plate
+#     codes: [ult]
+#   - name: Naj's Puzzler
+#     codes: [6cs]
+#   - name: Natalya's Mark
+#     codes: [7qr]
+#   - name: Natalya's Shadow
+#     codes: [ucl]
+#     armorclass: {min: 150, max: 225}
+#     item_numsockets: {min: 1, max: 3}
+#   - name: Natalya's Soul
+#     codes: [xmb]
+#     armorclass: {min: 75, max: 125}
+#     coldresist: {min: 15, max: 25}
+#     lightresist: {min: 15, max: 25}
+#   - name: Natalya's Totem
+#     codes: [xh9]
+#     all_resist: {min: 10, max: 20}
+#     armorclass: {min: 135, max: 175}
+#     dexterity: {min: 20, max: 30}
+#     strength: {min: 10, max: 20}
+#   - name: Guillaume's Face
+#     codes: [xhm]
+#   - name: Magnus' Skin
+#     codes: [xvg]
+#   - name: Whitstan's Guard
+#     codes: [xml]
+#   - name: Wilhelm's Pride
+#     codes: [ztb]
+#   - name: Sazabi's Cobalt Redeemer
+#     codes: [7ls]
+#   - name: Sazabi's Ghost Liberator
+#     codes: [upl]
+#     maxhp: {min: 50, max: 75}
+#   - name: Sazabi's Mental Sheath
+#     codes: [xhl]
+#     fireresist: {min: 15, max: 20}
+#     lightresist: {min: 15, max: 20}
+#   - name: Sigon's Gage
+#     codes: [hgl]
+#   - name: Sigon's Guard
+#     codes: [tow]
+#   - name: Sigon's Sabot
+#     codes: [hbt]
+#   - name: Sigon's Shelter
+#     codes: [gth]
+#   - name: Sigon's Visor
+#     codes: [ghm]
+#   - name: Sigon's Wrap
+#     codes: [hbl]
+  - name: Tal Rasha's Adjudication
+    codes: [amu]
+    lightresist: {min: 33, max: 33}
+
+  - name: Tal Rasha's Fine-Spun Cloth
+    codes: [zmb]
+    item_magicbonus: {min: 10, max: 15}
+
+  - name: Tal Rasha's Guardianship
+    codes: [uth]
+
+  - name: Tal Rasha's Horadric Crest
+    codes: [xsk]
+
+  - name: Tal Rasha's Lidless Eye
+    codes: [oba]
+    item_singleskill: [{skill: 61, level: {min: 1, max: 2}}, {skill: 63, level: {min: 1, max: 2}}, {skill: 65, level: {min: 1, max: 2}}]
+
+#   - name: Tancred's Crowbill
+#     codes: [mpi]
+#   - name: Tancred's Hobnails
+#     codes: [lbt]
+#   - name: Tancred's Skull
+#     codes: [bhm]
+#   - name: Tancred's Spine
+#     codes: [ful]
+#   - name: Tancred's Weird
+#     codes: [amu]
+#     magic_damage_reduction: {min: 1, max: 1}
+#   - name: Credendum
+#     codes: [umc]
+#   - name: Dark Adherent
+#     codes: [uui]
+#     armorclass: {min: 305, max: 415}
+#   - name: Laying of Hands
+#     codes: [ulg]
+#   - name: Rite of Passage
+#     codes: [xlb]
+#     maxstamina: {min: 15, max: 25}
+#   - name: Telling of Beads
+#     codes: [amu]
+#     item_attackertakesdamage: {min: 8, max: 10}
+#     poisonresist: {min: 35, max: 50}
+#   - name: Trang-Oul's Claws
+#     codes: [xmg]
+#   - name: Trang-Oul's Girth
+#     codes: [utc]
+#     armorclass: {min: 75, max: 100}
+#     maxmana: {min: 25, max: 50}
+#   - name: Trang-Oul's Guise
+#     codes: [uh9]
+#     armorclass: {min: 80, max: 100}
+#   - name: Trang-Oul's Scales
+#     codes: [xul]
+#   - name: Trang-Oul's Wing
+#     codes: [ne9]
+#     fireresist: {min: 38, max: 45}
+#   - name: Vidala's Ambush
+#     codes: [lea]
+#   - name: Vidala's Barb
+#     codes: [lbb]
+#   - name: Vidala's Fetlock
+#     codes: [tbt]
+#   - name: Vidala's Snare
+#     codes: [amu]
+#     coldresist: {min: 20, max: 20}
+rares:
+  - name: "Rare Amulet: +2 Skills + At Least 4 Good Mods"
+    codes: [amu]
+    item_addclassskills: {min: 2}
+    item_fastercastrate : {min: 10}
+    at_least:
+      count: 2
+      of:
+        - strength: {min: 25}
+        - dexterity: {min: 15}
+        - maxhp: {min: 50}
+        - item_magicbonus: {min: 20}
+        - all_resist: {min: 15}
+        - coldresist: {min: 30}
+        - fireresist: {min: 30}
+        - lightresist: {min: 30}
+        - poisonresist: {min: 30}
+        - maxmana: {min: 80}
+
+  - name: "Rare Ring: Casterate 10 + At Least 4 Good Mods"
+    codes: [rin]
+    item_fastercastrate : {min: 10}
+    at_least:
+      count: 4
+      of:
+        - strength: {min: 15}
+        - dexterity: {min: 10}
+        - maxhp: {min: 30}
+        - all_resist: {min: 8}
+        - coldresist: {min: 20}
+        - fireresist: {min: 20}
+        - lightresist: {min: 20}
+        - poisonresist: {min: 20}
+        - maxmana: {min: 75}
+
+  - name: "Rare Ring: At Least 5 Good Mods"
+    codes: [rin]
+    at_least:
+      count: 5
+      of:
+        - strength: {min: 15}
+        - dexterity: {min: 10}
+        - lifedrainmindam: {min: 3}
+        - manadrainmindam: {min: 2}
+        - maxhp: {min: 30}
+        - all_resist: {min: 8}
+        - coldresist: {min: 20}
+        - fireresist: {min: 20}
+        - lightresist: {min: 20}
+        - poisonresist: {min: 20}
+        - maxmana: {min: 75}
+        - tohit: {min: 100}
+
+  - name: "Rare Jewel: 4+ Mods"
+    codes: [jew]
+    at_least:
+      count: 4
+      of:
+        - armorclass: {min: 35}
+        - maxdamage: {min: 7}
+        - item_maxdamage_percent: {min: 26}
+        - item_damagetomana: {min: 10}
+        - tohit: {min: 50}
+        - item_magicbonus: {min: 7}
+        - maxmana: {min: 12}
+        - all_resist: {min: 8}
+        - coldresist: {min: 25}
+        - fireresist: {min: 25}
+        - lightresist: {min: 25}
+        - poisonresist: {min: 28}
+        - mindamage: {min: 8}
+        - item_fastergethitrate: {min: 7}
+        - hpregen: {min: 3}
+        - item_goldbonus: {min: 30}
+        - maxhp: {min: 7}
+        - item_req_percent: -15
+        - strength: {min: 7}
+        - dexterity: {min: 7}
+        - energy: {min: 8}
+
+  - name: "Rare Helm: AR%/Level + Life + 2os + FHR (Non-Eth)"
+    types: [helm]
+    ethereal: false
+    item_tohitpercent_perlevel: {min: 1}
+    maxhp: {min: 39}
+    item_numsockets: 2
+    item_fastergethitrate: {min: 10}
+
+  - name: "Rare Helm (Eth): AR%/Level 1+ + Life 35+ + 2os + Replenish + (FHR 10+ | AR% 5+ | ED 150+)"
+    types: [helm]
+    ethereal: true
+    item_tohitpercent_perlevel: {min: 1}
+    maxhp: {min: 35}
+    item_numsockets: 2
+    item_replenish_durability: {min: 1}
+    any_of:
+      - item_fastergethitrate: {min: 10}
+      - item_tohit_percent: {min: 5}
+      - item_armor_percent: {min: 150}
+
+  - name: "Rare Helm (Eth): ED 180+ + Replenish + (AR%/Level 1+ | 2os)"
+    types: [helm]
+    ethereal: true
+    item_armor_percent: {min: 180}
+    item_replenish_durability: {min: 1}
+    any_of:
+      - item_tohitpercent_perlevel: {min: 1}
+      - item_numsockets: 2
+
+  - name: "Rare Circlet: FCR 10+ +Skills 2+ + At Least 3 of (Resists 30+ | Life/Mana 20/60+ | Dex/Str 10+ | FMR 20+)"
+    codes: [ci0, ci1, ci2, ci3]
+    ethereal: false
+    item_fastercastrate: {min: 10}
+    item_addclassskills: {min: 2}
+    at_least:
+      count: 3
+      of:
+        - all_resist: {min: 10}
+        - dexterity: {min: 10}
+        - strength: {min: 10}
+        - energy: {min: 10}
+        - maxhp: {min: 20}
+        - maxmana: {min: 60}
+        - item_fastermovevelocity: {min: 20}
+        - coldresist: {min: 30}
+        - fireresist: {min: 30}
+        - lightresist: {min: 30}
+        - poisonresist: {min: 30}
+
+  - name: "Rare Orb: FCR 20+ + Sorc Skills 2+ + Lightning 3+ + (2os | Lightning Mastery 1+ | Energy Shield 1+)"
+    codes: [ob1, ob2, ob3, ob4, ob5, ob6, ob7, ob8, ob9, oba, obb, obc, obd, obe, obf]
+    item_fastercastrate: {min: 20}
+    item_addclassskills: {class: 1, level: {min: 2}}
+    item_singleskill: {skill: 49, level: {min: 3}}
+    any_of:
+      - item_numsockets: 2
+      - item_singleskill: {skill: 63, level: {min: 1}}
+      - item_singleskill: {skill: 58, level: {min: 1}}
+
+  - name: "Rare Orb: FCR 20+ + Sorc Skills 2+ + (Frozen Orb 3+ | Blizzard 3+) + (2os | Cold Mastery 1+ | Energy Shield 1+)"
+    codes: [ob1, ob2, ob3, ob4, ob5, ob6, ob7, ob8, ob9, oba, obb, obc, obd, obe, obf]
+    item_fastercastrate: {min: 20}
+    item_addclassskills: {class: 1, level: {min: 2}}
+    all_of:
+      - any_of:
+        - item_singleskill: {skill: 64, level: {min: 3}}
+        - item_singleskill: {skill: 59, level: {min: 3}}
+    any_of:
+      - item_numsockets: 2
+      - item_singleskill: {skill: 65, level: {min: 1}}
+      - item_singleskill: {skill: 58, level: {min: 1}}
+
+  - name: "Rare Orb: FCR 20+ + Sorc Skills 2+ + (Fire Ball 3+ | Hydra 3+) + (2os | Fire Mastery 1+ | Energy Shield 1+)"
+    codes: [ob1, ob2, ob3, ob4, ob5, ob6, ob7, ob8, ob9, oba, obb, obc, obd, obe, obf]
+    item_fastercastrate: {min: 20}
+    item_addclassskills: {class: 1, level: {min: 2}}
+    all_of:
+      - any_of:
+        - item_singleskill: {skill: 47, level: {min: 3}}
+        - item_singleskill: {skill: 62, level: {min: 3}}
+    any_of:
+      - item_numsockets: 2
+      - item_singleskill: {skill: 61, level: {min: 1}}
+      - item_singleskill: {skill: 58, level: {min: 1}}
+
+  - name: "Rare Barb Helm: Barb Skills 2+ + Battle Orders 3+"
+    types: [phlm]
+    item_addclassskills: {class: 4, level: {min: 2}}
+    item_singleskill: {skill: 149, level: {min: 3}}
+
+  - name: "Rare Barb Helm (Non-Eth): Barb Skills 2+ + Battle Orders 3+ + (Life 20+ | 2os | AR%/Level 1+)"
+    types: [phlm]
+    ethereal: false
+    item_addclassskills: {class: 4, level: {min: 2}}
+    item_singleskill: {skill: 149, level: {min: 3}}
+    any_of:
+      - maxhp: {min: 20}
+      - item_numsockets: 2
+      - item_tohitpercent_perlevel: {min: 1}
+
+  - name: "Rare Barb Helm (Eth): Barb Skills 2+ + Battle Orders 3+ + (Life 20+ | AR%/Level 1+) + (2os | Replenish)"
+    types: [phlm]
+    ethereal: true
+    item_addclassskills: {class: 4, level: {min: 2}}
+    item_singleskill: {skill: 149, level: {min: 3}}
+    all_of:
+      - any_of:
+        - maxhp: {min: 20}
+        - item_tohitpercent_perlevel: {min: 1}
+      - any_of:
+        - item_numsockets: 2
+        - item_replenish_durability: {min: 1}
+
+  - name: "Rare Barb Helm (Eth): ED 180+ + Replenish + (AR%/Level 1+ | 2os)"
+    types: [phlm]
+    ethereal: true
+    item_armor_percent: {min: 180}
+    item_replenish_durability: {min: 1}
+    any_of:
+      - item_tohitpercent_perlevel: {min: 1}
+      - item_numsockets: 2
+
+  - name: "Rare Wand: Necro Skills 2 + FCR 20+ + 2os + (Bone Spear 3+ | Poison Nova 3+) + (Decrepify 1+ | Lower Resist 1+)"
+    types: [wand]
+    item_addclassskills: {class: 2, level: 2}
+    item_fastercastrate: {min: 20}
+    item_numsockets: 2
+    all_of:
+      - any_of:
+        - item_singleskill: {skill: 84, level: {min: 3}}
+        - item_singleskill: {skill: 92, level: {min: 3}}
+      - any_of:
+        - item_singleskill: {skill: 87, level: {min: 1}}
+        - item_singleskill: {skill: 91, level: {min: 1}}
+
+  - name: "Rare Voodoo Head: Necro Skills 2 + (Bone Spear 3+ | Poison Nova 3+) + (2os+ | FBR 30+ + (Life 20+ | FHR 17+))"
+    codes: [ne1, ne2, ne3, ne4, ne5, ne6, ne7, ne8, ne9]
+    item_addclassskills: {class: 2, level: 2}
+    all_of:
+      - any_of:
+        - item_singleskill: {skill: 84, level: {min: 3}}
+        - item_singleskill: {skill: 92, level: {min: 3}}
+    any_of:
+      - item_numsockets: {min: 2}
+      - item_fasterblockrate: {min: 30}
+        maxhp: {min: 20}
+      - item_fasterblockrate: {min: 30}
+        item_fastergethitrate: {min: 17}
+
+  - name: "Rare Gloves (Eth): ED 180+ + Replenish + (ED 200+ | IAS 20+ | Str+Dex 10+ | Replenish Life 5+ | +2 Amazon Tab | Res 20+)"
+    types: [glov]
+    ethereal: true
+    item_armor_percent: {min: 180}
+    item_replenish_durability: {min: 1}
+    any_of:
+      - item_armor_percent: {min: 200}
+      - item_fasterattackrate: {min: 20}
+      - "dexterity+strength": {min: 10}
+      - hpregen: {min: 5}
+      - item_addskill_tab: {tab: 1, level: 2}
+      - item_addskill_tab: {tab: 2, level: 2}
+      - "coldresist+fireresist+lightresist": {min: 20}
+
+  - name: "Rare Gloves (Non-Eth): Str+Dex 25+ + Res (C+F+L) 55+"
+    types: [glov]
+    ethereal: false
+    "dexterity+strength": {min: 25}
+    "coldresist+fireresist+lightresist": {min: 55}
+
+  - name: "Rare Gloves (Non-Eth): IAS 20 + (Dex 15+ | Str 15+) + (+2 Amazon Tab) + Res (C+F+L) 25+"
+    types: [glov]
+    ethereal: false
+    item_fasterattackrate: 20
+    "coldresist+fireresist+lightresist": {min: 25}
+    all_of:
+      - any_of:
+        - dexterity: {min: 15}
+        - strength: {min: 15}
+      - any_of:
+        - item_addskill_tab: {tab: 0, level: 2}
+        - item_addskill_tab: {tab: 1, level: 2}
+        - item_addskill_tab: {tab: 2, level: 2}
+
+  - name: "Rare Gloves (Non-Eth): IAS 20 + Str+Dex 20+ + (Res combo)"
+    types: [glov]
+    ethereal: false
+    item_fasterattackrate: 20
+    "dexterity+strength": {min: 20}
+    any_of:
+      - "coldresist+fireresist+lightresist": {min: 35}
+      - "coldresist+fireresist": {min: 40}
+      - "coldresist+lightresist": {min: 40}
+      - "fireresist+lightresist": {min: 40}
+
+  - name: "Rare Gloves (Non-Eth): IAS 20 + Str+Dex 20+ + (+2 Amazon Tab)"
+    types: [glov]
+    ethereal: false
+    item_fasterattackrate: 20
+    "dexterity+strength": {min: 20}
+    any_of:
+      - item_addskill_tab: {tab: 0, level: 2}
+      - item_addskill_tab: {tab: 1, level: 2}
+      - item_addskill_tab: {tab: 2, level: 2}
+
+  - name: "Rare Gloves (Eth): Str+Dex 25+ + Res (C+F+L) 60+ + Replenish"
+    types: [glov]
+    ethereal: true
+    item_replenish_durability: {min: 1}
+    "dexterity+strength": {min: 25}
+    "coldresist+fireresist+lightresist": {min: 60}
+
+  - name: "Rare Gloves (Eth): IAS 20 + (Dex 15+ | Str 15+) + (+2 Amazon Tab) + Res (C+F+L) 25+ + Replenish"
+    types: [glov]
+    ethereal: true
+    item_replenish_durability: {min: 1}
+    item_fasterattackrate: 20
+    "coldresist+fireresist+lightresist": {min: 25}
+    all_of:
+      - any_of:
+        - dexterity: {min: 15}
+        - strength: {min: 15}
+      - any_of:
+        - item_addskill_tab: {tab: 0, level: 2}
+        - item_addskill_tab: {tab: 1, level: 2}
+        - item_addskill_tab: {tab: 2, level: 2}
+
+  - name: "Rare Gloves (Eth): IAS 20 + Str+Dex 20+ + (Res combo) + Replenish"
+    types: [glov]
+    ethereal: true
+    item_replenish_durability: {min: 1}
+    item_fasterattackrate: 20
+    "dexterity+strength": {min: 20}
+    any_of:
+      - "coldresist+fireresist+lightresist": {min: 35}
+      - "coldresist+fireresist": {min: 40}
+      - "coldresist+lightresist": {min: 40}
+      - "fireresist+lightresist": {min: 40}
+
+  - name: "Rare Gloves (Eth): IAS 20 + Str+Dex 20+ + (+2 Amazon Tab) + Replenish"
+    types: [glov]
+    ethereal: true
+    item_replenish_durability: {min: 1}
+    item_fasterattackrate: 20
+    "dexterity+strength": {min: 20}
+    any_of:
+      - item_addskill_tab: {tab: 0, level: 2}
+      - item_addskill_tab: {tab: 1, level: 2}
+      - item_addskill_tab: {tab: 2, level: 2}
+
+  - name: "Rare Boots (Non-Eth): Total Res 30+ + At Least 3 of (Cold/Fire/Light/Poison Res 30+)"
+    types: [boot]
+    ethereal: false
+    at_least:
+      count: 3
+      of:
+        - coldresist: {min: 30}
+        - fireresist: {min: 30}
+        - lightresist: {min: 30}
+        - poisonresist: {min: 30}     
+
+  - name: "Rare Boots (Eth): Total Res 90+ + (FHR 10+ | FRW 30+)"
+    types: [boot]
+    ethereal: true
+    item_replenish_durability: {min: 1}
+    "coldresist+fireresist+lightresist+poisonresist": {min: 90}
+    any_of:
+      - item_fastergethitrate: {min: 10}
+      - item_fastermovevelocity: {min: 20}
+
+  - name: "Rare Boots (Non-Eth): Total Res 90+ + (FHR 10+ | FRW 30+)"
+    types: [boot]
+    ethereal: false
+    "coldresist+fireresist+lightresist+poisonresist": {min: 90}
+    any_of:
+      - item_fastergethitrate: {min: 10}
+      - item_fastermovevelocity: {min: 20}
+
+  - name: "Rare Belt (Non-Eth): Total Res 60+"
+    types: [belt]
+    ethereal: false
+    "coldresist+fireresist+lightresist+poisonresist": {min: 60}
+
+  - name: "Rare Belt (Eth): ED 180+ + Replenish + (FHR 17+ | Res (C+F+L) 25+ | Str+Dex 10+ | Life 20+)"
+    types: [belt]
+    ethereal: true
+    item_armor_percent: {min: 180}
+    item_replenish_durability: {min: 1}
+    any_of:
+      - item_fastergethitrate: {min: 17}
+      - "coldresist+fireresist+lightresist": {min: 25}
+      - "strength+dexterity": {min: 10}
+      - maxhp: {min: 20}
+
+  - name: "Rare Belt (Non-Eth): FHR 24 + Str 25+ + Life 45+ + Total Res 22+"
+    types: [belt]
+    ethereal: false
+    item_fastergethitrate: 24
+    strength: {min: 25}
+    maxhp: {min: 45}
+    "coldresist+fireresist+lightresist+poisonresist": {min: 22}
+
+  - name: "Rare Belt (Non-Eth): FHR 24 + Str 30+ + Life 60+"
+    types: [belt]
+    ethereal: false
+    item_fastergethitrate: 24
+    strength: {min: 30}
+    maxhp: {min: 60}
+
+  - name: "Rare Belt (Eth): Replenish + Total Res 22+ + 2 of (FHR 24 / Str 25+ / Life 45+)"
+    types: [belt]
+    ethereal: true
+    item_replenish_durability: {min: 1}
+    "coldresist+fireresist+lightresist+poisonresist": {min: 22}
+    any_of:
+      - item_fastergethitrate: 24
+        strength: {min: 25}
+      - item_fastergethitrate: 24
+        maxhp: {min: 45}
+      - strength: {min: 25}
+        maxhp: {min: 45}
+
+  - name: "Rare Belt (Eth): Replenish + 2 of (FHR 24 / Str 29+ / Life 55+)"
+    types: [belt]
+    ethereal: true
+    item_replenish_durability: {min: 1}
+    any_of:
+      - item_fastergethitrate: 24
+        strength: {min: 29}
+      - item_fastergethitrate: 24
+        maxhp: {min: 55}
+      - strength: {min: 29}
+        maxhp: {min: 55}
+
+  - name: "Rare Armor (Non-Eth): 2os + Life 55+ + (Dex 9+ | Str 17+) + (Res (C+F+L) 20+ | FHR 17+ | Replenish Life 4+)"
+    types: [tors]
+    ethereal: false
+    item_numsockets: 2
+    maxhp: {min: 55}
+    all_of:
+      - any_of:
+        - dexterity: {min: 9}
+        - strength: {min: 17}
+      - any_of:
+        - "coldresist+fireresist+lightresist": {min: 20}
+        - item_fastergethitrate: {min: 17}
+        - hpregen: {min: 4}
+
+  - name: "Rare Armor (Eth): 2os + Life 50+ + Str+Dex 7+ + Replenish"
+    types: [tors]
+    ethereal: true
+    item_numsockets: 2
+    maxhp: {min: 50}
+    "dexterity+strength": {min: 7}
+    item_replenish_durability: {min: 1}
+
+  - name: "Rare Armor (Eth): ED 175+ + 2os + Replenish"
+    types: [tors]
+    ethereal: true
+    item_armor_percent: {min: 175}
+    item_numsockets: 2
+    item_replenish_durability: {min: 1}
+
+  - name: "Rare Armor (Eth): ED 150+ + 2os + Replenish + (Life 20+ | Str+Dex 7+ | Replenish Life 4+)"
+    types: [tors]
+    ethereal: true
+    item_armor_percent: {min: 150}
+    item_numsockets: 2
+    item_replenish_durability: {min: 1}
+    any_of:
+      - maxhp: {min: 20}
+      - "dexterity+strength": {min: 7}
+      - hpregen: {min: 4}
+
+  - name: "Rare Shield (Non-Eth): 2os + FBR 30+ + Life 30+ + Total Res 40+"
+    types: [shie]
+    ethereal: false
+    item_numsockets: 2
+    item_fasterblockrate: {min: 30}
+    maxhp: {min: 30}
+    "coldresist+fireresist+lightresist+poisonresist": {min: 40}
+
+  - name: "Rare Shield (Eth): 2os + FBR 30+ + Life 30+ + Total Res 40+ + Replenish"
+    types: [shie]
+    ethereal: true
+    item_numsockets: 2
+    item_fasterblockrate: {min: 30}
+    maxhp: {min: 30}
+    "coldresist+fireresist+lightresist+poisonresist": {min: 40}
+    item_replenish_durability: {min: 1}
+
+  - name: "Rare Shield (Non-Eth): FHR 17+ + 2os + FBR 30+ + (Life 30+ | Total Res 40+)"
+    types: [shie]
+    ethereal: false
+    item_fastergethitrate: {min: 17}
+    item_numsockets: 2
+    item_fasterblockrate: {min: 30}
+    any_of:
+      - maxhp: {min: 30}
+      - "coldresist+fireresist+lightresist+poisonresist": {min: 40}
+
+  - name: "Rare Shield (Eth): FHR 17+ + 2os + FBR 30+ + (Life 30+ | Total Res 40+) + Replenish"
+    types: [shie]
+    ethereal: true
+    item_fastergethitrate: {min: 17}
+    item_numsockets: 2
+    item_fasterblockrate: {min: 30}
+    item_replenish_durability: {min: 1}
+    any_of:
+      - maxhp: {min: 30}
+      - "coldresist+fireresist+lightresist+poisonresist": {min: 40}
+
+  - name: "Rare Shield (Eth): ED 150+ + 2os + Replenish"
+    types: [shie]
+    ethereal: true
+    item_armor_percent: {min: 150}
+    item_numsockets: 2
+    item_replenish_durability: {min: 1}
+
+  - name: "Rare Bow: IAS 20+ + 2os + (ED 450+ | (ED 300+ + SkillOnAttack 66) | (ED 300+ + AR%/Level 1+) | (ED 250+ + SkillOnAttack 66 + AR%/Level 1+))"
+    types: [bow]
+    at_least:
+      count: 4
+      of:
+        - item_fasterattackrate: {min: 20}
+        - item_numsockets: 2
+        - item_maxdamage_percent: {min: 450}
+        - item_skillonattack: {skill_proc: 66}
+        - item_tohitpercent_perlevel: {min: 1}
+
+  - name: "Rare Amazon Javelin (Non-Eth): IAS 40+ + (Amazon Skills + Jav Tab >= 4) + (Replenish Qty | Knockback | ED 200+)"
+    types: [ajav]
+    ethereal: false
+    item_fasterattackrate: {min: 40}
+    all_of:
+      - any_of:
+        - item_addclassskills: {class: 0, level: {min: 2}}
+          item_addskill_tab: {tab: 2, level: {min: 5}}
+      - any_of:
+        - item_replenish_quantity: {min: 1}
+        - item_knockback: {min: 1}
+        - item_maxdamage_percent: {min: 200}
+
+  - name: "Rare Amazon Javelin (Eth): IAS 40+ + (Amazon Skills + Jav Tab >= 4) + (Knockback | ED 200+) + Replenish Qty"
+    types: [ajav]
+    ethereal: true
+    item_fasterattackrate: {min: 40}
+    item_replenish_quantity: {min: 1}
+    all_of:
+      - any_of:
+        - item_addclassskills: {class: 0, level: {min: 2}}
+          item_addskill_tab: {tab: 2, level: {min: 5}}
+      - any_of:
+        - item_knockback: {min: 1}
+        - item_maxdamage_percent: {min: 200}
+
+  - name: "Rare Thrown Weapon (Non-Eth): IAS 40+ + ED 300+ + Replenish Qty"
+    types: [tkni, taxe, jave]
+    ethereal: true
+    item_replenish_quantity: {min: 1}
+    item_maxdamage_percent: {min: 300}
+    any_of:
+      - item_maxdamage_percent: {min: 425}
+      - item_fasterattackrate: {min: 40}
+
+  - name: "Rare Assassin Claw: (Assassin Skills + Lightning Sentry >= 5) + 2os + IAS 20+"
+    types: [h2h2]
+    item_numsockets: 2
+    item_fasterattackrate: {min: 20}
+    any_of:
+      - item_addclassskills: {class: 6, level: {min: 2}}
+        item_singleskill: {skill: 271, level: {min: 3}}
+      - item_addclassskills: {class: 6, level: {min: 3}}
+        item_singleskill: {skill: 271, level: {min: 2}}
+      - item_addclassskills: {class: 6, level: {min: 4}}
+        item_singleskill: {skill: 271, level: {min: 1}}
+      - item_addclassskills: {class: 6, level: {min: 5}}
+      - item_singleskill: {skill: 271, level: {min: 5}}
+
+  - name: "Rare Assassin Claw (Eth): (ED 425+ | SkillOnAttack 66 | Replenish | 2os) + ED 350+"
+    types: [h2h2]
+    ethereal: true
+    item_maxdamage_percent: {min: 350}
+    any_of:
+      - item_maxdamage_percent: {min: 425}
+      - item_skillonattack: {skill_proc: 66}
+      - item_replenish_durability: {min: 1}
+      - item_numsockets: 2
+
+  - name: "Rare Assassin Claw (Eth): IAS 20+ + ED 400+"
+    types: [h2h2]
+    ethereal: true
+    item_fasterattackrate: {min: 20}
+    item_maxdamage_percent: {min: 400}
+
+  - name: "Rare Assassin Claw (Eth): IAS 40+ + ED 350+"
+    types: [h2h2]
+    ethereal: true
+    item_fasterattackrate: {min: 40}
+    item_maxdamage_percent: {min: 350}
+
+  - name: "Rare Scepter: (Paladin Skills + Blessed Hammer >= 5 | Paladin Skills + FoH >= 5) + (2os+ | FCR 10+)"
+    types: [scep]
+    all_of:
+      - any_of:
+        - item_addclassskills: {class: 3, level: {min: 2}}
+          item_singleskill: {skill: 112, level: {min: 3}}
+        - item_addclassskills: {class: 3, level: {min: 3}}
+          item_singleskill: {skill: 112, level: {min: 2}}
+        - item_addclassskills: {class: 3, level: {min: 2}}
+          item_singleskill: {skill: 121, level: {min: 3}}
+        - item_addclassskills: {class: 3, level: {min: 3}}
+          item_singleskill: {skill: 121, level: {min: 2}}
+      - any_of:
+        - item_numsockets: {min: 2}
+        - item_fastercastrate: {min: 10}
+
+  - name: "Rare Eth Weapon: (ED 425+ | SkillOnAttack 66 | Replenish | 2os) + ED 350+"
+    types: [axe, swor, mace, hamm, scep, pole, knif]
+    ethereal: true
+    item_maxdamage_percent: {min: 350}
+    any_of:
+      - item_maxdamage_percent: {min: 425}
+      - item_skillonattack: {skill_proc: 66}
+      - item_replenish_durability: {min: 1}
+      - item_numsockets: 2
+
+  - name: "Rare Eth Weapon: IAS 20+ + ED 400+"
+    types: [axe, swor, mace, hamm, scep, pole, knif]
+    ethereal: true
+    item_fasterattackrate: {min: 20}
+    item_maxdamage_percent: {min: 400}
+
+  - name: "Rare Eth Weapon: IAS 40+ + ED 350+"
+    types: [axe, swor, mace, hamm, scep, pole, knif]
+    ethereal: true
+    item_fasterattackrate: {min: 40}
+    item_maxdamage_percent: {min: 350}
+
+magic:
+
+  - name: "GC: +Skill Charm"
+    codes: [cm3]
+    any_of:
+      - item_addskill_tab: {tab: 0, level: 1}
+      - item_addskill_tab: {tab: 1, level: 1}
+      - item_addskill_tab: {tab: 2, level: 1}
+      - item_addskill_tab: {tab: 3, level: 1}
+      - item_addskill_tab: {tab: 4, level: 1}
+      - item_addskill_tab: {tab: 5, level: 1}
+      - item_addskill_tab: {tab: 6, level: 1}
+      - item_addskill_tab: {tab: 7, level: 1}
+      - item_addskill_tab: {tab: 8, level: 1}
+      - item_addskill_tab: {tab: 9, level: 1}
+      - item_addskill_tab: {tab: 10, level: 1}
+      - item_addskill_tab: {tab: 11, level: 1}
+      - item_addskill_tab: {tab: 12, level: 1}
+      - item_addskill_tab: {tab: 13, level: 1}
+      - item_addskill_tab: {tab: 14, level: 1}
+      - item_addskill_tab: {tab: 15, level: 1}
+      - item_addskill_tab: {tab: 16, level: 1}
+      - item_addskill_tab: {tab: 17, level: 1}
+      - item_addskill_tab: {tab: 18, level: 1}
+      - item_addskill_tab: {tab: 19, level: 1}
+      - item_addskill_tab: {tab: 20, level: 1}
+      - item_addskill_tab: {tab: 21, level: 1}
+      - item_addskill_tab: {tab: 22, level: 1}
+      - item_addskill_tab: {tab: 23, level: 1}
+
+  - name: "+Skill Charm with Bonuses"
+    codes: [cm3]
+    all_of:
+      - any_of:
+        - item_addskill_tab: {tab: 0, level: 1}
+        - item_addskill_tab: {tab: 1, level: 1}
+        - item_addskill_tab: {tab: 2, level: 1}
+        - item_addskill_tab: {tab: 3, level: 1}
+        - item_addskill_tab: {tab: 4, level: 1}
+        - item_addskill_tab: {tab: 5, level: 1}
+        - item_addskill_tab: {tab: 6, level: 1}
+        - item_addskill_tab: {tab: 7, level: 1}
+        - item_addskill_tab: {tab: 8, level: 1}
+        - item_addskill_tab: {tab: 9, level: 1}
+        - item_addskill_tab: {tab: 10, level: 1}
+        - item_addskill_tab: {tab: 11, level: 1}
+        - item_addskill_tab: {tab: 12, level: 1}
+        - item_addskill_tab: {tab: 13, level: 1}
+        - item_addskill_tab: {tab: 14, level: 1}
+        - item_addskill_tab: {tab: 15, level: 1}
+        - item_addskill_tab: {tab: 16, level: 1}
+        - item_addskill_tab: {tab: 17, level: 1}
+        - item_addskill_tab: {tab: 18, level: 1}
+        - item_addskill_tab: {tab: 19, level: 1}
+        - item_addskill_tab: {tab: 20, level: 1}
+        - item_addskill_tab: {tab: 21, level: 1}
+        - item_addskill_tab: {tab: 22, level: 1}
+        - item_addskill_tab: {tab: 23, level: 1}
+      - any_of:
+        - item_fastergethitrate: {min: 12}
+        - maxhp: {min: 20}
+
+  - name: "GC: All Resist 15+"
+    codes: [cm3]
+    all_resist: {min: 15}
+
+  - name: "GC: All Resist 15+ + Bonus"
+    codes: [cm3]
+    all_resist: {min: 15}
+    any_of:
+      - item_fastermovevelocity: {min: 7}
+      - item_fastergethitrate: {min: 12}
+      - maxhp: {min: 20}
+
+  - name: "GC: AR 76+ Max Dmg 14+"
+    codes: [cm3]
+    tohit: {min: 76}
+    maxdamage: {min: 14}
+
+  - name: "GC: AR 76+ Max Dmg 14+ + Bonus"
+    codes: [cm3]
+    tohit: {min: 76}
+    maxdamage: {min: 10}
+    any_of:
+      - item_fastermovevelocity: {min: 7}
+      - item_fastergethitrate: {min: 12}
+      - maxhp: {min: 20}
+
+  - name: "GC: AR 132+ Life 35+"
+    codes: [cm3]
+    tohit: {min: 132}
+    maxhp: {min: 35}
+
+  - name: "SC: Good Bonus Stat"
+    codes: [cm1]
+    any_of:
+      - firemindam: {min: 26}
+        firemaxdam: {min: 42}
+      - lightmaxdam: {min: 99}
+      - coldmindam: {min: 15}
+        coldmaxdam: {min: 29}
+      - poisonmaxdam: {min: 385}
+      - fireresist: {min: 11}
+      - coldresist: {min: 11}
+      - lightresist: {min: 11}
+      - poisonresist: {min: 11}
+      - all_resist: {min: 5}
+      - maxdamage: {min: 3}
+        tohit: {min: 20}
+      - maxhp: {min: 20}
+      - item_magicbonus: {min: 7}
+
+  - name: "SC: Premium Stat + Bonus Stat"
+    codes: [cm1]
+    all_of:
+      - any_of:
+        - maxhp: {min: 20}
+        - item_magicbonus: {min: 7}
+        - item_fastermovevelocity: {min: 3}
+        - item_fastergethitrate: {min: 5}
+      - any_of:
+        - firemindam: {min: 19}
+          firemaxdam: {min: 29}
+        - lightmaxdam: {min: 71}
+        - coldmindam: {min: 10}
+          coldmaxdam: {min: 20}
+        - poisonmaxdam: {min: 299}
+        - maxmana: {min: 17}
+        - fireresist: {min: 11}
+        - coldresist: {min: 11}
+        - lightresist: {min: 11}
+        - poisonresist: {min: 11}
+        - all_resist: {min: 5}
+        - tohit: {min: 20}
+          maxdamage: {min: 3}
+        - tohit: {min: 36}
+
+  - name: "Jewel: High Value Single Stat"
+    codes: [jew]
+    all_resist: 15
+
+  - name: "Jewel: Prefix + Suffix Combo"
+    codes: [jew]
+    all_of:
+      - any_of:
+        - fireresist: {min: 30}
+        - coldresist: {min: 30}
+        - lightresist: {min: 30}
+        - poisonresist: {min: 30}
+        - all_resist: 15
+        - armorclass: {min: 64}
+        - item_maxdamage_percent: {min: 40}
+        - tohit: {min: 100}
+        - maxmana: {min: 20}
+      - any_of:
+        - strength: {min: 9}
+        - dexterity: {min: 9}
+        - item_fasterattackrate: {min: 15}
+        - item_fastergethitrate: {min: 7}
+        - item_req_percent: -15
+        - maxhp: {min: 20}
+        - maxdamage: {min: 15}
+
+  - name: "Ring: MF 40%+"
+    codes: [rin]
+    item_magicbonus: {min: 40}
+
+  - name: "Ring: FCR 10+ Mana 120+ or All Res 15+"
+    codes: [rin]
+    item_fastercastrate: {min: 10}
+    any_of:
+      - all_resist: 15
+      - maxmana: {min: 120}
+
+  - name: "Amulet: MF 50%+"
+    codes: [amu]
+    item_magicbonus: {min: 50}
+
+  - name: "Amulet: Mana 120+ DR 25+ / Life 100+"
+    codes: [amu]
+    maxmana: {min: 120}
+    any_of:
+      - normal_damage_reduction: {min: 25}
+      - maxhp: {min: 100}
+
+  - name: "Amulet: All Res 30+ Life 100+ / MF 35+ / FCR 10+"
+    codes: [amu]
+    all_resist: 30
+    any_of:
+      - maxhp: {min: 100}
+      - item_magicbonus: {min: 35}
+      - item_fastercastrate: {min: 10}
+
+  - name: "Amulet: 3tab/2skill + Bonus"
+    codes: [amu]
+    all_of:
+      - any_of:
+        - item_addskill_tab: {tab: 0, level: 3}
+        - item_addskill_tab: {tab: 1, level: 3}
+        - item_addskill_tab: {tab: 2, level: 3}
+        - item_addskill_tab: {tab: 3, level: 3}
+        - item_addskill_tab: {tab: 4, level: 3}
+        - item_addskill_tab: {tab: 5, level: 3}
+        - item_addskill_tab: {tab: 6, level: 3}
+        - item_addskill_tab: {tab: 7, level: 3}
+        - item_addskill_tab: {tab: 8, level: 3}
+        - item_addskill_tab: {tab: 9, level: 3}
+        - item_addskill_tab: {tab: 10, level: 3}
+        - item_addskill_tab: {tab: 11, level: 3}
+        - item_addskill_tab: {tab: 12, level: 3}
+        - item_addskill_tab: {tab: 13, level: 3}
+        - item_addskill_tab: {tab: 14, level: 3}
+        - item_addskill_tab: {tab: 15, level: 3}
+        - item_addskill_tab: {tab: 16, level: 3}
+        - item_addskill_tab: {tab: 17, level: 3}
+        - item_addskill_tab: {tab: 18, level: 3}
+        - item_addskill_tab: {tab: 19, level: 3}
+        - item_addskill_tab: {tab: 20, level: 3}
+        - item_addskill_tab: {tab: 21, level: 3}
+        - item_addskill_tab: {tab: 22, level: 3}
+        - item_addskill_tab: {tab: 23, level: 3}
+        - item_addclassskills: {class: 0, level: {min: 2}}
+        - item_addclassskills: {class: 1, level: {min: 2}}
+        - item_addclassskills: {class: 2, level: {min: 2}}
+        - item_addclassskills: {class: 3, level: {min: 2}}
+        - item_addclassskills: {class: 4, level: {min: 2}}
+        - item_addclassskills: {class: 5, level: {min: 2}}
+        - item_addclassskills: {class: 6, level: {min: 2}}
+        - item_addclassskills: {class: 7, level: {min: 2}}
+      - any_of:
+        - strength: {min: 30}
+        - dexterity: {min: 30}
+        - maxhp: {min: 100}
+        - item_fastercastrate: {min: 10}
+
+  - name: "Circlet: DR 25+ Mana 120+"
+    codes: [ci0, ci1, ci2, ci3]
+    ethereal: false
+    normal_damage_reduction: {min: 25}
+    maxmana: {min: 120}
+
+  - name: "Circlet: 3os + Bonus Stat"
+    codes: [ci2, ci3]
+    ethereal: false
+    item_numsockets: 3
+    any_of:
+      - maxhp: {min: 100}
+      - normal_damage_reduction: {min: 25}
+      - dexterity: {min: 30}
+      - item_fastermovevelocity: {min: 30}
+      - item_fastercastrate: {min: 20}
+
+  - name: "Circlet: 3tab/2skill + Bonus"
+    codes: [ci0, ci1, ci2, ci3]
+    ethereal: false
+    all_of:
+      - any_of:
+        - item_addskill_tab: {tab: 0, level: 3}
+        - item_addskill_tab: {tab: 1, level: 3}
+        - item_addskill_tab: {tab: 2, level: 3}
+        - item_addskill_tab: {tab: 3, level: 3}
+        - item_addskill_tab: {tab: 4, level: 3}
+        - item_addskill_tab: {tab: 5, level: 3}
+        - item_addskill_tab: {tab: 6, level: 3}
+        - item_addskill_tab: {tab: 7, level: 3}
+        - item_addskill_tab: {tab: 8, level: 3}
+        - item_addskill_tab: {tab: 9, level: 3}
+        - item_addskill_tab: {tab: 10, level: 3}
+        - item_addskill_tab: {tab: 11, level: 3}
+        - item_addskill_tab: {tab: 12, level: 3}
+        - item_addskill_tab: {tab: 13, level: 3}
+        - item_addskill_tab: {tab: 14, level: 3}
+        - item_addskill_tab: {tab: 15, level: 3}
+        - item_addskill_tab: {tab: 16, level: 3}
+        - item_addskill_tab: {tab: 17, level: 3}
+        - item_addskill_tab: {tab: 18, level: 3}
+        - item_addskill_tab: {tab: 19, level: 3}
+        - item_addskill_tab: {tab: 20, level: 3}
+        - item_addskill_tab: {tab: 21, level: 3}
+        - item_addskill_tab: {tab: 22, level: 3}
+        - item_addskill_tab: {tab: 23, level: 3}
+        - item_addclassskills: {class: 0, level: {min: 2}}
+        - item_addclassskills: {class: 1, level: {min: 2}}
+        - item_addclassskills: {class: 2, level: {min: 2}}
+        - item_addclassskills: {class: 3, level: {min: 2}}
+        - item_addclassskills: {class: 4, level: {min: 2}}
+        - item_addclassskills: {class: 5, level: {min: 2}}
+        - item_addclassskills: {class: 6, level: {min: 2}}
+        - item_addclassskills: {class: 7, level: {min: 2}}
+      - any_of:
+        - maxhp: {min: 100}
+        - item_fastercastrate: {min: 20}
+
+  - name: "Shields 3/4os + Nova/Chain Lightning or Life 60+ / FBR 30+ + All Res 30+ / Armor 200%"
+    codes: [uit, uow, uts, urg, ush]
+    ethereal: false
+    item_numsockets: [3, 4]
+    any_of:
+      - item_req_percent: -30
+      - maxhp: {min: 60}
+      - item_fasterblockrate: {min: 30}
+      - all_resist: 30
+      - item_armor_percent: {min: 200}
+
+  - name: "Armor 3/4os + Nova/Chain Lightning or Life 100+ / FBR 24+ + All Res 40+ / Armor 190%"
+    codes: [utp, uui, uea, xtp]
+    ethereal: false
+    item_numsockets: [3, 4]
+    any_of:
+      - item_armor_percent: {min: 190}
+      - maxhp: {min: 100}
+      - item_fastergethitrate: {min: 24}
+
+  - name: "Gloves: FCR 20+ + Javelin/Spear or Bow/Crossbow or Martial Arts Skills 3+"
+    types: [glov]
+    ethereal: false
+    item_fasterattackrate: {min: 20}
+    any_of:
+      - item_addskill_tab: {tab: 2, level: 3}
+      - item_addskill_tab: {tab: 0, level: 3}
+      - item_addskill_tab: {tab: 20, level: 3}
+
+  - name: "Pelt: Tornado + Druid Skills 5+"
+    types: [pelt]
+    ethereal: false
+    item_singleskill: {skill: 245, level: 3}
+    any_of:
+        - item_addskill_tab: {tab: 17, level: 3}
+        - item_addclassskills: {class: 5, level: {min: 2}}
+
+  - name: "Barbarian Helm: Battle Orders +3 + Life 90+ / FHR 10+"
+    types: [phlm]
+    ethereal: false
+    item_singleskill: {skill: 149, level: 3}
+    any_of:
+      - item_addskill_tab: {tab: 14, level: 3}
+      - item_addclassskills: {class: 4, level: {min: 2}}
+
+  - name: "War Cry Weapon: War Cries +3"
+    codes: [tkf, jav]
+    item_addskill_tab: {tab: 14, level: {min: 3}}
+
+  - name: "War Cry Weapon: War Cries +3 + Life/Mana Drain"
+    codes: [tkf, jav]
+    item_addskill_tab: {tab: 14, level: {min: 3}}
+    any_of:
+      - manadrainmindam: {min: 6}
+      - lifedrainmindam: {min: 6}
+
+  - name: "Scepter: Blessed Hammer + Pal Skills 5+ Concentration 3+"
+    types: [scep]
+    at_least:
+      count: 2
+      of:
+        - item_addclassskills: {class: 3, level: {min: 2}}
+        - item_addskill_tab: {tab: 9, level: 3}
+        - item_singleskill: [{skill: 112, level: 3}, {skill: 113, level: 3}]
+        - item_singleskill: [{skill: 121, level: 3}, {skill: 123, level: 3}]
+
+  - name: "Voodoo Head: Necro Skills +2 / Poison&Bone Tab +3 + Bone Spear/Nova +3"
+    types: [head]
+    ethereal: false
+    all_of:
+      - any_of:
+        - item_addclassskills: {class: 2, level: 2}
+        - item_addskill_tab: {tab: 7, level: {min: 3}}
+      - any_of:
+        - maxhp: {min: 20}
+        - item_fastergethitrate: {min: 17}
+        - item_fasterblockrate: {min: 30}
+      - any_of:
+        - item_singleskill: {skill: 84, level: 3}
+        - item_singleskill: {skill: 92, level: 3}
+
+  - name: "Wand: FCR 20+ Bone Spear/Nova +3 + Decrepify/LR +1 + Necro Skills +2"
+    types: [wand]
+    item_fastercastrate: {min: 20}
+    all_of:
+      - any_of:
+        - item_addclassskills: {class: 2, level: 2}
+        - item_addskill_tab: {tab: 7, level: {min: 3}}
+      - any_of:
+        - item_singleskill: {skill: 87, level: 1}
+        - item_singleskill: {skill: 91, level: 1}
+      - any_of:
+        - item_singleskill: {skill: 84, level: 3}
+        - item_singleskill: {skill: 92, level: 3}
+
+  - name: "Orb: Lightning + Sorc Skills 5+ Lightning Mastery 3+"
+    types: [orb]
+    item_singleskill: {skill: 49, level: 3}
+    all_of:
+      - any_of:
+        - item_addclassskills: {class: 1, level: 2}
+        - item_addskill_tab: {tab: 4, level: {min: 3}}
+      - any_of:
+        - item_fastercastrate: {min: 20}
+          item_singleskill: {skill: 63, level: 1}
+        - item_singleskill: {skill: 63, level: 3}
+
+  - name: "Orb: Blizzard + Sorc Skills 5+ Cold Mastery 3+"
+    types: [orb]
+    all_of:
+      - any_of:
+        - item_singleskill: {skill: 59, level: 3}
+        - item_singleskill: {skill: 64, level: 3}
+      - any_of:
+        - item_addclassskills: {class: 1, level: 2}
+        - item_addskill_tab: {tab: 5, level: {min: 3}}
+      - any_of:
+        - item_fastercastrate: {min: 20}
+          item_singleskill: {skill: 65, level: 1}
+        - item_singleskill: {skill: 65, level: 3}
+
+  - name: "Orb: Fireball/Enchant/Hydra + Sorc Skills 5+ Fire Mastery 3+"
+    types: [orb]
+    all_of:
+      - any_of:
+        - item_singleskill: {skill: 47, level: 3}
+        - item_singleskill: {skill: 52, level: 3}
+        - item_singleskill: {skill: 62, level: 3}
+      - any_of:
+        - item_addclassskills: {class: 1, level: 2}
+        - item_addskill_tab: {tab: 3, level: {min: 3}}
+      - any_of:
+        - item_fastercastrate: {min: 20}
+          item_singleskill: {skill: 61, level: 1}
+        - item_singleskill: {skill: 61, level: 3}
+
+  - name: "Claws: IAS 20+ Lightning Sentry/Wake of Fire + Assassin Skills 5+"
+    types: [h2h, h2h2]
+    ethereal: false
+    all_of:
+      - any_of:
+        - item_fasterattackrate: {min: 40}
+        - item_numsockets: {min: 3}
+      - any_of:
+        - item_addskill_tab: {tab: 18, level: 3}
+        - item_addclassskills: {class: 6, level: {min: 2}}
+      - any_of:
+        - item_singleskill: {skill: 271, level: 3}
+        - item_singleskill: {skill: 262, level: 3}
+
+  - name: "Javelin: IAS 40+ Javelin/Spear Skills + Amazon Skills 5+"
+    types: [ajav]
+    ethereal: false
+    item_fasterattackrate: {min: 40}
+    item_addskill_tab: {tab: 2, level: {min: 3}}
+    any_of:
+      - item_addclassskills: {class: 0, level: {min: 2}}
+      - item_addskill_tab: {tab: 2, level: {min: 6}}
+
+bases:
+
+#   - name: "Lore Early Game"
+#     types: [circ, helm]
+#     ethereal: false
+#     item_numsockets: 2
+# 
+#   - name: "Ancients Pledge Early Game"
+#     types: [shie]
+#     ethereal: false
+#     item_numsockets: 3
+# 
+#   - name: "Spirit Weapon Early Game"
+#     codes: [bsd, crs]
+#     item_numsockets: 4
+# 
+  - name: "Call to Arms"
+    codes: [crs, fla, 2ax, mpi]
+    item_numsockets: 5
+
+#   - name: "Stealth Early Game"
+#     types: [tors]
+#     ethereal: false
+#     item_numsockets: 2
+# 
+#   - name: "Insight Early Game"
+#     types: [pole]
+#     item_numsockets: 4    
+# 
+#   - name: "Treachery Mid Game"
+#     codes: [xtp]
+#     ethereal: false
+#     item_numsockets: [0, 3]
+# 
+#   - name: "Insight Mid Game"
+#     types: [pole]
+#     tier: [exceptional, elite]
+#     ethereal: true
+#     item_numsockets: 4
+# 
+#   - name: "Infinity,Insight,Pride Merc Mid Game"
+#     codes: [7vo]
+#     ethereal: true
+#     item_numsockets: [0, 4]
+# 
+#   - name: "Cure Mid Game"
+#     codes: [xhm, xrn, xsk, uhm, urn, usk, uh9]
+#     ethereal: true
+#     item_numsockets: [0, 3]
+# 
+#   - name: "Stone,Treachery Mid Game"
+#     types: [tors]
+#     tier: [exceptional, elite]
+#     ethereal: true
+#     item_numsockets: [3, 4]
+# 
+#   - name: "Black Mid Game"
+#     codes: [fla]
+#     item_numsockets: [3]
+# 
+#   - name: "Shield 4 sockets Mid Game"
+#     codes: [uit]
+#     ethereal: false
+#     item_numsockets: [0, 4]
+# 
+  - name: "Armors non ethereal with 3-4 sockets"
+    codes: [xtp, utp]
+    ethereal: false
+    item_numsockets: [0, 3, 4]
+    item_armor_percent: {min: 10}
+
+  - name: "Armors ethereal with 3-4 sockets"
+    codes: [utp, uar, uul, uth, ult, uld]
+    ethereal: true
+    item_numsockets: [0, 3, 4]
+    item_armor_percent: {min: 1}
+
+  - name: "Paladin Shield"
+    types: [ashd]
+    tier: [exceptional, elite]
+    item_numsockets: [0, 3, 4]
+    item_armor_percent: {min: 1}
+    any_of:
+      - item_maxdamage_percent: {min: 55}
+        tohit: {min: 105}
+      - all_resist: {min: 40}
+
+  - name: "Shield 3-4 sockets"
+    codes: [ush, uit]
+    ethereal: false
+    item_numsockets: [0, 3, 4]
+    item_armor_percent: {min: 15}
+
+  - name: "Helmet 3 sockets"
+    codes: [ci3, uhm, urn, usk, uh9]
+    ethereal: false
+    item_numsockets: [0, 3]
+    item_armor_percent: {min: 1}
+
+  - name: "Helmet 3 sockets ethereal"
+    codes: [ci3, uhm, urn, usk, uh9]
+    ethereal: true
+    item_numsockets: [0, 3]
+    item_armor_percent: {min: 1}
+
+  - name: "Pelt 3 sockets with Tornado and 2 secondary skills"
+    types: [pelt]
+    ethereal: false
+    item_numsockets: [0, 3]
+    item_singleskill: {skill: 245, level: 3}
+    any_of:
+      - item_singleskill: {skill: 235, level: {min: 2}}
+      - item_singleskill: {skill: 230, level: {min: 2}}
+      - item_singleskill: {skill: 250, level: {min: 2}}
+
+  - name: "Void"
+    codes: [kri, bld, 7bl]
+    item_numsockets: [0, 3]
+    at_least:
+      count: 3
+      of:
+        - item_singleskill: {skill: 400, level: {min: 2}}
+        - item_singleskill: {skill: 377, level: {min: 2}}
+        - item_singleskill: {skill: 399, level: {min: 2}}      
+        - item_singleskill: {skill: 382, level: {min: 2}}
+        - item_singleskill: {skill: 402, level: {min: 2}}
+        - item_singleskill: {skill: 395, level: {min: 2}}
+        - item_singleskill: {skill: 384, level: {min: 2}}
+        - item_singleskill: {skill: 389, level: {min: 2}}
+        - item_singleskill: {skill: 381, level: {min: 2}}
+
+  - name: "Infinity,Insight,Pride Merc"
+    codes: [7h7, 7pa, 7s8, 7vo, 7wc]
+    ethereal: true
+    item_numsockets: 4
+
+  - name: "Infinity"
+    codes: [scy]
+    ethereal: true
+    item_numsockets: [4]
+
+  - name: "Call to Arms,Heart of the Oak"
+    codes: [crs, fla, 2ax, mpi]
+    ethereal: true
+    item_numsockets: [4, 5]
+
+  - name: "Crescent Moon,Lawbringer,Plague"
+    codes: [7ls]
+    ethereal: true
+    item_numsockets: 3
+    item_maxdamage_percent: {min: 1}
+
+  - name: "Grief,Last Wish"
+    codes: [7cr]
+    item_numsockets: [0, 5, 6]
+    item_maxdamage_percent: {min: 1}
+
+  - name: "Breath of the Dying"
+    codes: [7p7, 7gm]
+    ethereal: true
+    item_numsockets: [0, 6]
+    item_maxdamage_percent: {min: 1}
+
+  - name: "Doom"
+    codes: [7gm]
+    ethereal: true
+    item_numsockets: 5
+    item_maxdamage_percent: {min: 1}
+
+  - name: "Obedience"
+    codes: [7pa, 7s8]
+    ethereal: true
+    item_numsockets: [0, 5]
+    item_maxdamage_percent: {min: 1}
+
+  - name: "Obedience"
+    codes: [7wc, 7h7]
+    ethereal: true
+    item_numsockets: 5
+    item_maxdamage_percent: {min: 1}
+
+  - name: "Obsession"
+    codes: [6ws, 8ws, wst]
+    ethereal: true
+    item_numsockets: [0, 6]
+
+  - name: "Call to Arms,Faith,Fortitude,Harmony,Insight,Phoenix"
+    codes: [amb, amc]
+    item_numsockets: [0, 4, 5]
+    item_maxdamage_percent: {min: 1}
+    item_addskill_tab: {tab: 0, level: {min: 3}}
+
+  - name: "Memory"
+    codes: [cst, bst, 8cs, 8bs, 6cs, 6bs]
+    item_numsockets: [0, 4]
+    item_singleskill: {skill: 58, level: 3}
+    any_of:
+      - item_singleskill: {skill: 57, level: {min: 3}}
+      - item_singleskill: {skill: 60, level: {min: 3}}
+
+  - name: "White"
+    types: [wand]
+    item_numsockets: [0, 2]
+    any_of:
+      - item_singleskill: [{skill: 87, level: {min: 2}}, {skill: 91, level: {min: 2}}]
+      - item_singleskill: [{skill: 87, level: {min: 2}}, {skill: 93, level: {min: 2}}]
+      - item_singleskill: [{skill: 87, level: {min: 2}}, {skill: 95, level: {min: 2}}]
+    item_singleskill: {skill: 84, level: {min: 3}}
+
+  - name: "Beast,Call to Arms"
+    codes: [7ws, 9ws, wsp]
+    item_numsockets: [0, 5]
+    any_of:
+      - item_singleskill: {skill: 117, level: {min: 3}}
+      - item_singleskill: [{skill: 112, level: {min: 2}}, {skill: 113, level: {min: 2}}]
+      - item_singleskill: [{skill: 121, level: {min: 2}}, {skill: 123, level: {min: 2}}]
+      - item_singleskill: {skill: 122, level: {min: 3}}
+
+  - name: "Hustle (weapon)"
+    codes: [7ar, 7lw, 7tw]
+    ethereal: false
+    item_numsockets: [0, 3]
+    any_of:
+      - item_singleskill: [{skill: 263, level: {min: 2}}, {skill: 273, level: {min: 2}}]
+      - item_singleskill: [{skill: 263, level: {min: 2}}, {skill: 278, level: {min: 2}}]
+      - item_singleskill: [{skill: 263, level: {min: 2}}, {skill: 279, level: {min: 2}}]
+      - item_singleskill: [{skill: 273, level: {min: 2}}, {skill: 278, level: {min: 2}}]
+      - item_singleskill: [{skill: 273, level: {min: 2}}, {skill: 279, level: {min: 2}}]
+      - item_singleskill: [{skill: 278, level: {min: 2}}, {skill: 279, level: {min: 2}}]
+    item_singleskill: {skill: 271, level: {min: 3}}
+
+  - name: "Mosaic (Runic/Greater Talons)"
+    codes: [7tw, 9tw, 7lw, 9lw]
+    ethereal: false
+    item_numsockets: [0, 3]
+    at_least:
+      count: 3
+      of:
+        - item_singleskill: {skill: 280, level: {min: 2}}
+        - item_singleskill: {skill: 274, level: {min: 2}}
+        - item_singleskill: {skill: 269, level: {min: 2}}
+        - item_singleskill: {skill: 259, level: {min: 2}}
+        - item_singleskill: {skill: 254, level: {min: 2}}
+        - item_singleskill: {skill: 279, level: {min: 1}}
+        - item_singleskill: {skill: 268, level: {min: 1}}
+        - item_singleskill: {skill: 258, level: {min: 1}}
+        - item_singleskill: {skill: 267, level: {min: 1}}
+        - item_singleskill: {skill: 273, level: {min: 1}}
+
+potions:
+  - name: Full Rejuvenation Potions
+    codes: [rvl]
+
+  - name: Full Healing Potions
+    codes: [hp5]
+
+  - name: Full Mana Potions
+    codes: [mp5]
+
+quest:
+  - name: Uber Keys
+    codes: [pk1, pk2, pk3]
+
+  - name: Essences
+    codes: [tes, ceh, bet, fed]
+
+  - name: Token
+    codes: [toa]
+
+  - name: Organs
+    codes: [dhn, bey, mbr]
+
+  - name: Scrolls
+    codes: [tsc]
+
+  - name: Worldstone Shards
+    codes: [xa1, xa2, xa3, xa4, xa5]
+
+  - name: Uber Ancient Summon Materials
+    codes: [ua1, ua2, ua3, ua4, ua5]

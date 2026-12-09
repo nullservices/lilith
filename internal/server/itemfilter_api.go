@@ -186,7 +186,17 @@ func (s *HttpServer) itemFilterAPI(w http.ResponseWriter, r *http.Request) {
 	}
 	var yamlText string
 	var filter itemfilter.Filter
-	if b, err := os.ReadFile(itemFilterYamlPath(cfg.ConfigFolderName)); err == nil {
+	b, err := os.ReadFile(itemFilterYamlPath(cfg.ConfigFolderName))
+	usingDefault := false
+	if err != nil {
+		// No per-character filter yet: fall back to the bundled lilith
+		// default so every character starts from the full curated filter.
+		if db, derr := os.ReadFile(filepath.Join("config", "loot-default.yaml")); derr == nil {
+			b = db
+			usingDefault = true
+		}
+	}
+	if b != nil {
 		yamlText = string(b)
 		filter, _ = itemfilter.Parse(b)
 	}
@@ -196,5 +206,6 @@ func (s *HttpServer) itemFilterAPI(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"supervisor": sup, "yaml": yamlText, "filter": filter,
 		"authoritative": broadRulesArchived(cfg.ConfigFolderName),
+		"usingDefault":  usingDefault,
 	})
 }
