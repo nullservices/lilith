@@ -2484,6 +2484,7 @@ func (s *HttpServer) updateConfigFromForm(values url.Values, cfg *config.Charact
 		if v, err := strconv.Atoi(values.Get("characterSafeModeAt")); err == nil {
 			cfg.Character.SafeModeAt = v
 		}
+		cfg.Character.BindDemonFanaticism = values.Has("characterBindDemonFanaticism")
 		cfg.Character.UseExtraBuffs = values.Has("characterUseExtraBuffs")
 		s.updateAutoStatSkillFromForm(values, cfg)
 
@@ -3092,6 +3093,7 @@ func (s *HttpServer) characterSettings(w http.ResponseWriter, r *http.Request) {
 		if v, err := strconv.Atoi(r.Form.Get("characterSafeModeAt")); err == nil {
 			cfg.Character.SafeModeAt = v
 		}
+		cfg.Character.BindDemonFanaticism = r.Form.Has("characterBindDemonFanaticism")
 		cfg.Character.UseExtraBuffs = r.Form.Has("characterUseExtraBuffs")
 		cfg.Character.UseSwapForBuffs = r.Form.Has("useSwapForBuffs")
 		cfg.Character.BuffOnNewArea = r.Form.Has("characterBuffOnNewArea")

@@ -288,6 +288,9 @@ type CharacterCfg struct {
 		UseTeleport                  bool                `yaml:"useTeleport"`
 		SafeMode                     bool                `yaml:"safeMode"`
 		SafeModeAt                   int                 `yaml:"safeModeAt"`
+		// BindDemonFanaticism (Blades Warlock): keep binding/rerolling demons
+		// (at Bind Demon 20+) until the bound demon radiates Fanaticism.
+		BindDemonFanaticism          bool                `yaml:"bindDemonFanaticism"`
 		ClearPathDist                int                 `yaml:"clearPathDist"`
 		ShouldHireAct2MercFrozenAura bool                `yaml:"shouldHireAct2MercFrozenAura"`
 		UseExtraBuffs                bool                `yaml:"useExtraBuffs"`

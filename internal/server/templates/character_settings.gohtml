@@ -941,6 +941,10 @@
                         <input type="number" name="characterSafeModeAt" min="0" max="100" value="{{ .Config.Character.SafeModeAt }}" placeholder="auto" style="width:80px"/>
                         <small class="lil-hero-sub" style="margin:0">Blank/0 = auto (chicken% + 20). Must be above your chicken%.</small>
                     </label>
+                    <label>
+                        <input type="checkbox" id="characterBindDemonFanaticism" name="characterBindDemonFanaticism" {{ if .Config.Character.BindDemonFanaticism }}checked{{ end }}/>Blades Warlock: bind demons until Fanaticism
+                        <small class="lil-hero-sub" style="margin:0">Rerolls bound demons at Bind Demon 20+ until the bound demon radiates Fanaticism. Only affects a Blades Warlock with Bind Demon bound to a key.</small>
+                    </label>
                     <p class="lil-hero-sub" style="margin:0">Items are stashed in the shared tabs first; the personal stash is used once every shared tab is full.</p>
 
                 </fieldset>

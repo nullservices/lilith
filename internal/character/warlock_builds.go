@@ -203,6 +203,34 @@ func (s AbyssWarlock) consumeDefiler() {
 	}
 }
 
+var lastDefilerSummon time.Time
+
+// maintainDefilers keeps a Defiler summoned so Consume always has fuel (the
+//  summonDefilers/targetDefilers upkeep). Cooldown-gated; a no-op
+// if the skill is unbound or mana is low.
+func (s AbyssWarlock) maintainDefilers() {
+	if !s.has(skill.SummonDefiler) || s.mana() < 15 {
+		return
+	}
+	for _, m := range s.Data.Monsters {
+		if m.IsPet() {
+			return // already have a summon to consume
+		}
+	}
+	if time.Since(lastDefilerSummon) < 5*time.Second {
+		return
+	}
+	kb, ok := s.Data.KeyBindings.KeyBindingForSkill(skill.SummonDefiler)
+	if !ok {
+		return
+	}
+	lastDefilerSummon = time.Now()
+	s.HID.PressKeyBinding(kb)
+	utils.Sleep(50)
+	x, y := s.PathFinder.GameCoordsToScreenCords(s.Data.PlayerUnit.Position.X, s.Data.PlayerUnit.Position.Y)
+	s.HID.Click(game.RightButton, x, y)
+}
+
 // KillMonsterSequence: at most 30 casts per
 // target, kite first, reposition when the target's life has not dropped for
 // 5 casts, otherwise castOn and wait 50 ms.
@@ -230,6 +258,7 @@ func (s AbyssWarlock) KillMonsterSequence(selector func(d game.Data) (data.UnitI
 			return nil
 		}
 		previous = id
+		s.maintainDefilers()
 		s.consumeDefiler()
 		if s.kite(monster) {
 			continue
@@ -371,6 +400,115 @@ func (s BladesWarlock) PreCTABuffSkills() []skill.ID { return nil }
 
 func (s BladesWarlock) ShouldIgnoreMonster(data.Monster) bool { return false }
 
+// --- Bind Demon (ported from 's Blades Warlock) ---
+//
+// The Warlock binds a demon to steal its aura; Consume sacrifices the bound
+// demon. With the bindDemonFanaticism option it rerolls (at Bind Demon 20+)
+// until the bound demon radiates Fanaticism. Opt-in and bounded (cooldown +
+// bound-state check) so it never loops and is inert unless Bind Demon is bound
+// to a key.
+const (
+	bindDemonRange    = 25
+	bindDemonCooldown = 5 * time.Second
+	bindDemonMinLevel = 20 // "reroll at Bind Demon 20+"
+)
+
+var lastBindAttempt time.Time
+
+// boundDemon returns the Warlock's currently bound demon (a pet), if any.
+func (s BladesWarlock) boundDemon() (data.Monster, bool) {
+	for _, m := range s.Data.Monsters {
+		if m.IsPet() {
+			return m, true
+		}
+	}
+	return data.Monster{}, false
+}
+
+// radiatesFanaticism reports whether the bound demon gives us Fanaticism.
+func (s BladesWarlock) radiatesFanaticism() bool {
+	return s.Data.PlayerUnit.States.HasState(state.Fanaticism)
+}
+
+// maintainBindDemon keeps a demon bound for its aura, rerolling toward
+// Fanaticism when the option is on. Cooldown-gated; a no-op without the skill.
+func (s BladesWarlock) maintainBindDemon() {
+	if !s.has(skill.BindDemon) {
+		return
+	}
+	if _, ok := s.Data.KeyBindings.KeyBindingForSkill(skill.BindDemon); !ok {
+		return
+	}
+	wantFanaticism := s.Data.CharacterCfg.Character.BindDemonFanaticism &&
+		s.Data.PlayerUnit.Skills[skill.BindDemon].Level >= bindDemonMinLevel
+
+	_, haveBound := s.boundDemon()
+	if haveBound && (!wantFanaticism || s.radiatesFanaticism()) {
+		return // already have the aura we want
+	}
+	if time.Since(lastBindAttempt) < bindDemonCooldown {
+		return
+	}
+	lastBindAttempt = time.Now()
+
+	// Rerolling for Fanaticism: sacrifice the wrong-aura demon first.
+	if haveBound && wantFanaticism && !s.radiatesFanaticism() {
+		s.consumeBoundDemon()
+	}
+	s.tryBindStrongDemon(wantFanaticism)
+}
+
+// tryBindStrongDemon binds the best nearby enemy, preferring an elite and
+// (when rerolling) one already showing the Fanaticism aura.
+func (s BladesWarlock) tryBindStrongDemon(preferFanaticism bool) {
+	best, bestScore := data.Monster{}, -1
+	for _, m := range s.Data.Monsters.Enemies() {
+		if m.Stats[stat.Life] <= 0 {
+			continue
+		}
+		d := s.PathFinder.DistanceFromMe(m.Position)
+		if d > bindDemonRange {
+			continue
+		}
+		score := bindDemonRange - d
+		if m.IsElite() {
+			score += 50
+		}
+		if preferFanaticism && m.States.HasState(state.Fanaticism) {
+			score += 1000
+		}
+		if score > bestScore {
+			best, bestScore = m, score
+		}
+	}
+	if bestScore < 0 {
+		return
+	}
+	step.SecondaryAttack(skill.BindDemon, best.UnitID, 1, step.Distance(1, bindDemonRange))
+	utils.Sleep(400)
+}
+
+// consumeBoundDemon sacrifices the currently bound demon.
+func (s BladesWarlock) consumeBoundDemon() {
+	if !s.has(skill.Consume) {
+		return
+	}
+	if pet, ok := s.boundDemon(); ok {
+		step.SecondaryAttack(skill.Consume, pet.UnitID, 1, step.Distance(1, 20))
+		utils.Sleep(300)
+	}
+}
+
+// ConsumeDemon sacrifices the bound demon on demand (e.g. emergency life),
+// matching its ConsumeDemon() interface method. Reports whether it fired.
+func (s BladesWarlock) ConsumeDemon() bool {
+	if _, ok := s.boundDemon(); !ok {
+		return false
+	}
+	s.consumeBoundDemon()
+	return true
+}
+
 // summonBlades recasts Mirrored Blades on the target every few seconds.
 func (s BladesWarlock) summonBlades(id data.UnitID) {
 	if !s.has(skill.MirroredBlades) || time.Since(lastBladeSummon) < 4*time.Second || s.mana() < 10 {
@@ -417,6 +555,10 @@ func (s BladesWarlock) packAround(target data.Monster) int {
 // Reports whether an attack was made.
 func (s BladesWarlock) attack(target data.Monster) bool {
 	s.renewHexSiphon()
+	s.maintainBindDemon()
+	if s.lifePct() <= bladesEmergencyPct {
+		s.ConsumeDemon() // sacrifice the bound demon for life in a pinch
+	}
 	mana, pack := s.mana(), s.packAround(target)
 	var sk skill.ID
 	switch {
