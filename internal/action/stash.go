@@ -1046,8 +1046,39 @@ var questItemNames = map[item.Name]bool{
 	"ScrollOfInifuss": true, "KeyToTheCairnStones": true, "HoradricMalus": true,
 }
 
+// stashableMaterials are farmable, quest-FLAGGED materials that should be
+// stashed like gems/runes, NOT kept in the inventory like true progression
+// quest items (Wirt's Leg, Horadric Staff, Khalim's parts). The game marks
+// uber keys and the Ancient-summon relics as quest items, so without this they
+// get the "never stash" treatment and pile up in the pack forever.
+var stashableMaterials = map[item.Name]bool{
+	// Uber keys
+	"KeyOfTerror": true, "KeyOfHate": true, "KeyOfDestruction": true,
+	// Uber organs
+	"DiablosHorn": true, "BaalsEye": true, "MephistosBrain": true,
+	// Respec materials
+	"TokenOfAbsolution":             true,
+	"TwistedEssenceOfSuffering":     true,
+	"ChargedEssenceOfHatred":        true,
+	"BurningEssenceOfTerror":        true,
+	"FesteringEssenceOfDestruction": true,
+	// Reign of the Warlock relics (Ancient summon materials)
+	"UberAncientSummonMaterialAct1": true, "UberAncientSummonMaterialAct2": true,
+	"UberAncientSummonMaterialAct3": true, "UberAncientSummonMaterialAct4": true,
+	"UberAncientSummonMaterialAct5": true,
+	// Worldstone shards
+	"WesternWorldstoneShard": true, "EasternWorldstoneShard": true,
+	"SouthernWorldstoneShard": true, "DeepWorldstoneShard": true,
+	"NorthernWorldstoneShard": true,
+}
+
 // IsQuestItem reports whether the item is a quest item to keep in the
 // inventory (the Horadric Cube is stashed on purpose and is not included).
+// Farmable quest-flagged materials (uber keys, organs, essences, relics) are
+// stashable and so are never treated as quest items here.
 func IsQuestItem(i data.Item) bool {
+	if stashableMaterials[i.Name] {
+		return false
+	}
 	return questItemNames[i.Name] || (i.IsFromQuest() && i.Name != "HoradricCube")
 }
