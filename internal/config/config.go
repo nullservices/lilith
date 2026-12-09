@@ -287,6 +287,7 @@ type CharacterCfg struct {
 		StashToShared                bool                `yaml:"stashToShared"`
 		UseTeleport                  bool                `yaml:"useTeleport"`
 		SafeMode                     bool                `yaml:"safeMode"`
+		SafeModeAt                   int                 `yaml:"safeModeAt"`
 		ClearPathDist                int                 `yaml:"clearPathDist"`
 		ShouldHireAct2MercFrozenAura bool                `yaml:"shouldHireAct2MercFrozenAura"`
 		UseExtraBuffs                bool                `yaml:"useExtraBuffs"`

@@ -172,6 +172,7 @@ func attack(settings attackSettings) error {
 	for {
 		ctx.PauseIfNotPriority()
 		chicken.CheckForScaryAuraAndCurse()
+		SafeModeHop()
 
 		if numOfAttacksRemaining <= 0 {
 			return nil

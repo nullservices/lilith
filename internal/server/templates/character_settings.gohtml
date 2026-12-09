@@ -933,6 +933,14 @@
                     <label>
                         <input type="checkbox" id="characterUseTeleport" name="characterUseTeleport" {{ if .Config.Character.UseTeleport }}checked{{ end }}/>Use teleport when available
                     </label>
+                    <label>
+                        <input type="checkbox" id="characterSafeMode" name="characterSafeMode" {{ if .Config.Character.SafeMode }}checked{{ end }}/>Safe mode: hop to safety and heal instead of chickening
+                    </label>
+                    <label>
+                        Safe mode triggers at HP %
+                        <input type="number" name="characterSafeModeAt" min="0" max="100" value="{{ .Config.Character.SafeModeAt }}" placeholder="auto" style="width:80px"/>
+                        <small class="lil-hero-sub" style="margin:0">Blank/0 = auto (chicken% + 20). Must be above your chicken%.</small>
+                    </label>
                     <p class="lil-hero-sub" style="margin:0">Items are stashed in the shared tabs first; the personal stash is used once every shared tab is full.</p>
 
                 </fieldset>
