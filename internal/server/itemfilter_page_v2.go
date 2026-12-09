@@ -251,6 +251,7 @@ function save(){
  .then(function(r){return r.json();}).then(function(d){
   if(d.error){$("report").innerHTML="<div class=\"e\">&#10007; "+esc(d.error)+"</div>";return;}
   var h="<div class=\"o\">&#10003; Applied: "+d.rules+" rules compiled to "+esc(sup)+" pickit.</div>";
+  if((d.archived||[]).length)h+="<div class=\"muted\">This filter now governs loot — archived broad keep-rules ("+d.archived.join(", ")+") to pickit_archived; gold/potions + unidentified pickup kept.</div>";
   var todo=d.todo||{},tk=Object.keys(todo);
   if(tk.length)h+="<div class=\"w\">&#9888; "+tk.map(function(k){return k+":"+todo[k];}).join(", ")+" entries need manual translation.</div>";
   $("report").innerHTML=h;

@@ -22,6 +22,36 @@ func itemFilterNipPath(folder string) string {
 	return filepath.Join("config", folder, "pickit", "zz_itemfilter.nip")
 }
 
+// broadGearNips are lilith's broad "keep a whole quality" pickit files that the
+// Loot filter replaces. Kept (not archived): misc (gold/potions/keys), unid
+// (unidentified pickup, required so gear is grabbed and IDed before the filter
+// judges it), ubers (uber keys/organs).
+var broadGearNips = []string{
+	"unique", "set", "rare", "magic", "crafted", "white", "high-value", "lilith-quick", "reimagined",
+}
+
+// archiveBroadPickit moves the broad keep-rule files out of a character's pickit
+// folder into a sibling pickit_archived folder (so nip.ReadDir no longer loads
+// them). Idempotent; returns the files moved.
+func archiveBroadPickit(folder string) []string {
+	pickitDir := filepath.Join("config", folder, "pickit")
+	archDir := filepath.Join("config", folder, "pickit_archived")
+	var moved []string
+	for _, n := range broadGearNips {
+		src := filepath.Join(pickitDir, n+".nip")
+		if _, err := os.Stat(src); err != nil {
+			continue
+		}
+		if err := os.MkdirAll(archDir, 0o755); err != nil {
+			continue
+		}
+		if err := os.Rename(src, filepath.Join(archDir, n+".nip")); err == nil {
+			moved = append(moved, n+".nip")
+		}
+	}
+	return moved
+}
+
 // itemFilterAPI: GET returns the character's item-filter YAML; POST
 // {supervisor, yaml} validates + compiles it to the character's pickit and
 // reloads the rules so it takes effect, returning the compile report.
@@ -75,6 +105,22 @@ func (s *HttpServer) itemFilterAPI(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		rules := 0
+		for _, l := range res.Lines {
+			if l != "" && l[0] != '/' {
+				rules++
+			}
+		}
+
+		// A non-empty Loot filter is authoritative: archive lilith's broad
+		// keep-rules (unique.nip "keep all uniques", etc.) so the filter's
+		// selections actually restrict what is kept. misc.nip (gold/potions),
+		// unid.nip (unidentified pickup) and ubers.nip stay. Reversible.
+		var archived []string
+		if rules > 0 {
+			archived = archiveBroadPickit(cfg.ConfigFolderName)
+		}
+
 		// Reload compiled rules so the change takes effect.
 		config.ClearNIPCache()
 		if err := config.Load(); err != nil {
@@ -82,15 +128,9 @@ func (s *HttpServer) itemFilterAPI(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		rules := 0
-		for _, l := range res.Lines {
-			if l != "" && l[0] != '/' {
-				rules++
-			}
-		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"supervisor": body.Supervisor, "rules": rules,
-			"warnings": res.Warnings, "todo": res.TODO,
+			"warnings": res.Warnings, "todo": res.TODO, "archived": archived,
 		})
 		return
 	}
