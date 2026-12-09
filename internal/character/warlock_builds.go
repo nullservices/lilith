@@ -37,6 +37,7 @@ const (
 	abyssSafeDist      = 14
 	abyssMaxCasts      = 30
 	abyssStuckCasts    = 5
+	abyssEmergencyPct  = 50 // retreat + heal above the chicken floor (40)
 	bladesMeleeMax     = 3
 	bladesMaxAttacks   = 40
 	bladesEmergencyPct = 35
@@ -258,6 +259,9 @@ func (s AbyssWarlock) KillMonsterSequence(selector func(d game.Data) (data.UnitI
 			return nil
 		}
 		previous = id
+		if s.tryEmergencyEscape(monster) {
+			continue
+		}
 		s.maintainDefilers()
 		s.consumeDefiler()
 		if s.kite(monster) {
@@ -324,6 +328,24 @@ func (s AbyssWarlock) kite(target data.Monster) bool {
 	s.Logger.Debug("Abyss Warlock: kiting", slog.Any("to", pos))
 	_ = step.MoveTo(pos, step.WithIgnoreMonsters())
 	lastKite = time.Now()
+	return true
+}
+
+// tryEmergencyEscape breaks off when life enters the danger band (above the
+// chicken floor): dump a Defiler for life and retreat well beyond normal kite
+// range so a boss's burst/poison (e.g. Andariel) can't ride health down to a
+// chicken. Reports whether it acted.
+func (s AbyssWarlock) tryEmergencyEscape(target data.Monster) bool {
+	if s.lifePct() > abyssEmergencyPct {
+		return false
+	}
+	s.consumeDefiler() // sacrifice a summon for life if one is up
+	pos, ok := action.FindSafePosition(target, abyssDangerDist, abyssSafeDist+10, abyssMaxDistance, abyssMaxDistance+12)
+	if !ok {
+		return false
+	}
+	s.Logger.Info("Abyss Warlock: emergency escape", slog.Int("lifePct", s.lifePct()))
+	_ = step.MoveTo(pos, step.WithIgnoreMonsters())
 	return true
 }
 
