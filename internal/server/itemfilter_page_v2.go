@@ -53,6 +53,7 @@ details.slot>.item{margin-left:8px}
   <span style="flex:1"></span>
   <label class="muted">Character</label>
   <select id="sup" style="min-width:160px;max-width:220px"></select>
+  <label class="muted" title="Archive lilith's broad keep-rules so only the items you select are kept (gold/potions + unidentified pickup stay). Un-tick to restore them." style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="authoritative"> Restrict loot to my selections</label>
   <button class="primary" id="save">Compile &amp; Apply</button>
   <a href="/" style="margin-left:8px">&larr; Dashboard</a>
 </header>
@@ -230,6 +231,7 @@ function loadChar(){
     state.filter[s][e.name]={stats:stats};
    });
   });
+  $("authoritative").checked=!!d.authoritative;
   $("report").innerHTML="<div class=\"muted\">Loaded "+esc(sup)+". Toggle items, then Compile &amp; Apply.</div>";
   renderTabs();renderList();
  }).catch(function(e){$("report").innerHTML="<div class=\"e\">"+esc(e)+"</div>";});
@@ -247,11 +249,12 @@ function save(){
   });
   if(arr.length)filter[s]=arr;
  });
- fetch("/api/itemfilter",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({supervisor:sup,filter:filter})})
+ fetch("/api/itemfilter",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({supervisor:sup,filter:filter,authoritative:$("authoritative").checked})})
  .then(function(r){return r.json();}).then(function(d){
   if(d.error){$("report").innerHTML="<div class=\"e\">&#10007; "+esc(d.error)+"</div>";return;}
   var h="<div class=\"o\">&#10003; Applied: "+d.rules+" rules compiled to "+esc(sup)+" pickit.</div>";
-  if((d.archived||[]).length)h+="<div class=\"muted\">This filter now governs loot — archived broad keep-rules ("+d.archived.join(", ")+") to pickit_archived; gold/potions + unidentified pickup kept.</div>";
+  if((d.archived||[]).length)h+="<div class=\"muted\">Restricting loot to your selections — broad keep-rules archived (gold/potions + unidentified pickup kept).</div>";
+  if((d.restored||[]).length)h+="<div class=\"muted\">Broad keep-rules restored — your selections now add to them.</div>";
   var todo=d.todo||{},tk=Object.keys(todo);
   if(tk.length)h+="<div class=\"w\">&#9888; "+tk.map(function(k){return k+":"+todo[k];}).join(", ")+" entries need manual translation.</div>";
   $("report").innerHTML=h;

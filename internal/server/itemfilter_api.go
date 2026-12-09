@@ -52,15 +52,46 @@ func archiveBroadPickit(folder string) []string {
 	return moved
 }
 
+// restoreBroadPickit moves the archived broad keep-rule files back into the
+// pickit folder (undo of archiveBroadPickit). Idempotent; returns files moved.
+func restoreBroadPickit(folder string) []string {
+	pickitDir := filepath.Join("config", folder, "pickit")
+	archDir := filepath.Join("config", folder, "pickit_archived")
+	var moved []string
+	for _, n := range broadGearNips {
+		src := filepath.Join(archDir, n+".nip")
+		if _, err := os.Stat(src); err != nil {
+			continue
+		}
+		if err := os.Rename(src, filepath.Join(pickitDir, n+".nip")); err == nil {
+			moved = append(moved, n+".nip")
+		}
+	}
+	return moved
+}
+
+// broadRulesArchived reports whether the broad keep-rules are currently
+// archived (i.e. the Loot filter is authoritative for this character).
+func broadRulesArchived(folder string) bool {
+	archDir := filepath.Join("config", folder, "pickit_archived")
+	for _, n := range broadGearNips {
+		if _, err := os.Stat(filepath.Join(archDir, n+".nip")); err == nil {
+			return true
+		}
+	}
+	return false
+}
+
 // itemFilterAPI: GET returns the character's item-filter YAML; POST
 // {supervisor, yaml} validates + compiles it to the character's pickit and
 // reloads the rules so it takes effect, returning the compile report.
 func (s *HttpServer) itemFilterAPI(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
 		var body struct {
-			Supervisor string          `json:"supervisor"`
-			Yaml       string          `json:"yaml"`
-			Filter     itemfilter.Filter `json:"filter"`
+			Supervisor    string            `json:"supervisor"`
+			Yaml          string            `json:"yaml"`
+			Filter        itemfilter.Filter `json:"filter"`
+			Authoritative *bool             `json:"authoritative"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.Supervisor == "" {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Missing supervisor"})
@@ -112,13 +143,19 @@ func (s *HttpServer) itemFilterAPI(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 
-		// A non-empty Loot filter is authoritative: archive lilith's broad
-		// keep-rules (unique.nip "keep all uniques", etc.) so the filter's
-		// selections actually restrict what is kept. misc.nip (gold/potions),
-		// unid.nip (unidentified pickup) and ubers.nip stay. Reversible.
-		var archived []string
-		if rules > 0 {
+		// "Authoritative" (GUI toggle) controls whether the broad keep-rules
+		// are archived (filter restricts loot) or restored (filter adds to the
+		// broad keeps). Default when the flag is absent: authoritative iff the
+		// filter has entries. Fully reversible from the app.
+		authoritative := rules > 0
+		if body.Authoritative != nil {
+			authoritative = *body.Authoritative
+		}
+		var archived, restored []string
+		if authoritative {
 			archived = archiveBroadPickit(cfg.ConfigFolderName)
+		} else {
+			restored = restoreBroadPickit(cfg.ConfigFolderName)
 		}
 
 		// Reload compiled rules so the change takes effect.
@@ -130,7 +167,9 @@ func (s *HttpServer) itemFilterAPI(w http.ResponseWriter, r *http.Request) {
 
 		writeJSON(w, http.StatusOK, map[string]any{
 			"supervisor": body.Supervisor, "rules": rules,
-			"warnings": res.Warnings, "todo": res.TODO, "archived": archived,
+			"warnings": res.Warnings, "todo": res.TODO,
+			"archived": archived, "restored": restored,
+			"authoritative": broadRulesArchived(cfg.ConfigFolderName),
 		})
 		return
 	}
@@ -154,5 +193,8 @@ func (s *HttpServer) itemFilterAPI(w http.ResponseWriter, r *http.Request) {
 	if filter == nil {
 		filter = itemfilter.Filter{}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"supervisor": sup, "yaml": yamlText, "filter": filter})
+	writeJSON(w, http.StatusOK, map[string]any{
+		"supervisor": sup, "yaml": yamlText, "filter": filter,
+		"authoritative": broadRulesArchived(cfg.ConfigFolderName),
+	})
 }
