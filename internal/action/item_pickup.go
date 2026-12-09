@@ -723,6 +723,11 @@ func shouldBePickedUp(i data.Item) bool {
 
 	// In leveling runs, pick up any non-gold item if very low on gold.
 	_, isLevelingChar := ctx.Char.(context.LevelingCharacter)
+	// Leveling-class characters (paladin/necro/assassin/*_leveling) build as a
+	// LevelingCharacter even on farming run lists, so the broad loot-mode pickup
+	// must also require an actual leveling run — otherwise a farming build would
+	// loot beyond its loot filter.
+	isLevelingRun := slices.Contains(ctx.CharacterCfg.Game.Runs, "leveling") || slices.Contains(ctx.CharacterCfg.Game.Runs, "leveling_sequence")
 	if isLevelingChar && ctx.Data.PlayerUnit.TotalPlayerGold() >= 1000 && isAmmoOrJavelin(i) {
 		return false
 	}
@@ -749,7 +754,7 @@ func shouldBePickedUp(i data.Item) bool {
 	// runs never reach here). In town the flow is identify -> AutoEquip ->
 	// Stash -> sell, so upgrades get equipped, loot-filter matches get stashed,
 	// and everything else is sold -- only the loot filter ends up in the stash.
-	if isLevelingChar && isEquippableGear(i) {
+	if isLevelingChar && isLevelingRun && isEquippableGear(i) {
 		switch levelingLootMode() {
 		case "all":
 			return true
