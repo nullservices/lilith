@@ -397,16 +397,34 @@ func buyItemOrAbortOnNoGold(i data.Item, quantity int) bool {
 	return true
 }
 
-// Centralize "no gold" detection so the log message and abort logic stay consistent.
+// ampleVendorGold is a floor above which an unchanged gold total after a buy
+// click cannot mean "out of gold" (consumables cost well under this), so it must
+// be a missed click / out-of-stock item instead.
+const ampleVendorGold = 10000
+
+// Centralize "no gold" detection so the log message and abort logic stay
+// consistent. A purchase that did not reduce gold is only treated as "out of
+// gold" when gold is actually low; with ample gold it means the buy click did
+// not register (missed click, item out of stock, UI lag), in which case we skip
+// this item but must NOT abort the whole vendor visit -- aborting there starves
+// the TP-scroll and healing-potion refills and gets the character stuck with an
+// empty tome / no heals (observed with 447k gold in hand).
 func shouldAbortVendorPurchase(ctx *context.Status, i data.Item, goldBefore int) bool {
-	if ctx.Data.PlayerUnit.TotalPlayerGold() >= goldBefore {
-		ctx.Logger.Info("Not enough gold to continue vendor purchases, aborting",
+	if ctx.Data.PlayerUnit.TotalPlayerGold() < goldBefore {
+		return false // gold dropped: the purchase went through
+	}
+	if ctx.Data.PlayerUnit.TotalPlayerGold() >= ampleVendorGold {
+		ctx.Logger.Debug("Vendor purchase did not register despite ample gold; skipping item, continuing visit",
 			"item", i.Desc().Name,
 			"gold", goldBefore,
 		)
-		return true
+		return false
 	}
-	return false
+	ctx.Logger.Info("Not enough gold to continue vendor purchases, aborting",
+		"item", i.Desc().Name,
+		"gold", goldBefore,
+	)
+	return true
 }
 
 // buyFullStack is for buying full stacks of items from a vendor (e.g., potions, scrolls, keys)
