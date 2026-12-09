@@ -520,6 +520,13 @@ type CharacterCfg struct {
 			KeepCharms               bool     `yaml:"keepCharms"`
 			AutoEquip                bool     `yaml:"autoEquip"`
 			AutoEquipFromSharedStash bool     `yaml:"autoEquipFromSharedStash"`
+			// LootMode controls how broadly leveling runs pick up gear so
+			// AutoEquip can test it for upgrades (leveling routes only; farming
+			// runs always pick up strictly by the loot filter):
+			//   "smart"  (default) magic+ wearable gear the class can use
+			//   "all"    every wearable item
+			//   "filter" no broad gear pickup, rely on the loot filter
+			LootMode                 string   `yaml:"lootMode"`
 			EnableRunewordMaker      bool     `yaml:"enableRunewordMaker"`
 			NightmareRequiredLevel   int      `yaml:"nightmareRequiredLevel"`
 			HellRequiredLevel        int      `yaml:"hellRequiredLevel"`

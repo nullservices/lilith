@@ -3476,6 +3476,9 @@ func (s *HttpServer) characterSettings(w http.ResponseWriter, r *http.Request) {
 		cfg.Game.Leveling.EnsureKeyBinding = r.Form.Has("gameLevelingEnsureKeyBinding")
 		cfg.Game.Leveling.AutoEquip = r.Form.Has("gameLevelingAutoEquip")
 		cfg.Game.Leveling.AutoEquipFromSharedStash = r.Form.Has("gameLevelingAutoEquipFromSharedStash")
+		if v := r.Form.Get("gameLevelingLootMode"); v != "" {
+			cfg.Game.Leveling.LootMode = v
+		}
 		cfg.Game.Leveling.NightmareRequiredLevel = s.getIntFromForm(r, "gameLevelingNightmareRequiredLevel", 1, 99, 41)
 		cfg.Game.Leveling.HellRequiredLevel = s.getIntFromForm(r, "gameLevelingHellRequiredLevel", 1, 99, 70)
 		cfg.Game.Leveling.HellRequiredFireRes = s.getIntFromForm(r, "gameLevelingHellRequiredFireRes", -100, 75, 15)
@@ -3969,6 +3972,9 @@ func (s *HttpServer) applyRunDetails(values url.Values, cfg *config.CharacterCfg
 			cfg.Game.Leveling.EnsureKeyBinding = values.Has("gameLevelingEnsureKeyBinding")
 			cfg.Game.Leveling.AutoEquip = values.Has("gameLevelingAutoEquip")
 			cfg.Game.Leveling.AutoEquipFromSharedStash = values.Has("gameLevelingAutoEquipFromSharedStash")
+			if v := values.Get("gameLevelingLootMode"); v != "" {
+				cfg.Game.Leveling.LootMode = v
+			}
 			if v := values.Get("gameLevelingNightmareRequiredLevel"); v != "" {
 				if n, err := strconv.Atoi(v); err == nil {
 					if n < 0 {

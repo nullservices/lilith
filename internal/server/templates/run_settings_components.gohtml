@@ -181,6 +181,16 @@
         <label><input type="checkbox" name="gameLevelingAutoEquip" {{ if .Config.Game.Leveling.AutoEquip }}checked{{ end }}> Automatically equip better items</label>
         <label><input type="checkbox" name="gameLevelingAutoEquipFromSharedStash" {{ if .Config.Game.Leveling.AutoEquipFromSharedStash }}checked{{ end }}> AutoEquip items from Shared Stash</label>
         <label>
+            Loot pickup (leveling only) :
+            <select name="gameLevelingLootMode">
+                {{ $lm := .Config.Game.Leveling.LootMode }}
+                <option value="smart" {{ if or (eq $lm "smart") (eq $lm "") }}selected{{ end }}>Smart upgrades (magic+ gear the class can use)</option>
+                <option value="all" {{ if eq $lm "all" }}selected{{ end }}>All gear (loot everything wearable)</option>
+                <option value="filter" {{ if eq $lm "filter" }}selected{{ end }}>Filter only (strict loot filter)</option>
+            </select>
+            <small class="lil-hero-sub" style="margin:0">Only the loot filter is ever stashed; this just controls how much is picked up to test for upgrades. Farming runs always use the filter.</small>
+        </label>
+        <label>
             Nightmare Level requirement :
             <input type="number" name="gameLevelingNightmareRequiredLevel" value="{{ .Config.Game.Leveling.NightmareRequiredLevel }}" min="0" max="99">
         </label>

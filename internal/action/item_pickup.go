@@ -596,6 +596,30 @@ func isEquippableGear(i data.Item) bool {
 	return len(i.Desc().GetType().BodyLocs) > 0
 }
 
+// levelingLootMode returns the configured leveling loot breadth, defaulting to
+// "smart".
+func levelingLootMode() string {
+	m := context.Get().CharacterCfg.Game.Leveling.LootMode
+	if m == "" {
+		return "smart"
+	}
+	return m
+}
+
+// classCanUse reports whether the item is NOT restricted to a different
+// character class (e.g. a Sorceress skips Amazon javelins / Barbarian helms).
+// Non-class-specific gear (armor, most weapons, helms, jewelry) always passes.
+func classCanUse(i data.Item) bool {
+	code := i.Desc().Type
+	myClass := context.Get().Data.PlayerUnit.Class
+	for class, codes := range classItems {
+		if class != myClass && slices.Contains(codes, code) {
+			return false
+		}
+	}
+	return true
+}
+
 func shouldBePickedUp(i data.Item) bool {
 	ctx := context.Get()
 	ctx.SetLastAction("shouldBePickedUp")
@@ -720,13 +744,24 @@ func shouldBePickedUp(i data.Item) bool {
 		return true
 	}
 
-	// Leveling route: loot all wearable gear so AutoEquip can test every piece
-	// for an upgrade. In town the flow is identify -> AutoEquip -> Stash ->
-	// sell: upgrades get equipped, loot-filter matches get stashed, and
-	// everything else is sold. So we pick up broadly but still only stash what
-	// the loot filter keeps.
+	// Leveling route: pick up gear candidates so AutoEquip can test them for an
+	// upgrade. The breadth is controlled by lootMode (leveling only; farming
+	// runs never reach here). In town the flow is identify -> AutoEquip ->
+	// Stash -> sell, so upgrades get equipped, loot-filter matches get stashed,
+	// and everything else is sold -- only the loot filter ends up in the stash.
 	if isLevelingChar && isEquippableGear(i) {
-		return true
+		switch levelingLootMode() {
+		case "all":
+			return true
+		case "filter":
+			// No broad gear pickup; rely on the loot filter plus the baseline
+			// leveling pickups handled above (rares/sets/uniques, skillers,
+			// magic jewelry/charms).
+		default: // "smart"
+			if i.Quality >= item.QualityMagic && classCanUse(i) {
+				return true
+			}
+		}
 	}
 
 	// If total gold is below the minimum threshold, pick up magic and better items for selling.
