@@ -589,6 +589,13 @@ func shouldAlwaysPickupForLeveling(i data.Item) bool {
 		itmType.IsType(item.TypeSmallCharm)
 }
 
+// isEquippableGear reports whether the item is a wearable piece (has body
+// locations) — armor, weapon, helm, shield, gloves, belt, boots, jewelry,
+// circlet. Used on the leveling route to loot every candidate upgrade.
+func isEquippableGear(i data.Item) bool {
+	return len(i.Desc().GetType().BodyLocs) > 0
+}
+
 func shouldBePickedUp(i data.Item) bool {
 	ctx := context.Get()
 	ctx.SetLastAction("shouldBePickedUp")
@@ -710,6 +717,15 @@ func shouldBePickedUp(i data.Item) bool {
 	}
 
 	if isLevelingChar && shouldAlwaysPickupForLeveling(i) {
+		return true
+	}
+
+	// Leveling route: loot all wearable gear so AutoEquip can test every piece
+	// for an upgrade. In town the flow is identify -> AutoEquip -> Stash ->
+	// sell: upgrades get equipped, loot-filter matches get stashed, and
+	// everything else is sold. So we pick up broadly but still only stash what
+	// the loot filter keeps.
+	if isLevelingChar && isEquippableGear(i) {
 		return true
 	}
 
