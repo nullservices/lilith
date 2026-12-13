@@ -834,11 +834,33 @@ func upgradeKind(recipe CubeRecipe) string {
 	return "gem"
 }
 
+// highRunes (Um and above) are never consumed by an upgrade recipe — they are
+// too valuable to cube into a higher rune, and the character typically does not
+// have any to spare.
+var highRunes = map[string]bool{
+	"UmRune": true, "MalRune": true, "IstRune": true, "GulRune": true,
+	"VexRune": true, "OhmRune": true, "LoRune": true, "SurRune": true,
+	"BerRune": true, "JahRune": true, "ChamRune": true, "ZodRune": true,
+}
+
+func usesHighRune(recipe CubeRecipe) bool {
+	for _, it := range recipe.Items {
+		if highRunes[it] {
+			return true
+		}
+	}
+	return false
+}
+
 // recipeEnabled: recipes ticked in the list run when cubing is enabled; rune
 // and gem upgrades also run when their "Upgrade runes" / "Upgrade gems"
 // toggle is on.
 func recipeEnabled(ctx *context.Status, recipe CubeRecipe) bool {
 	cfg := ctx.CharacterCfg.CubeRecipes
+	// Never upgrade high runes (Um+), even if the recipe is explicitly ticked.
+	if upgradeKind(recipe) == "rune" && usesHighRune(recipe) {
+		return false
+	}
 	if cfg.Enabled && slices.Contains(cfg.EnabledRecipes, recipe.Name) {
 		return true
 	}
