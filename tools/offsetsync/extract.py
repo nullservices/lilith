@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""extract.py — pull its offset data out of offset.exe into extracted.json.
+"""extract.py — pull offset data out of a reference binary into extracted.json.
 
 What it extracts (all static, no execution):
   * base table  - the one builder that stores the 21-field Offset struct as a
@@ -11,11 +11,11 @@ What it extracts (all static, no execution):
   * version deltas - each non-base builder calls the base builder then adds a
                   delta; we report the delta literals found in those functions.
 
-After a D2R/ update the live build is a *new* (uncoded) build, so lilith
-falls back to the base table -- which is why the base table + codes are the
+After a D2R update the live build is a *new* (uncoded) build, so lilith falls
+back to the base table -- which is why the base table + codes are the
 load-bearing output and the deltas are informational.
 
-Usage:  python extract.py <offset.exe> [--json]
+Usage:  python extract.py <exe> [--json]
 """
 import sys, json
 import pefile

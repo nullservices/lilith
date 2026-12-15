@@ -206,9 +206,8 @@ func (s AbyssWarlock) consumeDefiler() {
 
 var lastDefilerSummon time.Time
 
-// maintainDefilers keeps a Defiler summoned so Consume always has fuel (the
-//  summonDefilers/targetDefilers upkeep). Cooldown-gated; a no-op
-// if the skill is unbound or mana is low.
+// maintainDefilers keeps a Defiler summoned so Consume always has fuel.
+// Cooldown-gated; a no-op if the skill is unbound or mana is low.
 func (s AbyssWarlock) maintainDefilers() {
 	if !s.has(skill.SummonDefiler) || s.mana() < 15 {
 		return
@@ -440,7 +439,7 @@ func (s BladesWarlock) PreCTABuffSkills() []skill.ID { return nil }
 
 func (s BladesWarlock) ShouldIgnoreMonster(data.Monster) bool { return false }
 
-// --- Bind Demon (ported from 's Blades Warlock) ---
+// --- Bind Demon ---
 //
 // The Warlock binds a demon to steal its aura; Consume sacrifices the bound
 // demon. With the bindDemonFanaticism option it rerolls (at Bind Demon 20+)
@@ -539,8 +538,8 @@ func (s BladesWarlock) consumeBoundDemon() {
 	}
 }
 
-// ConsumeDemon sacrifices the bound demon on demand (e.g. emergency life),
-// matching its ConsumeDemon() interface method. Reports whether it fired.
+// ConsumeDemon sacrifices the bound demon on demand (e.g. emergency life).
+// Reports whether it fired.
 func (s BladesWarlock) ConsumeDemon() bool {
 	if _, ok := s.boundDemon(); !ok {
 		return false

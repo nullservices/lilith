@@ -1,22 +1,16 @@
 #!/usr/bin/env python3
-"""run.py — one command to re-sync lilith's game offsets from .
+"""run.py — one command to re-sync lilith's game offsets.
 
-Pipeline:  extract.py (read offset.exe)  ->  sync.py (rewrite offset_tables.go)
+Pipeline:  extract.py (read reference binary)  ->  sync.py (rewrite offset_tables.go)
            ->  go test the offset package (validate the generated Go compiles).
 
-Run this whenever a new patch ships an update for a new D2R patch:
-
-    python tools/offsetsync/run.py "C:\\path\\to\\\\offset.exe"
-    python tools/offsetsync/run.py                # uses $OFFSET_EXE or the default
+    python tools/offsetsync/run.py "<path to exe>"
+    python tools/offsetsync/run.py                # uses $OFFSET_EXE env var or the default
     python tools/offsetsync/run.py --check <exe>  # dry run, writes nothing
 
 After it reports "base table: N field(s) changed", rebuild lilith with your
 normal build script. If it prints a DELTA MISMATCH, review offsetsForVersion in
 offset_tables.go by hand (the delta field *structure* is not auto-rewritten).
-
-Note: this reads a offset.exe you already have on disk; it does not download
-the reference binary (that binary is licensed). "On every update" means: drop in the new
-offset.exe and run this.
 """
 import os, sys, subprocess
 

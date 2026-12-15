@@ -1,6 +1,5 @@
-// Command filtercompile compiles a itemfilter.yaml to NIP and
-// reports fidelity (rule count, warnings, unmapped TODOs). Used to port
-// the loot filter faithfully.
+// Command filtercompile compiles an itemfilter.yaml to NIP and
+// reports fidelity (rule count, warnings, unmapped TODOs).
 package main
 
 import (

@@ -12,8 +12,8 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// itemFilterYamlPath / compiledNipPath locate a character's lilith-style
-// item filter and its compiled pickit output.
+// itemFilterYamlPath / compiledNipPath locate a character's item filter and its
+// compiled pickit output.
 func itemFilterYamlPath(folder string) string {
 	return filepath.Join("config", folder, "itemfilter.yaml")
 }
@@ -189,8 +189,8 @@ func (s *HttpServer) itemFilterAPI(w http.ResponseWriter, r *http.Request) {
 	b, err := os.ReadFile(itemFilterYamlPath(cfg.ConfigFolderName))
 	usingDefault := false
 	if err != nil {
-		// No per-character filter yet: fall back to the bundled lilith
-		// default so every character starts from the full curated filter.
+		// No per-character filter yet: fall back to the bundled default so
+		// every character starts from the full curated filter.
 		if db, derr := os.ReadFile(filepath.Join("config", "loot-default.yaml")); derr == nil {
 			b = db
 			usingDefault = true

@@ -80,8 +80,7 @@ var CATS=[
 ];
 var META={name:1,codes:1,quality:1,min_tier:1,max_tier:1,silent:1,notify:1};
 // Constructs the simple toggle editor cannot round-trip. If a loaded filter
-// contains any of these (e.g. the full loot filter), the editor shows it
-// read-only so Apply can never gut it.
+// contains any of these, the editor shows it read-only so Apply can never gut it.
 var COMPLEX={codes:1,types:1,any_of:1,all_of:1,at_least:1,ethereal:1,tier:1,
  item_singleskill:1,item_nonclassskill:1,all_stats:1,item_aura:1,
  item_skillongethit:1,item_skillonattack:1,item_numsockets:1,
@@ -265,7 +264,7 @@ function loadChar(){
   if(d.error){$("report").innerHTML="<div class=\"e\">"+esc(d.error)+"</div>";return;}
   var f=d.filter||{};
   $("authoritative").checked=!!d.authoritative;
-  // Detect the full loot filter (constructs the toggle editor cannot
+  // Detect an advanced filter (constructs the toggle editor cannot
   // round-trip). If present, show read-only so Apply cannot gut it.
   state.complex=false;
   Object.keys(f).forEach(function(s){(f[s]||[]).forEach(function(e){
@@ -275,8 +274,8 @@ function loadChar(){
   if(state.complex){
    var total=0; Object.keys(f).forEach(function(s){total+=(f[s]||[]).length;});
    $("tabs").style.display="none"; $("controls").style.display="none";
-   $("save").disabled=true; $("save").style.opacity="0.5"; $("save").title="Read-only: this is the full loot filter";
-   $("report").innerHTML="<div class=\"muted\">This character uses the full loot filter &mdash; <b>"+total+"</b> rules"+(d.usingDefault?" (bundled default)":"")+". The visual editor can't represent its advanced rules yet, so it's shown read-only and <b>Apply is disabled</b> so it can't overwrite the filter. The loot is already active in-game.</div>";
+   $("save").disabled=true; $("save").style.opacity="0.5"; $("save").title="Read-only: this filter uses advanced rules";
+   $("report").innerHTML="<div class=\"muted\">This character uses an advanced loot filter &mdash; <b>"+total+"</b> rules"+(d.usingDefault?" (bundled default)":"")+". The visual editor can't represent its advanced rules yet, so it's shown read-only and <b>Apply is disabled</b> so it can't overwrite the filter. The loot is already active in-game.</div>";
    renderReadOnly(f);
    return;
   }
@@ -298,7 +297,7 @@ function loadChar(){
 
 function save(){
  var sup=$("sup").value.trim(); if(!sup){$("report").innerHTML="<div class=\"e\">Enter a character.</div>";return;}
- if(state.complex){$("report").innerHTML="<div class=\"w\">This character's full loot filter is read-only here &mdash; editing it in this view would drop its advanced rules. The loot is already active.</div>";return;}
+ if(state.complex){$("report").innerHTML="<div class=\"w\">This character's filter is read-only here &mdash; editing it in this view would drop its advanced rules. The loot is already active.</div>";return;}
  var filter={};
  Object.keys(state.filter).forEach(function(s){
   var arr=[];

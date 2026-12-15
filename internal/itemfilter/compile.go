@@ -1,9 +1,9 @@
-// Package itemfilter implements the item-filter model and compiles
-// it to lilith NIP rules. The filter is the lilith per-category drill-down
-// (runes / gems / uniques / sets / rares / magic / bases), where each entry
-// picks items by name or base code with optional stat thresholds and compound
-// conditions (at_least N of M, any_of, all_of). NIP is compiled by expr-lang,
-// which supports arithmetic and ternaries, so the compound logic maps exactly:
+// Package itemfilter implements the item-filter model and compiles it to lilith
+// NIP rules. The filter is a per-category drill-down (runes / gems / uniques /
+// sets / rares / magic / bases), where each entry picks items by name or base
+// code with optional stat thresholds and compound conditions (at_least N of M,
+// any_of, all_of). NIP is compiled by expr-lang, which supports arithmetic and
+// ternaries, so the compound logic maps exactly:
 //
 //	leaf  {item_fastercastrate: {min: 10}}   -> [itemfastercastrate] >= 10
 //	sum   {a+b: {min}}                       -> ([a]+[b]) >= min
@@ -12,8 +12,7 @@
 //	at_least {count:N, of:[A,B,C]}           -> ((A?1:0)+(B?1:0)+(C?1:0)) >= N
 //
 // Compiling to NIP keeps lilith's proven keep/skip engine (used across pickup,
-// cube, gamble, identify, stash) unchanged while giving the exact
-// filter content and menu.
+// cube, gamble, identify, stash) unchanged.
 package itemfilter
 
 import (
@@ -26,7 +25,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// Filter is category -> list of entries, each a raw lilith entry.
+// Filter is category -> list of entries.
 type Filter map[string][]map[string]any
 
 var nonAlnum = regexp.MustCompile(`[^a-z0-9]`)
@@ -39,7 +38,7 @@ var metaKeys = map[string]bool{
 	"types": true, "tier": true, "unidentified": true,
 }
 
-// tierAlias maps a lilith tier name to the NIP [class] value.
+// tierAlias maps a tier name to the NIP [class] value.
 var tierAlias = map[string]string{
 	"normal": "normal", "exceptional": "exceptional", "elite": "elite",
 }
@@ -590,7 +589,7 @@ func Compile(f Filter) Result {
 	return res
 }
 
-// Parse loads a itemfilter from YAML bytes.
+// Parse loads an itemfilter from YAML bytes.
 func Parse(b []byte) (Filter, error) {
 	var f Filter
 	if err := yaml.Unmarshal(b, &f); err != nil {
@@ -606,6 +605,6 @@ func CompileToNIP(yamlBytes []byte) (string, Result, error) {
 		return "", Result{}, err
 	}
 	res := Compile(f)
-	header := "// Generated from a itemfilter by lilith (internal/itemfilter).\n"
+	header := "// Generated from an itemfilter by lilith (internal/itemfilter).\n"
 	return header + strings.Join(res.Lines, "\n") + "\n", res, nil
 }
