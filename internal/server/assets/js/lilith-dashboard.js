@@ -108,10 +108,21 @@
   const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
 
   // ---------- roster ----------
+  let lastRosterKey = '';
   function renderRoster(names) {
     $('lil-roster-count').textContent = `(${names.length})`;
     const roster = $('lil-roster');
-    if (!names.length) { roster.innerHTML = '<div class="lil-empty">No characters yet. Use + to add one.</div>'; return; }
+    if (!names.length) { roster.innerHTML = '<div class="lil-empty">No characters yet. Use + to add one.</div>'; lastRosterKey = ''; return; }
+    // Only rebuild the DOM when the SET of characters changes (add/remove).
+    // On a plain status poll we update each card in place instead, so an
+    // in-progress drag-to-reorder isn't wiped out from under the cursor and the
+    // user's order isn't reverted before the reorder POST lands.
+    const key = [...names].sort().join('\u0001');
+    if (key === lastRosterKey && roster.querySelector('.lil-char')) {
+      roster.querySelectorAll('.lil-char').forEach(updateRosterCard);
+      return;
+    }
+    lastRosterKey = key;
     roster.innerHTML = names.map(n => {
       const st = statusOf(n), [state, label] = stageOf(n);
       const cls = cap(st.UI && st.UI.Class) || 'Character';
@@ -124,6 +135,23 @@
         <button type="button" class="lil-btn lil-btn--icon" data-toggle="${esc(n)}" title="${isRunning(n) ? 'Stop' : 'Start'}"><i class="bi bi-${isRunning(n) ? 'stop-fill' : 'play-fill'}"></i></button>
       </div>`;
     }).join('');
+  }
+
+  // updateRosterCard refreshes the live bits (state, activity, start/stop) of an
+  // existing roster row without replacing it, so Sortable's drag survives polls.
+  function updateRosterCard(el) {
+    const n = el.dataset.name;
+    const st = statusOf(n), [state, label] = stageOf(n);
+    const cls = cap(st.UI && st.UI.Class) || 'Character';
+    const where = isRunning(n) ? (st.Details || st.activity || 'In game') : 'Out of game';
+    const dot = el.querySelector('.lil-state-dot'); if (dot) dot.dataset.state = state;
+    const stv = el.querySelector('.state'); if (stv) stv.textContent = label;
+    const sub = el.querySelector('.lil-char-sub'); if (sub) sub.textContent = `${cls} · ${where}`;
+    const tg = el.querySelector('[data-toggle]');
+    if (tg) {
+      tg.title = isRunning(n) ? 'Stop' : 'Start';
+      const i = tg.querySelector('i'); if (i) i.className = `bi bi-${isRunning(n) ? 'stop-fill' : 'play-fill'}`;
+    }
   }
   $('lil-roster').addEventListener('click', e => {
     const box = e.target.closest('[data-check]');
