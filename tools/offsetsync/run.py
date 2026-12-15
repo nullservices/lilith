@@ -17,8 +17,7 @@ import os, sys, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 D2GO = os.path.join(ROOT, "third_party", "d2go")
-DEFAULT_EXE = os.environ.get("OFFSET_EXE",
-                             r"C:\Users\FrypanStan\Desktop\offset.exe")
+DEFAULT_EXE = os.environ.get("OFFSET_EXE", "")
 
 
 def run(cmd, **kw):
@@ -31,8 +30,8 @@ def main():
     check = "--check" in args
     args = [a for a in args if a != "--check"]
     exe = args[0] if args else DEFAULT_EXE
-    if not os.path.isfile(exe):
-        raise SystemExit(f"offset.exe not found: {exe}\n"
+    if not exe or not os.path.isfile(exe):
+        raise SystemExit(f"exe not found: {exe!r}\n"
                          f"pass a path or set OFFSET_EXE")
 
     py = sys.executable
