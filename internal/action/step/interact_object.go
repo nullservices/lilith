@@ -39,6 +39,7 @@ func InteractObject(obj data.Object, isCompletedFn func() bool) error {
 func InteractObjectMouse(obj data.Object, isCompletedFn func() bool) error {
 	interactionAttempts := 0
 	mouseOverAttempts := 0
+	approachAttempts := 0
 	waitingForInteraction := false
 	currentMouseCoords := data.Position{}
 	lastRun := time.Time{}
@@ -188,7 +189,19 @@ func InteractObjectMouse(obj data.Object, isCompletedFn func() bool) error {
 			objectY := o.Position.Y - 2
 			distance := ctx.PathFinder.DistanceFromMe(o.Position)
 			if distance > 15 {
-				return fmt.Errorf("object is too far away: %d. Current distance: %d", o.Name, distance)
+				// Walk closer instead of giving up: clearing monsters or a slightly
+				// off MoveTo can leave us just out of the 15-unit interact range.
+				// Bounded so a genuinely unreachable object still errors out
+				// rather than looping forever.
+				if approachAttempts >= 3 {
+					return fmt.Errorf("object is too far away: %d. Current distance: %d", o.Name, distance)
+				}
+				approachAttempts++
+				if err := MoveTo(o.Position, WithDistanceToFinish(7)); err != nil {
+					ctx.Logger.Debug("interact: could not path closer to object",
+						slog.Any("object", o.Name), slog.Int("distance", distance), slog.Any("error", err))
+				}
+				continue
 			}
 
 			mX, mY := ui.GameCoordsToScreenCords(objectX, objectY)
