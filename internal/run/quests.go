@@ -543,6 +543,13 @@ func (a Quests) getHoradricCube() error {
 		return err
 	}
 
+	// ClearAreaAroundPlayer above can drift us out of the interact step's
+	// 15-unit range (it errors "too far away" instead of walking closer), which
+	// was stalling the whole Act 2 Horadric Staff quest. Re-approach the chest.
+	if err := action.MoveTo(func() (data.Position, bool) { return obj.Position, true }); err != nil {
+		return err
+	}
+
 	err = action.InteractObject(obj, func() bool {
 		updatedObj, found := a.ctx.Data.Objects.FindOne(object.HoradricCubeChest)
 		if found {

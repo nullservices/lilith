@@ -302,7 +302,9 @@ func shouldStashIt(i data.Item, firstRun bool) (bool, bool, string, string) {
 		return false, false, "", ""
 	}
 
-	if i.Name == "TomeOfTownPortal" || i.Name == "TomeOfIdentify" || i.Name == "Key" || i.Name == "WirtsLeg" {
+	if i.Name == "TomeOfTownPortal" || i.Name == "TomeOfIdentify" ||
+		i.Name == "ScrollOfTownPortal" || i.Name == "ScrollOfIdentify" ||
+		i.Name == "Key" || i.Name == "WirtsLeg" {
 		ctx.Logger.Debug("preventing stash - quest/special item exclusion", "item", i.Name)
 		return false, false, "", ""
 	}
